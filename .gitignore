@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.shots/
+.claude/settings.local.json
+.claude/.last-build-pass
+CLAUDE.local.md
+.DS_Store
+.photos/
