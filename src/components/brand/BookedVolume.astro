@@ -1,8 +1,8 @@
 ---
 import FourPosts from '../FourPosts.astro';
 import { site } from '../../data/site';
-const { marksStory, type } = site.brand;
-const { lane, reference, load } = type.views[2].rows;
+const { booking, marksStory, type } = site.brand;
+const { lane, load } = type.views[2].rows;
 ---
 <div class="booked-volume">
   <slot><p>{lane[1]}</p></slot>
@@ -13,7 +13,7 @@ const { lane, reference, load } = type.views[2].rows;
     </div>
     <div>
       <dt><FourPosts inline size={16} state="member"/>{marksStory.memberRow}</dt>
-      <dd>{reference[1]} · {load[1]}</dd>
+      <dd>{booking.label} · {load[1]}</dd>
     </div>
   </dl>
 </div>

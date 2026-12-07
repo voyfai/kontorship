@@ -8,6 +8,7 @@ const { hero, booking } = site.brand;
 ---
 <figure class="case-cover" aria-label={hero.plate}>
   <figcaption class="cover-example">
+    {hero.sample}{' '}
     <a class="source-link folio-link" href="#booking">{hero.caption}<span class="down-arrow" aria-hidden="true">↓</span></a>
   </figcaption>
   <div class="cover-plate">
@@ -16,12 +17,12 @@ const { hero, booking } = site.brand;
   </div>
   <div class="cover-entries">
     <div class="cover-carrier night">
-      <div class="document-line"><span>{hero.carrier}</span><span>{booking.id}</span></div>
+      <div class="document-line"><span>{hero.carrier}</span><span>{booking.label}</span></div>
       <Wordmark class="cover-word" label={site.name}/>
       <p>{hero.carrierRole}</p>
     </div>
     <div class="cover-account">
-      <div class="document-line"><span>{hero.member}</span><span>{booking.id}</span></div>
+      <div class="document-line"><span>{hero.member}</span><span>{booking.label}</span></div>
       <strong>{hero.memberName}</strong>
       <p>{hero.memberRole}</p>
     </div>

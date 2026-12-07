@@ -2,6 +2,8 @@
 // (.agents/source-teaser.md). Rules: AGENTS.md and DESIGN.md (Voice). Nothing is invented;
 // anything missing is written [NEED: ...] and stays visible until the owner supplies it.
 
+const sampleBookingNumber = 'A17';
+
 export const site = {
   name: 'Kontorship',
   url: 'https://kontorship.com',
@@ -297,31 +299,31 @@ export const site = {
       markAlt: 'The Kontorship k cut out of a square', quayAlt: 'A container ship under the cranes at dusk.',
       carrier: 'Carrier terms', member: 'Customer account',
       carrierRole: 'Negotiates for the group', memberName: 'Your forwarding company', memberRole: 'Keeps the customer relationship',
-      caption: 'Follow our sample booking, number A17',
+      sample: `${sampleBookingNumber} is our sample booking number for one container.`,
+      caption: 'See both copies',
     },
     booking: {
       title: 'Two copies of one booking',
-      example: 'Booking reference A17',
+      label: `Booking ${sampleBookingNumber}`,
       carrier: 'Carrier copy',
       carrierTitle: 'Rates and space',
-      source: 'Your booking',
+      source: 'Your container',
       destination: 'Pooled volume',
-      receipt: 'A17 received',
-      route: 'Asia to Europe, FCL',
+      receipt: 'Booking received',
+      route: 'One container from Asia to Europe',
       member: 'Member copy',
       memberTitle: 'Customer ledger',
       owner: 'Your forwarding company',
       account: 'Customer account',
       retained: 'Held by your company',
-      id: 'A17',
-      pool: 'Pool booking A17',
-      reset: 'Reset booking A17',
+      pool: 'Pool this booking',
+      reset: 'Reset booking',
       before: 'Ready to pool',
-      pooling: 'Pooling A17',
-      returning: 'Returning A17',
+      pooling: 'Adding to the pool',
+      returning: 'Returning booking',
       after: 'Included in pooled volume',
-      announcement: 'Booking A17 has joined the carrier volume. Your customer ledger stays with your company.',
-      resetAnnouncement: 'Booking A17 is back at the member desk. Your customer ledger stays with your company.',
+      announcement: 'The booking has joined the carrier volume. Your customer ledger stays with your company.',
+      resetAnnouncement: 'The booking is back at the member desk. Your customer ledger stays with your company.',
     },
     agreement: {
       sheet: 'Carrier terms sheet',
@@ -362,9 +364,9 @@ export const site = {
       navy: 'Why harbour navy',
       navyUse: 'We borrowed the deep blue under the quay for the buying desk. It fills the receipt on screen and sits behind the desk’s name on a printed terms sheet. Your customer ledger carries your company’s name in dark ink on warm paper.',
       lamp: 'Why amber',
-      lampUse: 'A warm light against that blue catches your eye, even when it’s tiny. On the receipt it picks out “A17 received”. Those words tell you the desk has counted your container in the group’s volume.',
+      lampUse: 'A warm light against that blue catches your eye, even when it’s tiny. On the receipt it picks out “Booking received”. Those words tell you the desk has counted your container in the group’s volume.',
       issuer: 'Kontorship buying desk', specimen: 'Illustrative receipt',
-      history: 'Booking history', sent: 'When you sent A17', pending: 'Awaiting receipt',
+      history: 'Booking history', sent: 'Booking sent', pending: 'Awaiting receipt',
       counted: 'Now counted in pooled volume', follow: 'Follow this booking into the group', back: 'Back to the colours',
     },
     typeStory: {
@@ -373,7 +375,7 @@ export const site = {
       heading: 'Newsreader on the terms sheet',
       headingUse: 'Newsreader has broad letters with thick and fine strokes. Set large, “Asia to Europe” stands out from the rows underneath. You can pick out the agreement for your lane from across the desk.',
       record: 'Switzer on the invoice',
-      recordUse: 'On the invoice, look across the row for A17. Switzer’s even strokes keep the letter and both digits clear in a small space. Accounts can check the number, lane and load against the booking slip, line by line.',
+      recordUse: 'The booking slip and invoice use the same booking number. Switzer’s even strokes keep the letter and both digits clear at a small size, so accounts can match the bill to the container they booked.',
     },
     marksStory: {
       title: 'Why four posts?',
@@ -382,7 +384,7 @@ export const site = {
       historyLabel: 'The four Hanseatic trading posts',
       groupRow: 'Alliance volume', groupEntry: 'All members’ committed bookings',
       memberRow: 'Your contribution',
-      reading: 'The desk takes the alliance volume into its carrier talks. When you need to check which container your own firm contributed, look for the single corner beside A17.',
+      reading: 'The desk takes the alliance volume into its carrier talks. When you need to check which container your firm contributed, look for the single corner beside your booking number.',
     },
     identity: {
       title: 'The logo artwork',
@@ -422,16 +424,15 @@ export const site = {
       portal: 'Member portal', specimen: 'Illustrative record',
       check: 'Booking slip and invoice compared', field: 'Check', slip: 'Booking slip', billed: 'Invoice',
       display: 'Newsreader · heading', detail: 'Switzer · labels and records',
-      record: 'Booking A17',
       views: [
         { label: 'Shipment', title: 'Shipment record', rows: {
-          reference: ['Booking reference', 'A17'], lane: ['Trade lane', 'Asia to Europe'], load: ['Load', 'One full container'],
+          reference: ['Booking number', sampleBookingNumber], lane: ['Trade lane', 'Asia to Europe'], load: ['Load', 'One full container'],
         } },
         { label: 'Invoice', title: 'Member invoice', rows: {
-          reference: ['Linked booking', 'A17'], lane: ['Trade lane', 'Asia to Europe'], load: ['Freight billed', 'One full container'],
+          reference: ['Booking number', sampleBookingNumber], lane: ['Trade lane', 'Asia to Europe'], load: ['Freight billed', 'One full container'],
         } },
         { label: 'Booked volume', title: 'Booked volume', rows: {
-          reference: ['Booking reference', 'A17'], lane: ['Trade lane', 'Asia to Europe'], load: ['Volume counted', 'One full container'],
+          reference: ['Booking number', sampleBookingNumber], lane: ['Trade lane', 'Asia to Europe'], load: ['Volume counted', 'One full container'],
         } },
       ],
       marks: 'The four-post marks',
@@ -457,8 +458,8 @@ export const site = {
       back: 'Back to the logo',
       specimen: 'Illustrative member letter',
       sender: 'Your forwarding company',
-      subject: 'Your booking A17',
-      body: 'We’ve booked your container from Asia to Europe. For sailing details, call your usual contact here and quote A17.',
+      subject: `Your booking ${sampleBookingNumber}`,
+      body: 'We’ve booked your container from Asia to Europe. For sailing details, call your usual contact here and quote your booking number.',
       attribution: 'Ocean freight bought through',
     },
     founding: {

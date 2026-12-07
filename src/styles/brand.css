@@ -387,7 +387,7 @@
 .case-cover figcaption, .wool-specimen figcaption { font: 400 14px/1.45 var(--f-sans); color: var(--ink-2); }
 
 .case-cover .cover-example { padding-bottom: 12px; }
-.cover-example a { display: flex; min-height: 24px; gap: .45em; }
+.cover-example a { min-height: 24px; margin-inline-start: .45em; gap: .45em; }
 .cover-example .down-arrow { line-height: 1; }
 .wool-specimen figcaption { margin-top: 15px; }
 
@@ -625,6 +625,7 @@
   .cover-plate, .cover-entries { margin-inline: calc(-1 * var(--m)); }
   .cover-entries > div { padding-inline: var(--m) 12px; }
   .cover-entries > .cover-account { padding-inline: 12px var(--m); }
+  .cover-entries .document-line { display: grid; gap: 2px; }
   .booking-chapter .booking-spread { border-inline: 0; }
   .folio-mast, .folio-name { gap: 8px; }
   .folio-mast :is(summary,nav a) { white-space: nowrap; }

@@ -54,7 +54,7 @@ const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
               <div class="impression"><Mark class="initial-print"/><span>{b.logoStory.impression}</span></div>
             </div>
             <div class="booking-imprint">
-              <span><Mark class="booking-stamp"/>{b.type.record}</span><span>{b.logoStory.pooledLine}</span>
+              <span><Mark class="booking-stamp"/>{b.booking.label}</span><span>{b.logoStory.pooledLine}</span>
             </div>
           </div>
           <figcaption class="design-caption"><h3>{b.logoStory.square}</h3>
@@ -81,14 +81,14 @@ const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
             <div class="colour-records">
               <div class="desk-receipt night">
                 <div class="print-head"><span class="issuer"><Mark/>{b.paletteStory.issuer}</span><span>{b.paletteStory.specimen}</span></div>
-                <h3>{b.type.record}</h3>
+                <h3>{b.booking.label}</h3>
                 <p class="receipt-route">{bookingFields.lane[1]} · {bookingFields.load[1]}</p>
                 <ol class="receipt-history" aria-label={b.paletteStory.history}>
                   <li><strong>{b.paletteStory.sent}</strong><span>{b.paletteStory.pending}</span></li>
                   <li><strong>{b.booking.receipt}</strong><span>{b.paletteStory.counted}</span></li>
                 </ol>
               </div>
-              <div class="retained-entry"><div><span>{b.booking.memberTitle}</span><strong>{b.booking.owner}</strong></div><span>{b.type.record}</span></div>
+              <div class="retained-entry"><div><span>{b.booking.memberTitle}</span><strong>{b.booking.owner}</strong></div><span>{b.booking.label}</span></div>
             </div>
           </div>
           <figcaption class="colour-notes night">
@@ -180,7 +180,7 @@ const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
           <div class="type-reference-row">
             <div><h2 id="type-title">{b.type.title}</h2><p class="body">{b.type.lead}</p></div>
             <figure class="type-specimen">
-              <p>{b.type.record}</p>
+              <p>{b.booking.label}</p>
               <dl><dt>{bookingFields.lane[0]}</dt><dd>{bookingFields.lane[1]}</dd></dl>
               <figcaption class="type-key"><span>{b.type.display}</span><span>{b.type.detail}</span></figcaption>
             </figure>
