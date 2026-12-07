@@ -16,15 +16,25 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # While this secret is set the whole site is published behind the password page (owner,
+    # 2026-12-07: "gate it until it is fully done"). To publish it openly, delete the secret AND set
+    # the repository variable KONTORSHIP_PUBLIC to true; then the [NEED: ...] check applies again.
+    # Without either, the run stops: a missing secret never publishes the site by accident.
+    env:
+      KONTORSHIP_GATE_PASSWORD: ${{ secrets.KONTORSHIP_GATE_PASSWORD }}
+      KONTORSHIP_PUBLIC: ${{ vars.KONTORSHIP_PUBLIC }}
     steps:
       - uses: actions/checkout@v7
       - uses: withastro/action@v6
         with:
           build-cmd: >-
-            npm run build
+            if [ -z "$KONTORSHIP_GATE_PASSWORD" ] && [ "$KONTORSHIP_PUBLIC" != "true" ]; then
+            echo 'No password and KONTORSHIP_PUBLIC is not true: refusing to publish the site without its gate.'; exit 1; fi
+            && npm run build
             && node .claude/skills/awwwards/scripts/audit.mjs dist
-            && if grep -rlF '[NEED:' dist; then
+            && if [ -z "$KONTORSHIP_GATE_PASSWORD" ] && grep -rlF '[NEED:' dist; then
             echo 'Complete the marked launch content before publishing.'; exit 1; fi
+            && node scripts/gate.mjs dist
 
   deploy:
     needs: build

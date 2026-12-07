@@ -1,0 +1,342 @@
+---
+// The password page in front of the whole site while it is being finished (owner, 2026-12-07).
+// It is a template: scripts/gate.mjs builds every page of the site, encrypts it with the password
+// and puts it in place of the "__KONTORSHIP_GATE__" below, then removes this page itself. Built only
+// when the deploy has a password (astro.config.mjs).
+//
+// What it protects: the pages' text and markup are encrypted (AES-GCM, key from the password through
+// PBKDF2), so without the password they cannot be read, even from the files. The pictures, films and
+// fonts are not encrypted: anyone who already knows one of their addresses can open it. A short
+// password can be guessed offline by someone who wants to; this is a curtain for the preview, not a vault.
+//
+// Once the password is right, the key is kept in this browser's storage (no cookie) and a
+// service worker (/sw.js) decrypts each page as it is requested, so every page then loads exactly as
+// it would without the gate. Where a service worker cannot run, the page is written in place.
+import Wordmark from '../components/Wordmark.astro';
+import { site } from '../data/site';
+// The tokens arrive as text, not as an import: an imported stylesheet shared with the real pages
+// would change the order of their CSS (it broke their print sheet).
+import tokens from '../styles/tokens.css?raw';
+
+const g = site.gate;
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('k-checking')</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{g.title}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f3efe6" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="preload" href="/fonts/nr-roman-opsz60-wght390.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Switzer-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Switzer-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={tokens}></style>
+    <noscript><style>.gate__form { display: none !important; }</style></noscript>
+    <script type="application/json" id="k-gate">"__KONTORSHIP_GATE__"</script>
+  </head>
+  <body>
+    <main class="gate">
+      <Wordmark class="gate__mark" label={site.name} />
+      <h1 class="gate__h">{g.heading}</h1>
+      <p class="gate__line">{g.line}</p>
+      <form class="gate__form" id="k-gate-form" novalidate>
+        <label class="gate__label" for="k-gate-pw">{g.label}</label>
+        <input
+          class="gate__input"
+          id="k-gate-pw"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+          aria-describedby="k-gate-err"
+        />
+        <p class="gate__err" id="k-gate-err" role="alert" hidden data-wrong={g.wrong} data-missing={g.missing} data-unsupported={g.unsupported}></p>
+        <button class="gate__btn" type="submit" data-opening={g.opening}><span>{g.submit}</span></button>
+      </form>
+      <noscript><p class="gate__line">{g.noScript}</p></noscript>
+    </main>
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const data = JSON.parse(document.getElementById('k-gate').textContent);
+        const form = document.getElementById('k-gate-form');
+        const input = document.getElementById('k-gate-pw');
+        const err = document.getElementById('k-gate-err');
+        const btn = form.querySelector('button');
+        const label = btn.querySelector('span');
+        const KEYS = 'kontorship-gate';
+        const KEY = '/__kontorship-gate-key';
+        const RELOADED = 'kontorship-gate-reloaded';
+        const show = () => root.classList.remove('k-checking');
+        // One message at a time in the alert; hidden first so the same words are read out again.
+        const fail = (kind) => {
+          err.hidden = true;
+          err.textContent = err.dataset[kind];
+          input.setAttribute('aria-invalid', 'true');
+          requestAnimationFrame(() => { err.hidden = false; });
+        };
+        const capable = !!(window.crypto && crypto.subtle) && typeof DecompressionStream === 'function';
+        // Never leave a blank page: if anything below stalls, the form appears.
+        const safety = setTimeout(show, 2500);
+
+        const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+        const text = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+
+        const derive = async (password) => {
+          const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+          const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(data.s), iterations: data.i }, base, 256);
+          return new Uint8Array(bits);
+        };
+        // The page as it was built: decrypt, then unzip. Throws if the key is wrong.
+        const open = async (raw) => {
+          const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+          const zipped = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(data.v) }, key, bytes(data.c));
+          return new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+        };
+
+        // The key is kept in Cache Storage, where the service worker reads it, and in local storage
+        // for browsers where the worker cannot run (WebKit without a worker does not keep the cache
+        // from one page to the next).
+        const stored = async () => {
+          try { const r = await (await caches.open(KEYS)).match(KEY); if (r) return bytes(await r.text()); } catch (e) {}
+          try {
+            const s = localStorage.getItem(KEYS);
+            // Put it back where the worker reads it, so the next page is served by the worker.
+            if (s) { try { await (await caches.open(KEYS)).put(KEY, new Response(s)); } catch (e) {} return bytes(s); }
+          } catch (e) {}
+          return null;
+        };
+        const keep = async (raw) => {
+          try { await (await caches.open(KEYS)).put(KEY, new Response(text(raw))); } catch (e) {}
+          try { localStorage.setItem(KEYS, text(raw)); } catch (e) {}
+        };
+        const forget = async () => {
+          try { await caches.delete(KEYS); } catch (e) {}
+          try { localStorage.removeItem(KEYS); } catch (e) {}
+        };
+
+        const write = (html) => { clearTimeout(safety); document.open(); document.write(html); document.close(); };
+        const wait = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+
+        // In: through the service worker when it can run, so the page loads as itself; else in place.
+        // A browser where the worker could not start is remembered for this tab, so later pages open
+        // at once instead of waiting for it again.
+        const NOWORKER = 'kontorship-gate-no-worker';
+        const enter = async (html) => {
+          clearTimeout(safety);
+          let again = false, none = false;
+          try {
+            again = sessionStorage.getItem(RELOADED) === location.pathname;
+            sessionStorage.removeItem(RELOADED);
+            none = sessionStorage.getItem(NOWORKER) === '1';
+          } catch (e) {}
+          if (!again && !none && 'serviceWorker' in navigator && navigator.serviceWorker && window.isSecureContext && 'caches' in window) {
+            try {
+              const before = await navigator.serviceWorker.getRegistration('/').catch(() => null);
+              const reg = await wait(navigator.serviceWorker.register('/sw.js', { scope: '/' }), 3000);
+              await wait(navigator.serviceWorker.ready, 3000);
+              // An active worker that did not take this page means a hard reload went round it:
+              // reload once more at once instead of waiting for a change that will not come.
+              if (!navigator.serviceWorker.controller && before && before.active) {
+                try { sessionStorage.setItem(RELOADED, location.pathname); } catch (e) {}
+                location.reload();
+                return;
+              }
+              if (!navigator.serviceWorker.controller) {
+                await wait(new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true })), 3000);
+              }
+              if (reg && navigator.serviceWorker.controller) {
+                try { sessionStorage.setItem(RELOADED, location.pathname); } catch (e) {}
+                location.reload();
+                return;
+              }
+            } catch (e) {}
+          }
+          // The worker did not take this page: either it cannot run here, or it ran and still sent
+          // the password page (the reload above came back gated). Write the page in place.
+          try { sessionStorage.setItem(NOWORKER, '1'); } catch (e) {}
+          write(html);
+        };
+
+        (async () => {
+          if (!capable) { clearTimeout(safety); show(); fail('unsupported'); btn.disabled = true; return; }
+          const raw = await stored();
+          if (raw) {
+            try { const html = await open(raw); await enter(html); return; } catch (e) { await forget(); }
+          }
+          clearTimeout(safety);
+          show();
+        })();
+
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (btn.disabled) return;
+          const password = input.value;
+          if (!password) { fail('missing'); input.focus(); return; }
+          btn.disabled = true;
+          label.textContent = btn.dataset.opening;
+          err.hidden = true;
+          input.removeAttribute('aria-invalid');
+          let html = null;
+          let raw = null;
+          try { raw = await derive(password); html = await open(raw); } catch (e) {}
+          if (html === null) {
+            btn.disabled = false;
+            label.textContent = btn.getAttribute('data-label');
+            fail('wrong');
+            input.select();
+            input.focus();
+            return;
+          }
+          await keep(raw);
+          await enter(html);
+        });
+        btn.setAttribute('data-label', label.textContent);
+      })();
+    </script>
+  </body>
+</html>
+
+<style>
+  :global(html) {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  /* While a stored key is tried, the form waits unseen (at most 2.5 s). */
+  :global(html.k-checking) .gate {
+    visibility: hidden;
+  }
+  :global(body) {
+    margin: 0;
+    min-height: 100svh;
+    display: flex;
+    font: 400 var(--t-body) / var(--lh-body) var(--f-sans);
+  }
+  .gate {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: calc(var(--max) + 2 * var(--m));
+    margin: 0 auto;
+    padding: max(96px, 22svh) var(--m) 96px;
+  }
+  .gate :global(.gate__mark) {
+    display: block;
+    width: 124px;
+    height: auto;
+  }
+  .gate__h {
+    margin: 64px 0 0;
+    max-width: 14em;
+    font: 400 var(--t-h2) / var(--lh-h2) var(--f-display);
+    letter-spacing: var(--tr-h2);
+  }
+  .gate__line {
+    margin: 20px 0 0;
+    max-width: 34em;
+    font-size: var(--t-lead);
+    line-height: var(--lh-lead);
+    color: var(--ink-2);
+  }
+  .gate__form {
+    margin-top: 48px;
+    max-width: 360px;
+  }
+  .gate__label {
+    display: block;
+    font: 500 var(--t-small) / 1.2 var(--f-sans);
+    letter-spacing: var(--tr-ui);
+  }
+  .gate__input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin: 12px 0 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--field);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 400 var(--t-lead) / 1.4 var(--f-sans);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .gate__input:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  .gate__input[aria-invalid='true'] {
+    border-bottom-color: var(--ink);
+    box-shadow: inset 0 -1px 0 var(--ink);
+  }
+  .gate__input:-webkit-autofill {
+    -webkit-box-shadow: inset 0 0 0 48px var(--paper);
+    box-shadow: inset 0 0 0 48px var(--paper);
+    -webkit-text-fill-color: var(--ink);
+  }
+  .gate__err {
+    margin: 12px 0 0;
+    font-size: var(--t-small);
+    line-height: var(--lh-small);
+    color: var(--ink);
+  }
+  .gate__btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--d3) var(--ease);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    margin-top: 32px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 var(--t-small) / 1 var(--f-sans);
+    letter-spacing: var(--tr-ui);
+    cursor: pointer;
+  }
+  /* As the site's buttons: the amber floods up from the foot on hover and the text turns ink. */
+  .gate__btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--amber);
+    transform: translateY(101%);
+    transition: transform var(--d3) var(--ease);
+  }
+  @media (hover: hover) {
+    .gate__btn:not(:disabled):hover { color: var(--ink); }
+    .gate__btn:not(:disabled):hover::before { transform: translateY(0); }
+    .gate__input:hover { border-bottom-color: var(--ink-2); }
+  }
+  .gate__btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  @media (forced-colors: active) {
+    .gate__btn { border: 1px solid ButtonText; }
+    .gate__btn::before { display: none; }
+  }
+  .gate__btn:disabled {
+    cursor: progress;
+  }
+</style>

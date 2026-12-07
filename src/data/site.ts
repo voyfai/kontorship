@@ -476,6 +476,21 @@ export const site = {
   // Rendered only when live is true: the owner confirms the mailbox first (AGENTS.md, Go-live step 5).
   contact: { email: 'partnership@kontorship.com', live: false },
 
+  // The password page in front of the whole site while it is being finished (owner, 2026-12-07).
+  // Built only when the deploy has a password (astro.config.mjs, scripts/gate.mjs).
+  gate: {
+    title: 'Kontorship',
+    heading: 'Not open yet.',
+    line: 'Enter the password to see the site.',
+    label: 'Password',
+    submit: 'Enter',
+    opening: 'Opening',
+    wrong: 'That is not the password.',
+    missing: 'Enter the password first.',
+    unsupported: 'This browser cannot open the preview. Try a recent Chrome, Safari, Firefox or Edge.',
+    noScript: 'The preview needs JavaScript to open.',
+  },
+
   notFound: {
     title: 'Page not found',
     heading: { before: 'No ', term: 'Kontor', after: ' at this address.' },
