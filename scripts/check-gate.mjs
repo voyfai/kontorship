@@ -70,9 +70,17 @@ for (const name of engines) {
       const bad = await page.evaluate(() => ({ invalid: document.getElementById('k-gate-pw').getAttribute('aria-invalid'), focus: document.activeElement?.id, enabled: !document.querySelector('.gate__btn').disabled, label: document.querySelector('.gate__btn span').textContent }));
       say(bad.invalid === 'true' && bad.focus === 'k-gate-pw' && bad.enabled && bad.label === 'Enter', `${tag}: a wrong password is refused and the field is ready again`, JSON.stringify(bad));
 
-      // Right password.
+      // Right password. The page that opens plays the opening (owner, 2026-12-07: "always show the
+      // loader"): watch for it across the reload or the write in place, until the page is there.
       await page.fill('#k-gate-pw', password);
       await page.press('#k-gate-pw', 'Enter');
+      let opened = false;
+      for (const until = Date.now() + 15000; Date.now() < until && !opened;) {
+        const s = await page.evaluate(() => ({ gate: !!document.getElementById('k-gate'), loading: document.documentElement.classList.contains('loading') && !!document.getElementById('loader') })).catch(() => null);
+        if (s && !s.gate && s.loading) opened = true;
+        else await sleep(30);
+      }
+      say(opened, `${tag}: the opening plays on the page the password opens`);
       await page.waitForFunction(() => !document.getElementById('k-gate') && document.querySelector('main'), null, { timeout: 15000 });
       await sleep(600);
       const home = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent.trim().slice(0, 40), sw: !!navigator.serviceWorker?.controller, pic: !!document.getElementById('hero-pic') }));
@@ -112,7 +120,7 @@ for (const name of engines) {
       if (sw === 'block') await second.waitForFunction(() => !document.getElementById('k-gate'), null, { timeout: 12000 }).catch(() => {});
       const arrival = await second.evaluate(() => ({ gate: !!document.getElementById('k-gate'), loading: document.documentElement.classList.contains('loading') }));
       await second.waitForLoadState('load');
-      say(!arrival.gate, `${tag}: a later visit opens without the password`, arrival.loading ? 'the opening plays' : 'no opening on this visit');
+      say(!arrival.gate && arrival.loading, `${tag}: a later visit opens without the password, and the opening plays`);
       await second.close();
 
       say(errors.length === 0, `${tag}: no page or console errors`, errors.slice(0, 3).join(' | '));

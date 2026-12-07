@@ -2,7 +2,6 @@
 // The one page, every section in DESIGN.md order. Nav and footer come from the layout.
 // Section builders own their components; nobody edits this file but the foundation.
 import Base from '../layouts/Base.astro';
-import Loader from '../components/Loader.astro';
 import Hero from '../components/Hero.astro';
 import Problem from '../components/Problem.astro';
 import How from '../components/How.astro';
@@ -18,34 +17,11 @@ import { sources, pictures, HERO } from '../data/pictures';
 const desk = await sources(pictures.heroDesktop.dusk, HERO.deskWidths);
 const phone = await sources(pictures.heroPhone.dusk, HERO.phoneWidths);
 ---
-<Base footerGround="water">
+<Base footerGround="water" opening>
   <Fragment slot="head">
     <link rel="preload" as="image" type="image/avif" imagesrcset={phone.avif} imagesizes={HERO.phoneSizes} media={HERO.phoneMedia} fetchpriority="high" />
     <link rel="preload" as="image" type="image/avif" imagesrcset={desk.avif} imagesizes={HERO.deskSizes} media={HERO.deskMedia} fetchpriority="high" />
-    <!-- The opening (Loader.astro). Decided before first paint, so the page is never shown and then
-         covered. It plays when the reader arrives from outside: a typed address, a bookmark, a link
-         from elsewhere. Not on a reload, not on back or forward, not from this site's own pages, not
-         with a link to a chapter, and not with reduced motion, forced colours or Save-Data, and not in a tab opened in the background. Nothing
-         is stored in the browser to decide this (the site promises no cookies). "?loader" in the
-         address plays it again for review. If the opening's own script never runs, the page is
-         released after six seconds. -->
-    <script is:inline>
-      (() => {
-        try {
-          const still = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(forced-colors: active)').matches || (navigator.connection && navigator.connection.saveData) || document.visibilityState === 'hidden';
-          const again = /[?&]loader(=|&|$)/.test(location.search);
-          const entry = performance.getEntriesByType('navigation')[0];
-          const arriving = !entry || entry.type === 'navigate';
-          const inside = !!document.referrer && new URL(document.referrer).origin === location.origin;
-          if (still || (!again && (location.hash || !arriving || inside))) return;
-          const root = document.documentElement;
-          root.classList.add('loading');
-          window.__kLoaderSafety = setTimeout(() => root.classList.remove('loading', 'loader-out', 'loader-skip'), 6000);
-        } catch (e) {}
-      })();
-    </script>
   </Fragment>
-  <Loader />
   <Hero />
   <Problem />
   <How />

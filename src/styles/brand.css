@@ -104,7 +104,9 @@
 .play-booking { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 2px 0 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; font-size: 14px; font-weight: 500; }
 .play-glyph { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--field); border-radius: 50%; transition: background var(--d2), color var(--d2); }
 .play-glyph::before { transition: translate var(--d2) var(--ease); content: ''; width: 0; height: 0; border-block: 4px solid transparent; border-left: 6px solid currentColor; margin-left: 2px; }
-.play-booking.can-reset .play-glyph::before { width: 7px; height: 7px; border: 1.5px solid currentColor; margin: 0; }
+/* Replay: a solid square, as solid as the play triangle (owner, 2026-12-07). Drawn with borders like
+   the triangle, so forced colours keep it in the text colour (a background would turn to Canvas). */
+.play-booking.can-reset .play-glyph::before { width: 0; height: 0; border: 3px solid currentColor; margin: 0; }
 .play-booking:is(:hover,:focus-visible) .play-glyph { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .play-booking:not(.can-reset):is(:hover,:focus-visible) .play-glyph::before { translate: 2px 0; }
 .play-booking:active .play-glyph { scale: .94; }

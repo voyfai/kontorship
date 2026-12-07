@@ -7,6 +7,7 @@ import { site } from '../data/site';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import PictureSlot from '../components/PictureSlot.astro';
+import Loader from '../components/Loader.astro';
 import { pictures } from '../data/pictures';
 import '../styles/tokens.css';
 import '../styles/base.css';
@@ -22,8 +23,25 @@ interface Props {
    *  page is noindex only until its [NEED: ...] texts are supplied); the 404 has no address of its own. */
   canonical?: boolean;
   footerGround?: 'paper' | 'water';
+  /** The opening (Loader.astro): the house mark loaded as a ship's stack, on every visit to the page. */
+  opening?: boolean;
 }
-const { title, description = site.description, noindex = false, canonical: hasCanonical = true, footerGround = 'paper', socialImage = shareImage, socialAlt = site.ogAlt } = Astro.props;
+const { title, description = site.description, noindex = false, canonical: hasCanonical = true, footerGround = 'paper', socialImage = shareImage, socialAlt = site.ogAlt, opening = false } = Astro.props;
+// The opening's test and start, inline in the head (see the comment there).
+const openingScript = `window.__kOpening = () => {
+  try {
+    return !(matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(forced-colors: active)').matches || (navigator.connection && navigator.connection.saveData) || document.visibilityState === 'hidden');
+  } catch (e) { return false; }
+};
+window.__kOpeningStart = () => {
+  const root = document.documentElement;
+  root.classList.add('loading');
+  clearTimeout(window.__kLoaderSafety);
+  window.__kLoaderSafety = setTimeout(() => root.classList.remove('loading', 'loader-out', 'loader-skip'), 6000);
+};
+// A page prerendered while hidden decides when it is shown (Loader.astro plays it then).
+if (document.prerendering) document.addEventListener('prerenderingchange', () => window.__kOpeningPlay && window.__kOpeningPlay(), { once: true });
+else if (window.__kOpening()) window.__kOpeningStart();`;
 const fullTitle = title ? `${title} | ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImage = new URL(socialImage.src, site.url).href;
@@ -74,6 +92,19 @@ const jsonLd = {
     <link rel="preload" href="/fonts/Switzer-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Switzer-Medium.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
+    {opening && (
+      <Fragment>
+        <!-- The opening (Loader.astro). Decided before first paint, so the page is never shown and
+             then covered. It is part of the visit (owner, 2026-12-07: "always show the loader it is
+             part of the experience"): it plays on every visit to the page, a reload, a step back or
+             forward and a link from the site's own pages included. It stays out only where the reader
+             asked for stillness or could not see it: reduced motion, forced colours, Save-Data, a tab
+             opened in the background. Nothing is stored in the browser to decide this. If the
+             opening's own script never runs, the page is released after six seconds. A page brought
+             back whole from the back-forward cache plays it again (Loader.astro), on the same test. -->
+        <script is:inline set:html={openingScript} />
+      </Fragment>
+    )}
     <!-- Before first paint: flag JavaScript. Without it nothing is hidden and nothing waits. -->
     <script is:inline>document.documentElement.classList.add('js');document.addEventListener('touchstart',function(){},{passive:true});</script>
     <!-- The empty touchstart listener lets iOS Safari apply :active on touch, so a pressed button answers. -->
@@ -82,6 +113,7 @@ const jsonLd = {
     <a class="skip" href="#main">{site.a11y.skip}</a>
     <slot name="navigation"><Nav /></slot>
     <main id="main">
+      {opening && <Loader />}
       <slot />
     </main>
     <Footer ground={footerGround}>

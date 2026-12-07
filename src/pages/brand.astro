@@ -22,7 +22,7 @@ const b = site.brand;
 const bookingFields = b.type.views[0].rows;
 const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
 ---
-<Base title={b.title} description={b.description} noindex socialImage={socialImage} socialAlt={b.socialAlt} footerGround="water">
+<Base title={b.title} description={b.description} noindex socialImage={socialImage} socialAlt={b.socialAlt} footerGround="water" opening>
   <BrandMast slot="navigation"/>
   <article class="brand-folio case-study">
     <section class="cover wrap" aria-labelledby="cover-title">

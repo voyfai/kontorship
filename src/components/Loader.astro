@@ -10,13 +10,14 @@
 //      where no box stands, so it shows white: the paper itself.
 //   2. As one. The gaps close and the tinted boxes take the full navy: one square, the k white in it.
 //   3. The name. The square draws back from its foot and, where it has gone, the k stands in ink on
-//      the paper. The k travels to the head of the wordmark in the nav, the name writes out from it,
-//      and the paper lifts off the harbour.
-// It plays when the reader arrives from outside (typed address, bookmark, a link from elsewhere), never
-// on a reload, back or forward, from the site's own pages, with a link to a chapter (#how), or with
-// reduced motion, forced colours or Save-Data. Any key, click, touch or wheel ends it at once. Without
-// JavaScript it does not exist. The gate is set before first paint by the script in index.astro's
-// head slot, and stores nothing in the browser.
+//      the paper. The k travels to the head of the wordmark (the nav's on the home page, the folio
+//      header's on Brand), the name writes out from it, and the paper lifts off the page.
+// It plays on every visit to a page that asks for it (owner, 2026-12-07: "always show the loader it
+// is part of the experience"; Base.astro's `opening`, on the home page and Brand), a reload, a step
+// back or forward and a link from the site's own pages included. Not with reduced motion, forced
+// colours or Save-Data, or in a tab opened in the background. Any key, click, touch or wheel ends it
+// at once. Without JavaScript it does not exist. The test runs before first paint in Base.astro's
+// head, and stores nothing in the browser.
 import kRaw from '../../brand/kontorship-k.svg?raw';
 import wordRaw from '../../brand/kontorship-wordmark.svg?raw';
 
@@ -76,8 +77,9 @@ for (let tier = TIERS - 1; tier >= 0; tier--) {
 }
 const firstLate = boxes.findIndex((b) => b.late);
 ---
-<!-- Inert until it plays: the script below puts it into the page only when the opening runs, so a
-     reader without JavaScript, with reduced motion, or arriving any other way never has it in the page. -->
+<!-- Inert until it plays: the script below puts it into the page only when the opening runs (the test
+     is in the head, Base.astro), so a reader without JavaScript or with reduced motion never has it in
+     the page. -->
 <template id="loader-template"><div
   class="loader"
   id="loader"
@@ -125,18 +127,23 @@ const firstLate = boxes.findIndex((b) => b.late);
 
 <script is:inline>
   (() => {
-    const root = document.documentElement;
-    const template = document.getElementById('loader-template');
+  const root = document.documentElement;
+  const template = document.getElementById('loader-template');
+  // The wordmark the k flies to: the nav's on the home page, the folio's on Brand.
+  const WORD = '#nav .brand .wordmark, .folio-name > a > .wordmark';
+  let finish = null; // ends the opening now playing, if one is
+  const play = () => {
     if (!template || !root.classList.contains('loading')) return;
+    document.getElementById('loader')?.remove();
     template.after(template.content.cloneNode(true));
     const el = document.getElementById('loader');
     if (!el) return;
     const k = el.querySelector('.loader__k');
     const stack = el.querySelector('.loader__stack');
-    const word = document.querySelector('#nav .brand .wordmark');
+    const word = document.querySelector(WORD);
     const wait = (ms) => new Promise((done) => setTimeout(done, ms));
     const LIGHT = 'cubic-bezier(.45,0,.25,1)', HOUSE = 'cubic-bezier(.14,.875,.33,.915)';
-    const STEP = 16, WIPE = 400, FLIGHT = 700, LIFT = 250, held = Number(el.dataset.held), late = el.querySelectorAll('.box.late').length;
+    const STEP = 16, WIPE = 400, FLIGHT = 700, LIFT = 250, CLEAR = 8, held = Number(el.dataset.held), late = el.querySelectorAll('.box.late').length;
     let over = false, leaving = false, wipe = null;
 
     const end = () => {
@@ -149,6 +156,12 @@ const firstLate = boxes.findIndex((b) => b.late);
       for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(type, skip);
       document.removeEventListener('visibilitychange', away);
     };
+    finish = end;
+    // The head's safety net (Base.astro) counts from the head, so a slow page could reach it while
+    // this is still playing. From here this opening keeps its own, longer than its whole timeline
+    // (3.5 s at most for the page, about 2.1 s after), and ends itself cleanly when it goes off.
+    clearTimeout(window.__kLoaderSafety);
+    window.__kLoaderSafety = setTimeout(end, 7000);
     // A reader who leaves the tab finds the page itself when they come back.
     function away() {
       if (document.hidden) end();
@@ -197,8 +210,11 @@ const firstLate = boxes.findIndex((b) => b.late);
     };
     const leave = () => {
       if (over || leaving || !k || !word) return end();
-      leaving = true;
       const from = k.getBoundingClientRect(), name = word.getBoundingClientRect();
+      // A page that opens part way down (a reload, a step back) may have its nav out of sight:
+      // then there is nowhere to land, and the opening gives way as if skipped.
+      if (!name.width || name.bottom <= 0 || name.top >= innerHeight) return skip();
+      leaving = true;
       const d = el.dataset;
       const to = { x: name.left + name.width * d.kx, y: name.top + name.height * d.ky, w: name.width * d.kw, h: name.height * d.kh };
       el.classList.add('is-leaving');
@@ -206,8 +222,19 @@ const firstLate = boxes.findIndex((b) => b.late);
         [{ transform: 'none' }, { transform: `translate(${to.x - from.left}px, ${to.y - from.top}px) scale(${to.w / from.width}, ${to.h / from.height})` }],
         { duration: FLIGHT, easing: LIGHT, fill: 'forwards' },
       );
-      // The paper lifts once the k has climbed past the headline's lines, so the two never cross.
-      setTimeout(() => { if (!over) root.classList.add('loader-out'); }, LIFT);
+      // The paper lifts once the k has climbed past the headline's lines, so the two never cross:
+      // not before LIFT, then on the first frame the k is above the headline. Where the headline is
+      // out of view there is nothing to cross, and it lifts at LIFT.
+      const head = document.querySelector('main h1')?.getBoundingClientRect();
+      const shown = head && head.bottom > 0 && head.top < innerHeight;
+      const began = performance.now();
+      const lift = () => {
+        if (over) return;
+        const t = performance.now() - began;
+        if (t >= LIFT && (!shown || k.getBoundingClientRect().bottom <= head.top - CLEAR || t >= FLIGHT)) root.classList.add('loader-out');
+        else requestAnimationFrame(lift);
+      };
+      requestAnimationFrame(lift);
       fly.finished.then(() => {
         if (over) return;
         const first = (1 - Number(d.kx) - Number(d.kw)) * 100;
@@ -229,6 +256,18 @@ const firstLate = boxes.findIndex((b) => b.late);
       if (over) return;
       leave();
     })();
+  };
+  play();
+  // Plays it again from the start: for a page the browser brings back whole on a step back or
+  // forward (it runs no script again), and for a page prerendered while hidden and then shown
+  // (Base.astro). On the same test as a fresh visit.
+  window.__kOpeningPlay = () => {
+    if (!window.__kOpening || !window.__kOpening()) return;
+    if (finish) finish();
+    window.__kOpeningStart();
+    play();
+  };
+  addEventListener('pageshow', (event) => { if (event.persisted) window.__kOpeningPlay(); });
   })();
 </script>
 
@@ -298,10 +337,18 @@ const firstLate = boxes.findIndex((b) => b.late);
       transform-origin: 0 0;
       will-change: transform;
     }
-    html.loading #nav .brand .wordmark { clip-path: inset(0 100% 0 0); }
+    html:not(.loading) .loader { display: none; }
+    html.loading :is(#nav .brand, .folio-name > a) .wordmark { clip-path: inset(0 100% 0 0); }
+    /* Brand's folio header rises above the paper as the home page's nav does, so the k hands over to
+       a wordmark in full ink. At the loader's own level: the loader comes later in the page, so the
+       flying k still passes over the header's paper. Its label and links stay hidden until the paper
+       lifts, and arrive with it. */
+    html.loading .folio-mast { z-index: 19; }
+    html.loading :is(.folio-name > :not(a), .folio-mast > nav) { opacity: 0; transition: opacity 520ms var(--ease-light) 60ms; }
+    html.loading.loader-out :is(.folio-name > :not(a), .folio-mast > nav) { opacity: 1; }
     /* Skipped: everything gives way in 160 ms. */
     html.loader-skip::before { transition: opacity 160ms linear; }
     html.loader-skip .loader { opacity: 0; transition: opacity 160ms linear; }
-    html.loader-skip #nav .brand .wordmark { clip-path: none; }
+    html.loader-skip :is(#nav .brand, .folio-name > a) .wordmark { clip-path: none; }
   }
 </style>
