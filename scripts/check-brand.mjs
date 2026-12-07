@@ -128,7 +128,7 @@ async function checkFilms(page) {
     await page.waitForFunction(id => document.getElementById(id).currentTime > .1, await video.getAttribute('id'));
     const receipt = clip.locator('[data-clip-receipt]');
     if (await receipt.count()) {
-      assert.equal(await receipt.innerText(),'Pooling A17');
+      assert.equal(await receipt.innerText(),'Adding to the pool');
       assert.ok((await receipt.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))) >= 12);
     }
     await page.keyboard.press('Space');
@@ -137,7 +137,7 @@ async function checkFilms(page) {
     await page.waitForFunction(id => document.getElementById(id).ended, await video.getAttribute('id'));
     results.push(await video.evaluate(v=>({ seconds:v.duration, ended:v.ended, nativeWidth:v.videoWidth })));
     assert.match(await button.innerText(),/Replay/);
-    if (await receipt.count()) assert.equal(await receipt.innerText(),'A17 received');
+    if (await receipt.count()) assert.equal(await receipt.innerText(),'Booking received');
   }
   return results;
 }
@@ -203,12 +203,12 @@ async function checkPages(browser, engine) {
     assert.ok(storyType.family.includes('Newsreader Deck') && storyType.matchesReference);
     assert.ok(await page.locator('.cover-plate .cover-mark').isVisible());
     const example = page.locator('.case-cover > figcaption:first-child');
-    const exampleLink = example.getByRole('link', {name:'Follow our sample booking, number A17'});
+    const exampleLink = example.getByRole('link', {name:'See both copies'});
+    assert.match(await example.innerText(), /^A17 is our sample booking number for one container\./);
     assert.equal(await exampleLink.getAttribute('href'), '#booking');
     assert.ok((await exampleLink.boundingBox()).height >= 24);
     assert.ok((await example.boundingBox()).y < (await page.locator('.cover-carrier').boundingBox()).y);
-    assert.match(await page.locator('.cover-carrier').innerText(),/A17/);
-    assert.match(await page.locator('.cover-account').innerText(),/A17/);
+    assert.deepEqual(await page.locator('.cover-entries .document-line > :last-child').allTextContents(), ['Booking A17', 'Booking A17']);
     assert.ok(await page.locator('.cover-word').isVisible());
     for (const id of ['identity','colours','typefaces','marks']) {
       const chapter = page.locator('#' + id);
@@ -221,7 +221,7 @@ async function checkPages(browser, engine) {
     const table = page.getByRole('table', {name:'Booking slip and invoice compared'});
     const cells = await table.locator('tbody tr').evaluateAll(rows => rows.map(row => [...row.cells].map(cell => cell.textContent)));
     assert.deepEqual(cells, [
-      ['Linked booking','A17','A17'], ['Trade lane','Asia to Europe','Asia to Europe'],
+      ['Booking number','A17','A17'], ['Trade lane','Asia to Europe','Asia to Europe'],
       ['Freight billed','One full container','One full container'],
     ]);
     const laneTitle = page.locator('.type-edition .terms-body h3');
@@ -240,8 +240,9 @@ async function checkPages(browser, engine) {
     assert.ok(invoiceType.family.includes('Switzer') && invoiceType.size >= 14);
     assert.ok((await laneTitle.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))) > 2 * invoiceType.size);
     const receiptLog = page.locator('.receipt-history li');
-    assert.match(await receiptLog.first().innerText(),/When you sent A17/);
-    assert.match(await receiptLog.last().innerText(),/A17 received[\s\S]*Now counted/);
+    assert.equal(await page.locator('.desk-receipt h3').innerText(), 'Booking A17');
+    assert.match(await receiptLog.first().innerText(),/Booking sent/);
+    assert.match(await receiptLog.last().innerText(),/Booking received[\s\S]*Now counted/);
     const receiptColours = await receiptLog.evaluateAll(rows=>rows.map(row=>getComputedStyle(row,'::before').backgroundColor));
     assert.deepEqual(receiptColours,['rgba(0, 0, 0, 0)','rgb(232, 160, 32)']);
     const receiptGround = await page.locator('.desk-receipt').evaluate(el=>getComputedStyle(el).backgroundColor);
@@ -286,6 +287,7 @@ async function checkPages(browser, engine) {
     assert.deepEqual(horizontalLeaks, [], name + ' text reflow');
 
     const action = page.locator('[data-proof-toggle]');
+    assert.deepEqual(await page.locator('#booking .print-head > :last-child').allTextContents(), ['Booking A17', 'Booking A17']);
     const follow = page.locator('.colour-follow');
     if (phone) await follow.tap(); else { await follow.focus(); await page.keyboard.press('Enter'); }
     await page.waitForURL(u => u.hash === '#booking');
@@ -301,11 +303,11 @@ async function checkPages(browser, engine) {
     await page.waitForTimeout(420);
     const mid = await page.locator('[data-traveller]').getAttribute('transform');
     assert.notEqual(start, mid, name + ' booking should move');
-    assert.equal(await page.locator('[data-receipt-label]').innerText(),'Pooling A17');
+    assert.equal(await page.locator('[data-receipt-label]').innerText(),'Adding to the pool');
     assert.deepEqual(await ledger.boundingBox(), still, name + ' ledger during movement');
     await page.locator('.has-receipt').waitFor();
     assert.deepEqual(await ledger.boundingBox(), still, name + ' ledger at receipt');
-    assert.equal(await page.locator('[data-slot-end]').innerText(), 'A17 received');
+    assert.equal(await page.locator('[data-slot-end]').innerText(), 'Booking received');
     assert.match(await page.getByRole('status').innerText(), /customer ledger stays/);
     if (engine === 'chromium' && width === 1440) await page.screenshot({path:join(out,'booking-received.png')});
     await action.click(); await page.waitForTimeout(160); await action.click();
@@ -335,7 +337,7 @@ async function checkPages(browser, engine) {
     })));
     assert.deepEqual(working, shapes.map(shape => ({width:16,height:16,path:drawFourPosts(shape,16).posts})));
     assert.deepEqual(await rows.locator('dt').allTextContents(), ['Alliance volume','Your contribution']);
-    assert.match(await rows.locator('dd').last().innerText(),/A17.*One full container/);
+    assert.match(await rows.locator('dd').last().innerText(),/Booking A17.*One full container/);
     if (phone) {
       for (const row of await rows.locator(':scope > div').all()) {
         const label = await row.locator('dt').boundingBox();
@@ -350,7 +352,7 @@ async function checkPages(browser, engine) {
     await records.first().focus();
     await page.keyboard.press('ArrowRight');
     assert.ok(await records.nth(1).isChecked());
-    assert.match(await page.locator('.record-view:visible').innerText(), /Linked booking/);
+    assert.match(await page.locator('.record-view:visible').innerText(), /Booking number/);
     if (phone) await records.nth(2).tap(); else await page.keyboard.press('ArrowRight');
     assert.ok(await records.nth(2).isChecked());
     const portalVolume = page.locator('.record-view:visible .booked-volume');

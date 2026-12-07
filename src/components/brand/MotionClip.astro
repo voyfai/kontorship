@@ -12,7 +12,7 @@ const {play,pause,again} = site.brand.motion;
     <source src={`/brand-motion/${number}.mp4`} type="video/mp4"/>
   </video>
   <div class="clip-legend">
-    <span>{number===1 ? `${site.brand.booking.source} · ${site.brand.booking.id}` : site.brand.type.record}</span>
+    <span>{site.brand.booking.label}</span>
     {number===1 ? <span>{site.brand.booking.destination}</span> :
       <span data-clip-receipt data-cue={timing.receiptAt} data-travel={site.brand.booking.pooling} data-arrival={site.brand.booking.receipt}>{site.brand.motion.receipt}</span>}
   </div>
