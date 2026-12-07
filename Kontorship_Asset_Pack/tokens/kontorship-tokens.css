@@ -1,0 +1,27 @@
+/* Kontorship design tokens */
+:root {
+  --k-navy: #1A1A2E;
+  --k-navy-raised: #24243D;
+  --k-gold: #C9A227;
+  --k-gold-deep: #7D6310;
+  --k-parchment: #F5F0E6;
+  --k-leather: #8B4513;
+
+  --k-font-serif: "Freight Text Pro", "Cormorant Garamond", "EB Garamond", Georgia, serif;
+  --k-font-sans: "Söhne", "Inter", system-ui, sans-serif;
+
+  --k-size-display: 88px;
+  --k-size-h2: 48px;
+  --k-size-h3: 26px;
+  --k-size-eyebrow: 13px;
+  --k-size-body-lg: 20px;
+  --k-size-body: 17px;
+  --k-size-number: 96px;
+
+  --k-tracking-eyebrow: 0.18em;
+  --k-tracking-wordmark: 0.22em;
+  --k-radius: 2px;
+  --k-rule: 1px solid var(--k-gold);
+  --k-section-pad: 160px;
+  --k-max-text: 68ch;
+}

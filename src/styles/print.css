@@ -1,0 +1,82 @@
+/* Print: the page as a plain A4 document an owner can pass across a desk. Ink on white, the type
+   and its order kept, no pictures, no motion, no nav, no form controls, no cloth. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 16mm 18mm;
+  }
+  :root {
+    --paper: #fff;
+    --surface: #fff;
+    --ink: #000;
+    --ink-2: #222;
+    --mute: #444;
+    --line: #000;
+    --m: 0px;
+    --max: 100%;
+    --s-sec: 10mm;
+    --s-melt: 6mm;
+    --s-head: 6mm;
+    --s-block: 4mm;
+    --t-h1: 28pt;
+    --t-h2: 20pt;
+    --t-italic: 16pt;
+    --t-st: 14pt;
+    --t-deck: 12pt;
+    --t-lead: 11pt;
+    --t-body: 10pt;
+    --t-small: 9pt;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  /* Nothing that moves, nothing that only works on a screen. */
+  .nav,
+  .skip,
+  .pic,
+  .need,
+  canvas,
+  form,
+  .btn,
+  .tlink,
+  #hero-actions,
+  astro-dev-toolbar {
+    display: none !important;
+  }
+  /* The hero's frame is sized for a screen; on paper the type simply runs. */
+  .hero,
+  .hero__grid {
+    min-height: 0 !important;
+  }
+  .hero__main {
+    padding-top: 0 !important;
+  }
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  [data-reveal],
+  [data-enter] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .sec {
+    break-inside: auto;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  li,
+  .statement {
+    break-inside: avoid;
+  }
+  a {
+    text-decoration: none;
+  }
+}

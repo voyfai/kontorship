@@ -1,0 +1,55 @@
+---
+import FourPosts from './FourPosts.astro';
+// The name (DESIGN.md, The page 7): the page's signature. Text beside an object: the history in
+// columns 1 to 5, the cloth's stage in columns 6 to 12, top-aligned with the H2's cap line (both boxes
+// are trimmed to the cap line, so the row's start aligns them exactly).
+import ClothStage from './ClothStage.astro';
+import { site } from '../data/site';
+import { nbsp } from '../data/text';
+
+const { story } = site;
+// No word changes: only non-breaking spaces where a break would strand a word. "the" stays with
+// "Kontore" (the space before the German word is the last character of story.before).
+const before = story.story.before.replace(/ $/, '\u00a0');
+const after = nbsp(story.story.after, 'the alliance.');
+const punch = nbsp(story.punch.after, 'in partnership.');
+---
+<section class="sec night name" id="name" aria-labelledby="name-h">
+  <div class="wrap g12 name__row">
+    <div class="name__text">
+      <h2 id="name-h" data-reveal>{story.h2}<FourPosts state="held" /></h2>
+      <p class="lead name__story" data-reveal style="--i:1">{before}<span lang="de">{story.story.term}</span>{after}</p>
+      <p class="t-italic name__punch" data-reveal style="--i:2"><span lang="de">{story.punch.term}</span>{punch}</p>
+      <p class="body name__close" data-reveal style="--i:3">{story.close}</p>
+    </div>
+    <div class="name__mount">
+      <ClothStage />
+    </div>
+  </div>
+</section>
+
+<style>
+  .name {
+    --mount-inset: clamp(18px, 2.4vw, 34px);
+    overflow-x: clip;
+  }
+  .name__row { align-items: start; }
+  .name__text { grid-column: 1 / 6; }
+  .name__text h2 { max-width: 16ch; }
+  .name__story { max-width: 38ch; margin-top: clamp(24px, 2.5vw, 36px); }
+  .name__punch { max-width: 18ch; margin-top: clamp(28px, 2.8vw, 40px); }
+  .name__close { margin-top: 16px; }
+  .name__mount { grid-column: 6 / 13; min-width: 0; padding-inline: var(--mount-inset); }
+  .name__mount :global(.cloth) { margin: 0; }
+  @media (max-width: 760px) {
+    .name { --mount-inset: clamp(12px, 4vw, 20px); }
+    .name__row { gap: 30px; }
+  }
+  @media (forced-colors: active) {
+    .name {
+      --ink: CanvasText;
+      --ink-2: CanvasText;
+      background: Canvas;
+    }
+  }
+</style>

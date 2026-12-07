@@ -1,0 +1,631 @@
+/* Base: the shared primitives every section stands on. DESIGN.md (version 2) is the contract and
+   .shots/v2-build/KIT.md the builder's guide. Ported from the approved proof
+   (.shots/v2-direction/proof/index.html). Section styles live in their own components. */
+
+/* ---- Reset ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav) + 32px);
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--t-body) / var(--lh-body) var(--f-sans);
+  font-synthesis: none;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  caret-color: var(--ink);
+}
+h1, h2, h3, h4, p, ol, ul, li, dl, dd, figure, blockquote, fieldset, legend {
+  margin: 0;
+  padding: 0;
+}
+ol,
+ul {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+img,
+svg,
+canvas,
+picture {
+  display: block;
+  max-width: none;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+[hidden] {
+  display: none !important;
+}
+::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+/* ---- Focus: instant, 2 px ink, 3 px off (4 px on fields, see .field), 2 px radius. Never amber ---- */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.btn:focus-visible {
+  border-radius: 3px;
+}
+
+/* ---- Skip link: first in the page ---- */
+.skip {
+  position: absolute;
+  left: var(--m);
+  top: -80px;
+  z-index: 30;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px 16px;
+  font: 500 var(--t-small) / 1 var(--f-sans);
+  letter-spacing: var(--tr-ui);
+  text-decoration: none;
+  border-radius: 3px;
+}
+.skip:focus-visible {
+  top: 12px;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Grid: .wrap is the 1184 px measure, .g12 its twelve columns ---- */
+.wrap {
+  width: var(--wrap);
+  margin-inline: auto;
+}
+.g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gut);
+}
+.sec {
+  padding-top: var(--s-sec);
+  /* A jump to a section (the nav's links, the hero's "How it works", the buttons to #apply) lands
+     with its heading on one line, nav + 48 px, instead of under the section's 224 px of air: html's
+     scroll padding is nav + 32 px, so the margin pulls the section up by its own top space less 16 px.
+     At 1280 by 720 the whole name section (heading to the cloth's caption) then fits on the screen. */
+  scroll-margin-top: calc(16px - var(--s-sec));
+}
+
+/* ---- The night ground (owner, 2026-12-04). A .night block swaps the ink tokens, so every component
+   inside reads paper on night without its own rules. Where a picture meets the change, the picture
+   carries it (the quay band, K11); elsewhere the edge is crisp, and the section gap is split evenly:
+   half of --s-sec on each ground on either side of the edge. ---- */
+.night {
+  --ink: var(--night-ink);
+  --ink-2: var(--night-ink-2);
+  --mute: var(--night-mute);
+  --line: var(--night-line);
+  --field: var(--night-field);
+  --ul: var(--night-field);
+  --surface: var(--night-surface);
+  background: var(--night);
+  color: var(--ink);
+}
+.night ::selection {
+  color: var(--night);
+}
+.sec.night {
+  padding-top: var(--s-section-half);
+  padding-bottom: var(--s-section-half);
+  scroll-margin-top: calc(16px - var(--s-section-half));
+}
+.sec:has(+ .sec.night) {
+  padding-bottom: var(--s-section-half);
+}
+:is(.sec.night, .sec.ends-night) + .sec {
+  padding-top: var(--s-section-half);
+  scroll-margin-top: calc(16px - var(--s-section-half));
+}
+
+/* ---- Type. Nine sizes; each element type has its default, and a .t-* class gives any element a size ---- */
+h1,
+.t-h1 {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: var(--t-h1);
+  line-height: var(--lh-h1);
+  letter-spacing: var(--tr-h1);
+  text-wrap: balance;
+}
+h2,
+.t-h2 {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: var(--t-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--tr-h2);
+  text-wrap: balance;
+}
+h3,
+.deck,
+.t-deck {
+  font-family: var(--f-deck);
+  font-weight: 400;
+  font-size: var(--t-deck);
+  line-height: var(--lh-deck);
+  letter-spacing: var(--tr-deck);
+  text-wrap: balance;
+}
+.t-st,
+.statement {
+  font-family: var(--f-deck);
+  font-weight: 400;
+  font-size: var(--t-st);
+  line-height: var(--lh-st);
+  letter-spacing: var(--tr-st);
+  text-wrap: balance;
+}
+.statement .q {
+  color: var(--mute);
+}
+/* The italic, one line on the page. Until the name section nears (html.nr-i, set in Base.astro) it
+   is drawn in the fallback, so the file is fetched only then. Without JavaScript it applies at once. */
+.t-italic {
+  font-family: var(--f-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--t-italic);
+  line-height: var(--lh-italic);
+  letter-spacing: var(--tr-italic);
+  text-wrap: balance;
+}
+.js:not(.nr-i) .t-italic {
+  font-family: 'Newsreader Fallback', Georgia, serif;
+}
+.t-lead,
+.lead {
+  font-family: var(--f-sans);
+  font-size: var(--t-lead);
+  line-height: var(--lh-lead);
+}
+.lead {
+  color: var(--ink);
+  text-wrap: pretty;
+  max-width: 34em;
+}
+.t-body {
+  font-family: var(--f-sans);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+}
+.body {
+  color: var(--ink-2);
+  text-wrap: pretty;
+  max-width: 31em;
+}
+.t-small,
+.small {
+  font-family: var(--f-sans);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
+}
+.small {
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.t-kontor {
+  font: 500 var(--t-kontor) / var(--lh-kontor) var(--f-sans);
+  letter-spacing: var(--tr-kontor);
+  text-transform: uppercase;
+}
+.ink { color: var(--ink); }
+.ink-2 { color: var(--ink-2); }
+.mute { color: var(--mute); }
+[lang='de'] {
+  font-style: inherit;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* One sentence per block: <h2><span>One.</span> <span>Two.</span></h2> (Lines.astro writes this).
+   A German word set as <span lang="de"> stays inline. */
+h1 > span:not([lang]),
+h2 > span:not([lang]),
+.s > span:not([lang]) {
+  display: block;
+  text-wrap: balance;
+}
+
+/* Numerals: Deck, mute, lining and tabular. They hang 24 px left of their text (in the gutter or the
+   margin); on phones they sit in a 32 px column inside the margin. The list numbers them for
+   assistive tech, so the visible numeral is aria-hidden. */
+.n {
+  font-family: var(--f-deck);
+  font-size: var(--t-deck);
+  line-height: var(--lh-deck);
+  letter-spacing: 0;
+  color: var(--mute);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.hung {
+  position: relative;
+}
+.hang {
+  position: absolute;
+  right: calc(100% + var(--s-hang));
+  top: 0;
+  text-align: right;
+}
+
+/* Split head: heading on columns 1 to 7, lead on 8 to 12, last baselines locked (both boxes are
+   trimmed to cap and baseline, so aligning their ends aligns the baselines exactly). */
+.head {
+  align-items: end;
+}
+.head > h2 {
+  grid-column: 1 / 8;
+}
+.head > .lead {
+  grid-column: 8 / 13;
+}
+
+/* ---- Every text box is trimmed to cap height and baseline: spacing is measured letter to letter ---- */
+h1, h2, h3, p, li > .n, .n, .btn > span, .tlink > span, label, .trim {
+  text-box: trim-both cap alphabetic;
+}
+/* Firefox has no text-box yet: the same trims as negative margins on zero-height pseudo blocks.
+   Values are em of the element's own size, from the fonts' metrics (Newsreader: ascent .735,
+   descent .265, cap .67; Switzer: ascent .98, descent .25, cap .68):
+   top = (line-height - ascent - descent) / 2 + ascent - cap; bottom = (line-height - ascent - descent) / 2 + descent. */
+h1, .t-h1 { --trim-t: 0.085; --trim-b: 0.285; }
+h2, .t-h2 { --trim-t: 0.105; --trim-b: 0.305; }
+.t-italic { --trim-t: 0.14; --trim-b: 0.34; }
+.t-st, .statement { --trim-t: 0.165; --trim-b: 0.365; }
+h3, .deck, .t-deck, .n { --trim-t: 0.19; --trim-b: 0.39; }
+p, .trim, .t-body, .body { --trim-t: 0.485; --trim-b: 0.435; }
+.t-lead, .lead, .t-small, .small { --trim-t: 0.435; --trim-b: 0.385; }
+.t-kontor { --trim-t: 0.185; --trim-b: 0.135; }
+@supports not (text-box: trim-both cap alphabetic) {
+  /* Each trimmed box is its own formatting context, so its negative margins stay inside it (as
+     text-box does) instead of collapsing with a neighbour's margin, where only the larger would count. */
+  h1, h2, h3, p, .n, .trim {
+    display: flow-root;
+  }
+  h1::before, h2::before, h3::before, p::before, .n::before, .trim::before,
+  h1::after, h2::after, h3::after, p::after, .n::after, .trim::after {
+    content: '';
+    display: block;
+    height: 0;
+  }
+  h1::before, h2::before, h3::before, p::before, .n::before, .trim::before {
+    margin-top: calc(-1em * var(--trim-t, 0));
+  }
+  h1::after, h2::after, h3::after, p::after, .n::after, .trim::after {
+    margin-bottom: calc(-1em * var(--trim-b, 0));
+  }
+}
+
+/* ---- Actions: one ink button per screen; the amber thread link is the first lamp on the page ---- */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 var(--t-small) / 1 var(--f-sans);
+  letter-spacing: var(--tr-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--d3) var(--ease), transform var(--d1) var(--ease);
+}
+/* The amber floods up from the foot on hover; the text turns ink (7.8:1 on amber). */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--amber);
+  transform: translateY(101%);
+  transition: transform var(--d3) var(--ease);
+}
+@media (hover: hover) {
+  .btn:hover {
+    color: var(--ink);
+  }
+  .btn:hover::before {
+    transform: none;
+  }
+}
+/* Press (110 ms): the button sets down 1 px, and on touch screens, which have no hover, the amber
+   floods in on the press itself. */
+.btn:active {
+  color: var(--ink);
+  transform: translateY(1px);
+}
+.btn:active::before {
+  transform: none;
+  transition-duration: var(--d1);
+}
+.btn--sm {
+  height: 40px;
+  padding: 0 16px;
+}
+/* The thread link: a 2 px amber thread under the words; on hover an ink line draws over it. */
+.tlink {
+  --thread-width: calc(100% - var(--thread-inset, 0px));
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  font: 500 var(--t-small) / 1 var(--f-sans);
+  letter-spacing: var(--tr-ui);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 calc(50% + 14px) / 0 2px no-repeat,
+    linear-gradient(var(--amber), var(--amber)) 0 calc(50% + 14px) / var(--thread-width) 2px no-repeat;
+  transition: background-size var(--d3) var(--ease);
+}
+.tlink:has(.detail) { --thread-inset: 24px; gap: 5px; }
+.tlink:focus-visible { background-size: var(--thread-width) 2px, var(--thread-width) 2px; }
+@media (hover: hover) {
+  .tlink:hover {
+    background-size: var(--thread-width) 2px, var(--thread-width) 2px;
+  }
+}
+/* An underlined text link: 1 px in --ul (default --field), ink on hover. The footer sets --ul: var(--line). */
+.ulink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ul, var(--field));
+  transition: text-decoration-color var(--d2) var(--ease);
+}
+@media (hover: hover) {
+  .ulink:hover {
+    text-decoration-color: var(--ink);
+  }
+}
+/* The lamp: an 8 px point of lamplight (the lanes card's "At launch"). */
+.lamp {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex: none;
+}
+
+/* ---- Pictures: baked files, no CSS filters, no borders, radius or shadows ----
+   .pic is the box; its takes fill it (object-fit: cover, positioned by --pos). A pair stacks the lit
+   take over the dusk take at opacity 0 and crossfades it once (LightPair.astro). */
+.pic {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.pic :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos, 50% 50%);
+}
+.pic .lit {
+  opacity: 0;
+  transition: opacity var(--d-light) var(--ease-light);
+}
+.pic.is-lit .lit {
+  opacity: 1;
+}
+.pic .film {
+  opacity: 0;
+  pointer-events: none;
+  /* The film starts on the dusk still; a short fade hides the small tonal step between the two. */
+  transition: opacity var(--d2) linear;
+}
+.pic.film-ended .lit { transition: none; }
+.pic.is-film .film {
+  opacity: 1;
+}
+.pic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: image-set(url('/pictures/g1-grain-512.webp') 1x, url('/pictures/g1-grain-1024.webp') 2x);
+  background-size: 512px 512px;
+  mix-blend-mode: soft-light;
+  opacity: 0.06;
+}
+/* Each edge follows a half cosine, sampled at twelfths. The slope settles at both ends.
+   The quay also uses this mask under its photographically registered crane silhouette. */
+.melt {
+  --mt: 0%;
+  --mb: 0%;
+  --melt-mask: linear-gradient(180deg,
+    transparent 0,
+    rgb(0 0 0 / .017) calc(var(--mt) / 12),
+    rgb(0 0 0 / .067) calc(var(--mt) / 6),
+    rgb(0 0 0 / .146) calc(var(--mt) / 4),
+    rgb(0 0 0 / .25) calc(var(--mt) / 3),
+    rgb(0 0 0 / .371) calc(var(--mt) * 5 / 12),
+    rgb(0 0 0 / .5) calc(var(--mt) / 2),
+    rgb(0 0 0 / .629) calc(var(--mt) * 7 / 12),
+    rgb(0 0 0 / .75) calc(var(--mt) * 2 / 3),
+    rgb(0 0 0 / .854) calc(var(--mt) * 3 / 4),
+    rgb(0 0 0 / .933) calc(var(--mt) * 5 / 6),
+    rgb(0 0 0 / .983) calc(var(--mt) * 11 / 12),
+    #000 var(--mt), #000 calc(100% - var(--mb)),
+    rgb(0 0 0 / .983) calc(100% - var(--mb) * 11 / 12),
+    rgb(0 0 0 / .933) calc(100% - var(--mb) * 5 / 6),
+    rgb(0 0 0 / .854) calc(100% - var(--mb) * 3 / 4),
+    rgb(0 0 0 / .75) calc(100% - var(--mb) * 2 / 3),
+    rgb(0 0 0 / .629) calc(100% - var(--mb) * 7 / 12),
+    rgb(0 0 0 / .5) calc(100% - var(--mb) / 2),
+    rgb(0 0 0 / .371) calc(100% - var(--mb) * 5 / 12),
+    rgb(0 0 0 / .25) calc(100% - var(--mb) / 3),
+    rgb(0 0 0 / .146) calc(100% - var(--mb) / 4),
+    rgb(0 0 0 / .067) calc(100% - var(--mb) / 6),
+    rgb(0 0 0 / .017) calc(100% - var(--mb) / 12),
+    transparent 100%);
+  -webkit-mask-image: var(--melt-mask);
+  mask-image: var(--melt-mask);
+}
+
+/* ---- Reveals: once, a 10 px rise and fade on the house ease, staggered by --i (120 ms each).
+   Anything already in view at load, passed over by a fast scroll or reached by a jump is simply
+   there (the sweep in Base.astro adds .now). Without JavaScript nothing is hidden. ---- */
+.js [data-reveal]:not(.in) {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.js [data-reveal].in {
+  transition: opacity var(--d4) var(--ease), transform var(--d4) var(--ease);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+.js [data-reveal].now {
+  transition: none;
+}
+/* Headings rising line by line (the sweep in Base.astro wraps each word while it rises). The mask
+   leaves room for ascenders above and descenders below; a rising heading does not also fade. */
+.rising .lr {
+  display: inline-block;
+  clip-path: inset(-0.6em -0.3em -0.16em -0.3em);
+}
+.rising .lr > span {
+  display: inline-block;
+  transform: translateY(120%);
+}
+.risen .lr > span {
+  transform: none;
+  transition: transform var(--d4) var(--ease);
+  transition-delay: calc(var(--l, 0) * var(--stagger));
+}
+.js h2[data-reveal].rising {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.js [data-reveal]:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+/* The hero entrance runs from first paint (Hero.astro); its keyframes are shared here. */
+@keyframes k-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes k-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---- Breakpoints: phone up to 760 px (one column), tablet 761 to 1100, desktop from 1101 ---- */
+@media (max-width: 760px) {
+  .g12 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .g12 > * {
+    grid-column: 1 / -1 !important;
+  }
+  .head > .lead {
+    margin-top: 32px;
+  }
+  .hung {
+    padding-left: 32px;
+  }
+  .hang {
+    right: auto;
+    left: 0;
+  }
+}
+@media (max-width: 389px) {
+  h1,
+  .t-h1 {
+    font-size: 2.5rem; /* 40: keeps "Stay independent." on one line down to 327 px of measure */
+  }
+}
+
+/* ---- Reduced motion: opacity only, 200 ms, nothing translated; the light shown lit ---- */
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal]:not(.in) {
+    opacity: 1;
+    transform: none;
+  }
+  .js [data-reveal].in {
+    transition: opacity 200ms linear;
+    transition-delay: 0s;
+  }
+  .pic .lit {
+    transition: opacity 200ms linear;
+  }
+  .btn,
+  .btn::before,
+  .tlink,
+  .ulink {
+    transition-duration: 1ms !important;
+  }
+  .btn:active {
+    transform: none;
+  }
+}
+
+/* ---- Forced colours: system colours, real underlines, the lamp as Highlight ---- */
+@media (forced-colors: active) {
+  .btn {
+    border: 1px solid ButtonText;
+  }
+  .tlink {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  .lamp {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .need {
+    border: 1px solid CanvasText;
+  }
+}

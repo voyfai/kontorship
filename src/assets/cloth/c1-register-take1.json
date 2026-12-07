@@ -1,0 +1,22 @@
+{
+  "desk": {
+    "file": "c1-register-desktop-take1.webp",
+    "width": 1915,
+    "height": 1491,
+    "bleed": 67,
+    "u0": 0.09889,
+    "du": 0.80223,
+    "v0": 0.16654,
+    "dv": 0.66691
+  },
+  "phone": {
+    "file": "c1-register-phone-take1.webp",
+    "width": 1243,
+    "height": 1383,
+    "bleed": 33,
+    "u0": 0.1035,
+    "du": 0.793,
+    "v0": 0.14552,
+    "dv": 0.70897
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "color": {
+    "navy": "#1A1A2E",
+    "navyRaised": "#24243D",
+    "gold": "#C9A227",
+    "goldDeep": "#7D6310",
+    "parchment": "#F5F0E6",
+    "leather": "#8B4513"
+  },
+  "font": {
+    "serif": "Freight Text Pro, Cormorant Garamond, EB Garamond, Georgia, serif",
+    "sans": "Söhne, Inter, system-ui, sans-serif"
+  },
+  "size": { "display": 88, "h2": 48, "h3": 26, "eyebrow": 13, "bodyLarge": 20, "body": 17, "number": 96 },
+  "radius": 2
+}

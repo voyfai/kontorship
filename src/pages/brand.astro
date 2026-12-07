@@ -1,0 +1,211 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import kInitial from '../../brand/kontorship-k.svg?raw';
+import Wordmark from '../components/Wordmark.astro';
+import FourPosts from '../components/FourPosts.astro';
+import PictureSlot from '../components/PictureSlot.astro';
+import { pictures } from '../data/pictures';
+import ClothStage from '../components/ClothStage.astro';
+import BrandMast from '../components/brand/BrandMast.astro';
+import CaseCover from '../components/brand/CaseCover.astro';
+import CoverOrigin from '../components/brand/CoverOrigin.astro';
+import MotionClip from '../components/brand/MotionClip.astro';
+import BookingProof from '../components/brand/BookingProof.astro';
+import IdentityProof from '../components/brand/IdentityProof.astro';
+import MemberRecord from '../components/brand/MemberRecord.astro';
+import BookedVolume from '../components/brand/BookedVolume.astro';
+import { applicationOpen, applicationCta, site } from '../data/site';
+import socialImage from '../assets/brand/founder-proof.jpg';
+import '../styles/brand.css';
+const b = site.brand;
+const bookingFields = b.type.views[0].rows;
+const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
+---
+<Base title={b.title} description={b.description} noindex socialImage={socialImage} socialAlt={b.socialAlt} footerGround="water">
+  <BrandMast slot="navigation"/>
+  <article class="brand-folio case-study">
+    <section class="cover wrap" aria-labelledby="cover-title">
+      <div class="cover-head">
+        <h1 id="cover-title">{b.hero.headline}</h1>
+        <div class="cover-intro">
+          <p class="brief-opening">{b.hero.lead}</p>
+          <CoverOrigin/>
+        </div>
+      </div>
+      <CaseCover/>
+      {/* Short phones use this placement so the story follows the booking in reading and tab order. */}
+      <CoverOrigin/>
+    </section>
+
+    <section class="logo-chapter visual-chapter wrap" id="identity" data-nav-chapter="identity" aria-labelledby="identity-title">
+      <div class="section-head" id="agreement">
+        <h2 id="identity-title">{b.logoStory.title}</h2><p class="lead">{b.logoStory.lead}</p>
+      </div>
+      <div class="logo-reasons">
+        <figure class="form-proof">
+          <div class="initial-plate">
+            <div class="initial-comparison" aria-hidden="true">
+              <div class="impression">
+                <svg class="initial-print" viewBox="0 0 1600 1600" focusable="false"><path fill="currentColor" fill-rule="evenodd" d={initialPath}/></svg>
+                <span>{b.logoStory.initial}</span>
+              </div>
+              <svg class="impression-arrow" viewBox="0 0 44 14" fill="none" focusable="false"><path d="M1 7h40m-7-6 7 6-7 6" stroke="currentColor" stroke-width="1.5"/></svg>
+              <div class="impression"><Mark class="initial-print"/><span>{b.logoStory.impression}</span></div>
+            </div>
+            <div class="booking-imprint">
+              <span><Mark class="booking-stamp"/>{b.type.record}</span><span>{b.logoStory.pooledLine}</span>
+            </div>
+          </div>
+          <figcaption class="design-caption"><h3>{b.logoStory.square}</h3>
+            <p>{b.logoStory.kIntro}<span lang="de">{b.name.term}</span>{b.logoStory.kReason}</p>
+          </figcaption>
+        </figure>
+        <figure class="form-proof">
+          <div class="voice-plate night">
+            <span class="voice-label">{b.logoStory.memberVoice}</span>
+            <p class="member-voice">{b.logoStory.sentence}{' '}<span class="voice-credit">{b.logoStory.with}{' '}<Wordmark class="voice-word" label={site.name}/>.</span></p>
+          </div>
+          <figcaption class="design-caption"><h3>{b.logoStory.lower}</h3><p>{b.logoStory.lowerReason}</p></figcaption>
+        </figure>
+      </div>
+      <a class="source-link folio-link logo-example-link" href="#letter">{b.logoStory.letterLink}<span class="down-arrow" aria-hidden="true">↓</span></a>
+    </section>
+
+    <section class="colour-chapter visual-chapter" id="colours" data-nav-chapter="colours" aria-labelledby="colours-title">
+      <div class="wrap">
+        <div class="section-head night"><h2 id="colours-title">{b.paletteStory.title}</h2><p class="lead">{b.paletteStory.lead}</p></div>
+        <figure class="colour-edition">
+          <div class="colour-evidence">
+            <div class="quay-detail"><PictureSlot src={pictures.harbourDesktop} widths={[960,1440,1920,2560]} sizes="(max-width:760px) 180vw, 105vw" alt={b.paletteStory.harbourAlt}/></div>
+            <div class="colour-records">
+              <div class="desk-receipt night">
+                <div class="print-head"><span class="issuer"><Mark/>{b.paletteStory.issuer}</span><span>{b.paletteStory.specimen}</span></div>
+                <h3>{b.type.record}</h3>
+                <p class="receipt-route">{bookingFields.lane[1]} · {bookingFields.load[1]}</p>
+                <ol class="receipt-history" aria-label={b.paletteStory.history}>
+                  <li><strong>{b.paletteStory.sent}</strong><span>{b.paletteStory.pending}</span></li>
+                  <li><strong>{b.booking.receipt}</strong><span>{b.paletteStory.counted}</span></li>
+                </ol>
+              </div>
+              <div class="retained-entry"><div><span>{b.booking.memberTitle}</span><strong>{b.booking.owner}</strong></div><span>{b.type.record}</span></div>
+            </div>
+          </div>
+          <figcaption class="colour-notes night">
+            <div class="design-caption"><h3>{b.paletteStory.navy}</h3><p>{b.paletteStory.navyUse}</p></div>
+            <div class="design-caption"><h3>{b.paletteStory.lamp}</h3><p>{b.paletteStory.lampUse}</p></div>
+          </figcaption>
+        </figure>
+        <a class="source-link folio-link night colour-follow" href="#booking">{b.paletteStory.follow}<span class="down-arrow" aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="type-chapter visual-chapter wrap" id="typefaces" data-nav-chapter="typefaces" aria-labelledby="typefaces-title">
+      <div class="section-head"><h2 id="typefaces-title">{b.typeStory.title}</h2><p class="lead">{b.typeStory.lead}</p></div>
+      <figure class="type-edition">
+        <div class="terms-body">
+          <div class="print-head terms-head">
+            <span class="terms-signature night"><Wordmark class="terms-word" label={site.name}/></span>
+            <span class="terms-identification">{b.agreement.sheet}<small>{b.agreement.edition}</small></span>
+          </div>
+          <h3>{b.agreement.titleLine}</h3><p>{b.agreement.subline}</p>
+          <dl>{b.agreement.rows.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
+        </div>
+        <MemberRecord/>
+        <figcaption class="type-notes">
+          <div class="design-caption"><h3>{b.typeStory.heading}</h3><p>{b.typeStory.headingUse}</p></div>
+          <div class="design-caption sans-caption"><h3>{b.typeStory.record}</h3><p>{b.typeStory.recordUse}</p></div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="marks-chapter visual-chapter" id="marks" data-nav-chapter="marks" aria-labelledby="marks-title">
+      <div class="wrap">
+        <div class="section-head night">
+          <h2 id="marks-title">{b.marksStory.title}</h2><p class="lead">{b.marksStory.lead}</p>
+        </div>
+        <div class="marks-spread">
+          <figure class="post-proof night">
+            <div class="post-pair">
+              <div class="post-study">
+                <div class="post-drawing post-cities" role="group" aria-label={b.marksStory.historyLabel}>
+                  {site.ours.cloth.kontore.map(city => <span class={city.corner}>{city.name}</span>)}
+                  <FourPosts inline size={32} state="held"/>
+                </div>
+                <h3>{b.marksStory.alliance}</h3>
+              </div>
+              <div class="post-study">
+                <div class="post-drawing"><FourPosts inline size={32} state="member"/></div>
+                <h3>{b.marksStory.member}</h3>
+              </div>
+            </div>
+            <figcaption><a class="source-link" href={b.name.url}>{b.name.source}</a></figcaption>
+          </figure>
+          <figure class="volume-proof">
+            <div class="volume-sheet">
+              <div class="print-head"><span class="issuer"><Mark/>{b.type.portal}</span><span>{b.type.specimen}</span></div>
+              <div class="volume-body"><h3>{b.type.views[2].title}</h3><BookedVolume/></div>
+            </div>
+            <figcaption class="night">{b.marksStory.reading}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="booking-chapter" id="membership" data-nav-chapter="booking" aria-labelledby="membership-title">
+      <div class="wrap">
+        <h2 class="night" id="membership-title">{b.booking.title}</h2>
+        <BookingProof/>
+        <a class="source-link folio-link night" href="#colours">{b.paletteStory.back}<span aria-hidden="true">↑</span></a>
+      </div>
+    </section>
+
+    <section class="history night" id="history" data-nav-chapter="history" aria-labelledby="history-title">
+      <div class="wrap history-grid">
+        <div class="chapter-copy">
+          <h2 id="history-title">{b.name.title}</h2>
+          <p class="body"><span lang="de">{b.name.term}</span>{b.name.history}</p>
+          <p class="body">{b.name.today}</p>
+          <a class="source-link" href={b.name.url}>{b.name.source}</a>
+        </div>
+        <figure class="wool-specimen"><ClothStage printedOnly/><figcaption>{b.name.wool}</figcaption></figure>
+      </div>
+    </section>
+
+    <details class="case-fold case-reference wrap" id="reference" data-nav-chapter="reference" open>
+      <summary><span>{b.reference.label}</span><span class="reference-description">{b.reference.detail}</span></summary>
+      <div class="reference-body">
+        <IdentityProof/>
+        <section aria-labelledby="type-title" class="reference-section" id="type">
+          <div class="type-reference-row">
+            <div><h2 id="type-title">{b.type.title}</h2><p class="body">{b.type.lead}</p></div>
+            <figure class="type-specimen">
+              <p>{b.type.record}</p>
+              <dl><dt>{bookingFields.lane[0]}</dt><dd>{bookingFields.lane[1]}</dd></dl>
+              <figcaption class="type-key"><span>{b.type.display}</span><span>{b.type.detail}</span></figcaption>
+            </figure>
+          </div>
+          <h3>{b.type.marks}</h3><p class="body">{b.type.marksCopy}</p>
+          <div class="signs">{([12,16] as const).map(size => <div class:list={['sign-run', {night:size===16}]}>
+            <span class="sign-measure">{size===12 ? b.type.smallCut : b.type.largeCut}</span>
+            <ul>{b.type.signs.map(sign => <li><FourPosts inline size={size} state={sign.state}/>{sign.label}</li>)}</ul>
+          </div>)}</div>
+        </section>
+        <section class="motion-chapter night" id="motion" aria-labelledby="motion-title">
+          <div class="section-head"><h2 id="motion-title">{b.motion.title}</h2><p class="lead">{b.motion.lead}</p></div>
+          <div class="motion-samples">{b.motion.clips.map((clip,i) => <MotionClip clip={clip} number={i+1}/>)}</div>
+          <a class="folio-link" href="#booking">{b.motion.replay}<span aria-hidden="true">↑</span></a>
+        </section>
+      </div>
+    </details>
+
+    <section class="case-outcome wrap" id="founding" data-nav-chapter="founding" aria-labelledby="founding-title">
+      <h2 id="founding-title">{b.founding.title}</h2>
+      <div class="case-verdict">
+        <p class="brief-opening">{b.founding.text}</p>
+        <p class="body">{applicationOpen ? b.founding.live : b.founding.preview}</p>
+        <a class="btn" href="/#apply"><span>{applicationCta}</span></a>
+      </div>
+    </section>
+  </article>
+</Base>

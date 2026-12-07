@@ -1,0 +1,77 @@
+---
+import Wordmark from '../Wordmark.astro';
+import { site } from '../../data/site';
+const copy = site.brand;
+---
+<header class="folio-mast wrap">
+  <div class="folio-name">
+    <a href="/" aria-label={site.a11y.home}><Wordmark /></a>
+    <span aria-current="page">{copy.label}</span>
+    <details class="folio-contents">
+      <summary aria-label={copy.contents}>{copy.label}</summary>
+      <div>{copy.nav.map(item => <a href={item.href}>{item.label}</a>)}</div>
+    </details>
+  </div>
+  <nav aria-label={site.a11y.nav}>{copy.nav.map(item => <a href={item.href}>{item.label}</a>)}</nav>
+</header>
+<script>
+  const mast = document.querySelector<HTMLElement>('.folio-mast')!;
+  const chapters = [...document.querySelectorAll<HTMLElement>('[data-nav-chapter]')];
+  const links = [...mast.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+  function markChapter() {
+    // At a jump or on a quick return, read the current geometry of every chapter.
+    const readingLine = innerHeight * .38 + 1;
+    const visible = chapters.filter(chapter =>
+      (!(chapter instanceof HTMLDetailsElement) || chapter.open) && chapter.getBoundingClientRect().top <= readingLine
+    );
+    const current = visible[visible.length - 1]?.dataset.navChapter;
+    for (const link of links) {
+      if (link.hash.slice(1) === current) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  let observer: IntersectionObserver | undefined;
+  function observeChapters() {
+    observer?.disconnect();
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(markChapter, {rootMargin:`0px 0px -${Math.round(innerHeight * .62)}px 0px`});
+      chapters.forEach(chapter => observer!.observe(chapter));
+    }
+    markChapter();
+  }
+  addEventListener('pageshow',markChapter);
+  addEventListener('hashchange',markChapter);
+  addEventListener('resize',observeChapters);
+  mast.ownerDocument.getElementById('reference')?.addEventListener('toggle',markChapter);
+  observeChapters();
+  function revealLinkedSpecimen() {
+    const target = document.getElementById(location.hash.slice(1));
+    let panel = target?.parentElement?.closest('details');
+    let opened = false;
+    while (panel) {
+      if (!panel.open) { panel.open = true; opened = true; }
+      panel = panel.parentElement?.closest('details');
+    }
+    if (opened) requestAnimationFrame(() => target?.scrollIntoView());
+  }
+  addEventListener('hashchange',revealLinkedSpecimen);
+  revealLinkedSpecimen();
+  const contents = document.querySelector<HTMLDetailsElement>('.folio-contents');
+  if (contents) {
+    contents.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && contents.open) {
+        contents.open = false;
+        contents.querySelector('summary')?.focus();
+      }
+    });
+    contents.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('a')) contents.open = false;
+    });
+    document.addEventListener('pointerdown', event => {
+      if (event.target instanceof Node && !contents.contains(event.target)) contents.open = false;
+    });
+    contents.addEventListener('focusout', event => {
+      if (event.relatedTarget instanceof Node && !contents.contains(event.relatedTarget)) contents.open = false;
+    });
+  }
+</script>

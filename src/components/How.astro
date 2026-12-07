@@ -1,0 +1,85 @@
+---
+import FourPosts from './FourPosts.astro';
+import Lines from './Lines.astro';
+import LightPair from './LightPair.astro';
+import BuyingPool from './BuyingPool.astro';
+import Gains from './Gains.astro';
+import Portal from './Portal.astro';
+import { site } from '../data/site';
+import { pictures } from '../data/pictures';
+
+const { how, ours } = site;
+const nightFrom = 0.5;
+---
+<section class="sec how ends-night" aria-labelledby="how-h">
+  <!-- The night begins behind the band's solid middle, so its lower melt fades into the night. -->
+  <div class="band-ground" data-nav-night-from={nightFrom} style={`--night-from:${nightFrom * 100}%`}>
+    <LightPair
+      as="figure"
+      class="band melt"
+      desktop={pictures.quayDesktop}
+      phone={pictures.quayPhone}
+      alt={ours.alt.quay}
+      sizes="100vw"
+      trigger="view"
+    />
+  </div>
+  <div class="night how__night" id="how">
+    <div class="wrap pool-spread">
+      <BuyingPool>
+        <div class="stack" data-reveal>
+          <h2 id="how-h"><Lines lines={how.h2} /><FourPosts state="held" /></h2>
+          {how.lead.map(paragraph => <p class="lead">{paragraph}</p>)}
+        </div>
+      </BuyingPool>
+    </div>
+  </div>
+  <Portal />
+  <Gains />
+</section>
+
+<style>
+  .how {
+    --product-gap: clamp(40px, 5.5vw, 80px);
+    padding-block-start: calc(var(--s-sec) * .75);
+  }
+  .stack .lead { max-width: 37ch; margin-block-start: 22px; }
+  .stack .lead + .lead { margin-block-start: 12px; text-wrap: balance; }
+  @media (max-width: 1099px) {
+    .stack { margin-block-end: 28px; }
+  }
+  @media (min-width: 761px) and (max-width: 1099px) {
+    .pool-spread { max-width: 690px; }
+  }
+  @media (max-width: 760px) {
+    .stack .lead { max-width: none; }
+  }
+  .band-ground {
+    background: linear-gradient(to bottom, transparent var(--night-from), var(--night) var(--night-from));
+  }
+  .how__night {
+    display: flow-root;
+    padding-top: clamp(28px, 2.7vw, 40px);
+    padding-bottom: var(--s-section-half);
+    scroll-margin-top: -12px;
+  }
+  .how :global(.band) {
+    aspect-ratio: 5 / 2;
+    /* The sky fades into paper. A registered alpha layer holds the crane steel in the same air. */
+    --steel: url('../assets/pictures/k04-crane-matte-desktop-take1.webp');
+    -webkit-mask-image: var(--melt-mask), var(--steel);
+    mask-image: var(--melt-mask), var(--steel);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    --mt: 47%;
+    --mb: 38%;
+  }
+  @media (max-width: 760px) {
+    .how :global(.band) {
+      aspect-ratio: 4 / 3;
+      --steel: url('../assets/pictures/k04-crane-matte-phone-take1.webp');
+      --mt: 49%;
+    }
+  }
+</style>

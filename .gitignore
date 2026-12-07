@@ -7,3 +7,15 @@ dist/
 CLAUDE.local.md
 .DS_Store
 .photos/
+Kontorship_Asset_Pack/mood_images_DO_NOT_PUBLISH/
+
+# logs and env
+npm-debug.log*
+.env
+.env.*
+.idea/
+
+# Kept on this machine only: design research, the picture masters and browser logs
+_KontorshipDesignResearch/
+Kontorship_Asset_Pack/pictures_v2/
+.playwright-mcp/

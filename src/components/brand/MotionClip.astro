@@ -1,0 +1,74 @@
+---
+import timing from '../../assets/brand/booking-motion.json';
+import { site } from '../../data/site';
+import { drawInterface } from '../../assets/marks/interface';
+interface Props { clip: { title: string; text: string }; number: number }
+const {clip,number} = Astro.props;
+const {play,pause,again} = site.brand.motion;
+---
+<figure data-motion-clip>
+  <div class="motion-frame">
+  <video id={`motion-clip-${number}`} controls muted playsinline preload="none" poster={`/brand-motion/${number}.webp`} aria-label={clip.title} aria-describedby={`clip-note-${number}`}>
+    <source src={`/brand-motion/${number}.mp4`} type="video/mp4"/>
+  </video>
+  <div class="clip-legend">
+    <span>{number===1 ? `${site.brand.booking.source} · ${site.brand.booking.id}` : site.brand.type.record}</span>
+    {number===1 ? <span>{site.brand.booking.destination}</span> :
+      <span data-clip-receipt data-cue={timing.receiptAt} data-travel={site.brand.booking.pooling} data-arrival={site.brand.booking.receipt}>{site.brand.motion.receipt}</span>}
+  </div>
+  </div>
+  <figcaption>
+    <h3>{clip.title}</h3>
+      <button class="clip-button" type="button" aria-controls={`motion-clip-${number}`} hidden data-play={play} data-pause={pause} data-replay={again}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path data-play-icon d={drawInterface('play',16).lines}/><path data-pause-icon d={drawInterface('pause',16).lines}/>
+        </svg><span>{play}</span><span class="vh">{clip.title}</span>
+      </button>
+    <p id={`clip-note-${number}`}>{clip.text}</p>
+  </figcaption>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-motion-clip]').forEach(figure => {
+    const video = figure.querySelector('video')!;
+    const control = figure.querySelector('button')!;
+    if (!video.canPlayType('video/mp4')) return;
+    const label = control.querySelector('span')!;
+    const receipt = figure.querySelector<HTMLElement>('[data-clip-receipt]');
+    if (receipt) {
+      // The silent film's own timed cue drives a readable HTML receipt at every viewport.
+      const arrives = Number(receipt.dataset.cue);
+      const track = video.addTextTrack('metadata');
+      track.mode = 'hidden';
+      track.addCue(new VTTCue(arrives, 24 * 60 * 60, 'received'));
+      const print = (landed: boolean) => {
+        receipt.textContent = (landed ? receipt.dataset.arrival : receipt.dataset.travel)!;
+        receipt.classList.toggle('received', landed);
+      };
+      const followFilm = () => print(video.currentTime >= arrives);
+      track.addEventListener('cuechange', followFilm);
+      for (const event of ['play','seeked','ended']) video.addEventListener(event,followFilm);
+      print(true); // The second film's poster is the settled frame.
+    }
+    const sync = () => {
+      const playing = !video.paused && !video.ended;
+      label.textContent = (playing ? control.dataset.pause : video.ended ? control.dataset.replay : control.dataset.play)!;
+      control.toggleAttribute('data-playing', playing);
+    };
+    const nativeControls = () => {
+      video.controls = true;
+      control.hidden = true;
+    };
+    control.addEventListener('click', () => {
+      if (video.paused || video.ended) {
+        document.querySelectorAll<HTMLVideoElement>('[data-motion-clip] video').forEach(other => { if (other !== video) other.pause(); });
+        video.play().catch(nativeControls);
+      } else video.pause();
+    });
+    for (const event of ['play','pause','ended']) video.addEventListener(event,sync);
+    video.addEventListener('error',nativeControls);
+    const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) video.pause(); });
+    observer.observe(video);
+    video.controls = false;
+    control.hidden = false;
+  });
+</script>

@@ -1,0 +1,169 @@
+/* Tokens. DESIGN.md (version 2) is the contract: change a value there first, then here.
+   Builders read these through .shots/v2-build/KIT.md. Nothing here is a component style. */
+
+/* ---- Fonts: two families, five files, self-hosted from /fonts (licences beside them) ----
+   Preloaded in Base.astro: Display, Switzer Regular, Switzer Medium. Deck loads on first use.
+   The italic is never preloaded and only applies once the name section nears (base.css, .t-italic). */
+@font-face {
+  font-family: 'Newsreader Display';
+  src: url('/fonts/nr-roman-opsz60-wght390.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader Deck';
+  src: url('/fonts/nr-roman-opsz28-wght400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader Italic';
+  src: url('/fonts/nr-italic-opsz40-wght380.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/Switzer-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/Switzer-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+/* Metric-matched local fallbacks, so nothing shifts when the files arrive (DESIGN.md calls them
+   'Serif Fallback' and 'Sans Fallback'). Named after the faces they stand in for because the
+   minifier unquotes family names, and an unquoted name that starts with a generic keyword
+   ("Serif Fallback") is invalid, which silently drops the whole face. */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 100.4%;
+  ascent-override: 73.2%;
+  descent-override: 26.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  font-style: italic;
+  size-adjust: 100.4%;
+  ascent-override: 73.2%;
+  descent-override: 26.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Switzer Fallback';
+  src: local('Arial');
+  size-adjust: 103.6%;
+  ascent-override: 94.6%;
+  descent-override: 24.1%;
+  line-gap-override: 8.7%;
+}
+
+:root {
+  /* ---- Palette (contrast on paper, measured) ---- */
+  --paper: #f3efe6;   /* the ground, and the exact colour every picture melts to */
+  --surface: #ebe5da; /* one object surface: the lanes card. Nothing else */
+  --ink: #1d1a16;     /* 15.1:1. Headings, lead, labels, the primary button */
+  --ink-2: #4a433b;   /* 8.5:1. Body, the launch line, secondary links */
+  --mute: #6b6156;    /* 5.3:1 (4.8:1 on surface). Numerals, notes, colophon, the quiet half of a statement */
+  --line: #d6cdbd;    /* the page's one hairline, in the footer. Decorative */
+  --field: #8c8478;   /* the underline of a form field, 3.2:1 */
+  --amber: #e8a020;   /* lamplight. Never text, rule, border, outline or fill behind text */
+  /* The second ground (owner, 2026-12-04): the harbour's night water, sampled from K11, so the footer
+     picture and the quay band melt straight into it. A section on .night swaps the ink tokens for these. */
+  --night: #1f2a36;
+  --night-ink: #f3efe6;   /* 12.68:1 on night */
+  --night-ink-2: #d3cdc2; /* 10.0:1 */
+  --night-mute: #a7a197;  /* 5.7:1 on night, 5.1:1 on the night card */
+  --night-line: rgb(243 239 230 / 0.16);
+  --night-field: #8d8a86;
+  --night-surface: #28333f; /* the lanes card on night */
+
+  /* ---- Families ---- */
+  --f-display: 'Newsreader Display', 'Newsreader Fallback', Georgia, serif;
+  --f-deck: 'Newsreader Deck', 'Newsreader Display', 'Newsreader Fallback', Georgia, serif;
+  --f-italic: 'Newsreader Italic', 'Newsreader Fallback', Georgia, serif;
+  --f-sans: 'Switzer', 'Switzer Fallback', Arial, sans-serif;
+
+  /* ---- Nine sizes, fluid from 390 to 1440 px, stopping at the 1440 value ---- */
+  --t-h1: clamp(2.75rem, 1.8214rem + 3.8095vw, 5.25rem);      /* 44 to 84 (40 below 390); owner, 2026-12-04 */
+  --t-h2: clamp(2rem, 1.6286rem + 1.5238vw, 3rem);            /* 32 to 48 */
+  --t-italic: clamp(1.75rem, 1.5643rem + 0.7619vw, 2.25rem);  /* 28 to 36 */
+  --t-st: clamp(1.5rem, 1.3607rem + 0.5714vw, 1.875rem);      /* 24 to 30 */
+  --t-deck: clamp(1.3125rem, 1.1964rem + 0.4762vw, 1.625rem); /* 21 to 26 */
+  --t-lead: clamp(1.0625rem, 1.0161rem + 0.1905vw, 1.1875rem);/* 17 to 19 */
+  --t-body: clamp(1rem, 0.9768rem + 0.0952vw, 1.0625rem);     /* 16 to 17 */
+  --t-small: 0.875rem;                                         /* 14 */
+  --t-kontor: 0.75rem;                                         /* 12, uppercase, the four Kontore only */
+
+  --lh-h1: 1.04;
+  --lh-h2: 1.08;
+  --lh-italic: 1.15;
+  --lh-st: 1.2;
+  --lh-deck: 1.25;
+  --lh-lead: 1.5;
+  --lh-body: 1.6;
+  --lh-small: 1.5;
+  --lh-kontor: 1;
+
+  --tr-h1: -0.012em;
+  --tr-h2: -0.01em;
+  --tr-italic: -0.005em;
+  --tr-st: -0.006em;
+  --tr-deck: -0.004em;
+  --tr-ui: 0.005em;   /* Switzer 14 on buttons, links and labels */
+  --tr-kontor: 0.08em;
+
+  /* ---- Grid: 12 columns, 20 px gutters, content capped at 1184 px, centred ---- */
+  --m: clamp(24px, 13.6vw - 67px, 128px); /* 24 at 390, 72 at 1024, 107 at 1280, 128 from 1440 */
+  --max: 1184px;
+  --gut: 20px;
+  /* The content width. Valid only on an element that spans the full page width (it uses 100 %). */
+  --wrap: min(var(--max), 100% - 2 * var(--m));
+
+  /* ---- Space (desktop; phone values below) ---- */
+  --s-sec: 224px;   /* between sections */
+  --s-section-half: calc(var(--s-sec) / 2);
+  --s-melt: 112px;  /* after a picture that melts */
+  --s-head: 64px;   /* heading block to its content */
+  --s-block: 40px;  /* between pains, between the hero's blocks */
+  --s-hang: 24px;   /* numeral to its text */
+  --s-8: 8px;       /* steps within a block */
+  --s-16: 16px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --nav: 64px;
+
+  /* ---- Motion: one ease, one named exception for light and the cloth, one ladder ---- */
+  --ease: cubic-bezier(0.14, 0.875, 0.33, 0.915);
+  --ease-light: cubic-bezier(0.45, 0, 0.25, 1);
+  --d1: 110ms;     /* press */
+  --d2: 260ms;     /* colour, nav, captions */
+  --d3: 480ms;     /* hover fills, underlines drawing, nav items arriving, a post lifting */
+  --d4: 1120ms;    /* reveals, the hero entrance */
+  --d-light: 2400ms; /* the light coming on, the cloth settling */
+  --d-breath: 7s;  /* the cloth's draught */
+  --stagger: 120ms;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --s-sec: 112px;
+    --s-melt: 64px;
+    --s-head: 32px;
+    --s-block: 32px;
+    --s-hang: 20px;
+    --nav: 56px;
+  }
+}

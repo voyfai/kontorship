@@ -1,0 +1,233 @@
+---
+// The hero (DESIGN.md, The page, 2 and 3). The sky is the page: the picture melts up into the paper
+// and down into the next screen. On desktop the frame is sized by its height and placed so the
+// ship's stern stands on the right text edge at every width. On phones the headline and actions lead
+// the native 9:16 frame, and the sky starts behind the text.
+import LightPair from './LightPair.astro';
+import LinkDetail from './LinkDetail.astro';
+import { applicationCta, site } from '../data/site';
+import { pictures, HERO, HERO_STERN } from '../data/pictures';
+
+const { hero } = site;
+const aspect = pictures.heroDesktop.dusk.width / pictures.heroDesktop.dusk.height;
+---
+<section class="hero" id="top" aria-labelledby="hero-h" style={`--stern:${HERO_STERN};--aspect:${aspect.toFixed(5)}`}>
+  <div class="wrap g12 hero__grid">
+    <div class="hero__main">
+      <h1 id="hero-h"><span data-enter style="--i:0">{hero.h1[0]}</span> <span data-enter style="--i:1">{hero.h1[1]}</span></h1>
+      <p class="lead first" data-enter style="--i:2">{hero.lead}</p>
+    </div>
+  </div>
+  <div class="wrap g12 hero__end">
+    <div class="hero__response">
+      <div class="actions" id="hero-actions">
+        <a class="btn" href="#apply"><span>{applicationCta}</span></a>
+        <a class="tlink" href={hero.secondary.href}><span>{hero.secondary.label}</span><LinkDetail kind="jump" /></a>
+      </div>
+      <p class="small launch" data-enter style="--i:4">{hero.launch}</p>
+    </div>
+  </div>
+  <LightPair
+    class="hero__pic melt"
+    id="hero-pic"
+    desktop={pictures.heroDesktop}
+    phone={pictures.heroPhone}
+    film={HERO.film}
+    alt={hero.alt}
+    sizes={HERO.deskSizes}
+    phoneSizes={HERO.phoneSizes}
+    widths={HERO.deskWidths}
+    phoneWidths={HERO.phoneWidths}
+    eager
+    trigger="load"
+  />
+</section>
+
+<style>
+  /* Match the width of the two opening sentences while the display face loads.
+     In particular, keep the last sentence on one line at 360 and 390 px. */
+  @font-face {
+    font-family: 'Kontorship Opening Fallback';
+    src: local('Georgia'), local('Times New Roman');
+    size-adjust: 98.5%;
+    ascent-override: 74.6%;
+    descent-override: 26.9%;
+    line-gap-override: 0%;
+  }
+  .hero h1 {
+    font-family: 'Newsreader Display', 'Kontorship Opening Fallback', Georgia, serif;
+  }
+  .hero {
+    position: relative;
+    --pic-h: max(700px, 108svh);
+    --headline-top: max(132px, 20svh);
+  }
+  /* The sky and foreground water blend into paper around the clear band containing the ship. */
+  .hero :global(.hero__pic) {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--pic-h);
+    z-index: 0;
+    --mt: 42%;
+    --mb: 31%;
+    /* Exclude the fully transparent top pixel from the full-bleed picture's paint bounds. */
+    clip-path: inset(1px 0 0);
+  }
+  /* The first two pixels of the moving exposures disappear into the sky mask. */
+  .hero :global(.hero__pic :is(.lit, .film)) {
+    clip-path: inset(2px 0 0);
+  }
+  @media (min-width: 761px) {
+    .hero :global(.hero__pic) {
+      container-type: inline-size;
+    }
+    /* Keep the stern on the text edge. On unusually wide viewports, grow the picture about its
+       waterline until both edges are covered. */
+    .hero :global(.hero__pic :is(img, video)),
+    .hero :global(.hero__pic::after) {
+      --right-edge: calc((100cqw + min(var(--max), 100cqw - 2 * var(--m))) / 2);
+      --fit-width: max(
+        var(--pic-h) * var(--aspect),
+        var(--right-edge) / var(--stern),
+        (100cqw - var(--right-edge)) / (1 - var(--stern))
+      );
+      --fit-height: calc(var(--fit-width) / var(--aspect));
+      inset: calc(0.68 * (var(--pic-h) - var(--fit-height))) auto auto 0;
+      left: calc(var(--right-edge) - var(--stern) * var(--fit-width));
+      width: var(--fit-width);
+      height: var(--fit-height);
+    }
+  }
+  .hero__grid {
+    position: relative;
+    z-index: 1;
+    align-content: start;
+  }
+  .hero__main, .hero__response {
+    grid-column: 1 / -1;
+  }
+  .hero__main { padding-top: var(--headline-top); }
+  .hero__end { position: relative; z-index: 1; }
+  /* The H1 (84 px at 1440, owner 2026-12-04) runs over columns 1 to 10 so each sentence keeps one line;
+     every other hero block keeps columns 1 to 7. Percentages are of the 12-column content width. */
+  @media (min-width: 1101px) {
+    .hero__main > .first,
+    .hero__response > * {
+      max-width: calc((100% - 11 * var(--gut)) * 7 / 12 + 6 * var(--gut));
+    }
+    .hero__main > h1 {
+      max-width: calc((100% - 11 * var(--gut)) * 10 / 12 + 9 * var(--gut));
+    }
+  }
+  .first {
+    margin-top: 40px;
+    max-width: none;
+  }
+  .actions {
+    margin-top: 40px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .launch {
+    margin-top: 24px;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 761px) {
+    .hero { display: grid; grid-template-rows: auto auto 1fr; }
+    /* Reserve the photographic frame without fixing the height of either text block. */
+    .hero::before { content: ''; grid-area: 1 / 1 / 4 / -1; height: var(--pic-h); pointer-events: none; }
+    .hero__grid { grid-area: 1 / 1; }
+    .hero__end { grid-area: 2 / 1; }
+  }
+
+  /* The proposition and primary action are legible together on the first frame. */
+  :global(.js) .hero [data-enter] {
+    animation: k-rise var(--d4) var(--ease) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  /* While the opening plays (Loader.astro) the entrance waits under the paper and starts as it lifts. */
+  :global(.loading:not(.loader-out)) .hero [data-enter] {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero :is(h1 [data-enter], .first) {
+      animation-name: headline-arrives;
+    }
+    @keyframes headline-arrives {
+      from { transform: translateY(6px); }
+      to { transform: none; }
+    }
+  }
+
+  /* The opening headline has its own wider measure on tablets. */
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .hero__main > .first,
+    .hero__response > * {
+      max-width: calc((100% - 11 * var(--gut)) * 9 / 12 + 8 * var(--gut));
+    }
+    .hero__main > h1 {
+      max-width: none;
+    }
+  }
+
+  /* Phone: its own 9:16 frame, after the text and pulled up under it. Mast top at 65 % of the frame. */
+  @media (max-width: 760px) {
+    .hero {
+      --pic-h: max(536px, 86svh);
+      display: flex;
+      flex-direction: column;
+    }
+    .hero__main { padding-top: max(90px, 11svh); }
+    .hero :global(.hero__pic) {
+      --mb: 27%; /* The hull sits lower in the portrait take. */
+      position: relative;
+      inset: auto;
+      flex: none;
+      margin-top: calc(36px - 0.65 * var(--pic-h));
+    }
+    .hero :global(.hero__pic :is(img, video)),
+    .hero :global(.hero__pic::after) {
+      inset: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 50%;
+    }
+    .first {
+      margin-top: 24px;
+    }
+    .actions {
+      margin-top: 22px;
+      gap: clamp(4px, 100vw - 356px, 28px);
+    }
+  }
+  /* Below 360 px nothing may clip: the button runs full width and the link sits under it. */
+  @media (max-width: 359px) {
+    .hero h1 { font-size: clamp(34px, 13.5vw - 8.5px, 40px); }
+    .actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .actions .btn {
+      width: 100%;
+    }
+    .actions .tlink {
+      align-self: flex-start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .hero [data-enter] {
+      animation: k-fade 200ms linear both;
+    }
+    :global(.js) .hero :is(h1 [data-enter], .first) {
+      animation: none;
+    }
+  }
+  :global(.js.skip-hero-entry) .hero [data-enter] {
+    animation: none;
+  }
+</style>

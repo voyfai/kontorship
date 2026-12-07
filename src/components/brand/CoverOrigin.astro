@@ -1,0 +1,5 @@
+---
+import { site } from '../../data/site';
+const { hero, name } = site.brand;
+---
+<p class="brief-opening cover-origin">{hero.origin}<a class="origin-source" href={name.url} aria-label={name.term + ', ' + name.source}><span lang="de">{name.term}</span></a>{hero.originEnd}</p>

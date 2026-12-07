@@ -15,26 +15,24 @@
       "Bash(npm add *)",
       "Bash(npx astro add *)",
       "Bash(git push *)",
-      "Edit(./CNAME)",
-      "Edit(./public/CNAME)"
+      "Bash(env -u GITHUB_TOKEN git push *)",
+      "Edit(/CNAME)",
+      "Edit(/public/CNAME)"
     ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
-      "Edit(./.claude/skills/**)",
-      "Edit(./dist/**)",
+      "Edit(/.claude/skills/**)",
+      "Edit(/dist/**)",
       "Bash(npx vercel *)",
       "Bash(npx netlify *)",
       "Bash(netlify *)",
       "Bash(npx wrangler *)",
-      "Skill(frontend-design)",
-      "Skill(frontend-design *)",
       "Skill(anthropic-skills:voyfai-design-system)",
       "Skill(anthropic-skills:voyfai-design-system *)"
     ]
   },
   "skillOverrides": {
-    "frontend-design": "off",
     "anthropic-skills:voyfai-design-system": "off"
   },
   "enabledPlugins": {

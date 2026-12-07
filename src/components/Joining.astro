@@ -1,0 +1,79 @@
+---
+import FourPosts from './FourPosts.astro';
+import LinkDetail from './LinkDetail.astro';
+import PictureSlot from './PictureSlot.astro';
+import letter from '../assets/pictures/n2-letter-take3.webp';
+import { applicationCta, site } from '../data/site';
+const { label, steps } = site.joining;
+---
+<section class="sec joining" id="joining" aria-labelledby="joining-h">
+  <div class="wrap g12 joining-spread">
+    <div class="joining__text">
+      <h2 id="joining-h" data-reveal>{label}<FourPosts state="seat" /></h2>
+      <ol role="list" class="steps" data-reveal style="--i:1">
+        {steps.map((step, i) => (
+          <li class="step">
+            <span class="n" aria-hidden="true">{i + 1}</span>
+            <h3>{step.title}</h3>
+            <p class="body">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+      <a class="ulink joining__action" href="#apply" tabindex="0"><span>{applicationCta}</span><LinkDetail kind="application" /></a>
+    </div>
+    <PictureSlot as="figure" class="letter" src={letter} alt={site.ours.alt.letter} widths={[360,660,960]} sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 34vw, 482px" />
+  </div>
+</section>
+
+<style>
+  .joining { --step-indent: clamp(32px, 3.2vw, 40px); }
+  .joining__text { grid-column: 7 / 13; }
+  .steps {
+    display: grid;
+    row-gap: clamp(28px, 2.4vw, 36px);
+    margin-block-start: clamp(28px, 3vw, 40px);
+  }
+  .step {
+    display: grid;
+    grid-template-columns: calc(var(--step-indent) - 14px) minmax(0, 1fr);
+    gap: clamp(12px, 1.3vw, 16px) 14px;
+    align-items: baseline;
+  }
+  .step h3, .step .n {
+    line-height: 1.18;
+    --trim-t: .155;
+    --trim-b: .355;
+  }
+  .step h3 { font-size: calc(var(--t-deck) - .125rem); letter-spacing: -.012em; }
+  .step .n { font-size: 1rem; text-align: end; }
+  .step .body {
+    grid-column: 2;
+    max-width: 40ch;
+    line-height: 1.45;
+    --trim-t: .41;
+    --trim-b: .36;
+  }
+  .joining__action {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    min-height: 44px;
+    margin-block-start: 20px;
+    margin-inline-start: var(--step-indent);
+    font: 500 var(--t-small) / 1 var(--f-sans);
+  }
+  .joining :global(.letter) { grid-column: 1 / 6; --pos: 50% 76%; }
+  @media (min-width: 1101px) {
+    .joining__text, .joining :global(.letter) { grid-row: 1; }
+    .joining :global(.letter) { align-self: stretch; }
+  }
+  @media (min-width: 761px) and (max-width: 1100px) {
+    .joining__text, .joining :global(.letter) { grid-row: 1; }
+    .joining :global(.letter) { align-self: start; aspect-ratio: 4 / 5; }
+  }
+  @media (max-width: 760px) {
+    .joining-spread { row-gap: 24px; }
+    .joining__text, .joining :global(.letter) { grid-column: 1 / -1; }
+    .joining :global(.letter) { aspect-ratio: 3 / 2; }
+  }
+</style>

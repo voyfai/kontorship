@@ -1,0 +1,21 @@
+---
+// The visible stand-in marker: Switzer 12, ink-2, on a paper chip in a corner of the picture.
+// While any marker is on the page the ship check fails, as it should (owner, 2026-12-03).
+// phone: a second marker shown at 760 px and below instead (the hero's phone take is K02).
+interface Props {
+  text: string;
+  phone?: string;
+  at?: 'tl' | 'tr' | 'bl' | 'br';
+}
+const { text, phone, at = 'bl' } = Astro.props;
+---
+{
+  phone && phone !== text ? (
+    <span class={`need need--${at} need--split`}>
+      <span class="need__desk">{text}</span>
+      <span class="need__phone">{phone}</span>
+    </span>
+  ) : (
+    <span class={`need need--${at}`}>{text}</span>
+  )
+}

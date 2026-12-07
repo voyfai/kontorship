@@ -1,0 +1,29 @@
+---
+import Mark from '../Mark.astro';
+import Wordmark from '../Wordmark.astro';
+import PictureSlot from '../PictureSlot.astro';
+import { pictures } from '../../data/pictures';
+import { site } from '../../data/site';
+const { hero, booking } = site.brand;
+---
+<figure class="case-cover" aria-label={hero.plate}>
+  <figcaption class="cover-example">
+    <a class="source-link folio-link" href="#booking">{hero.caption}<span class="down-arrow" aria-hidden="true">↓</span></a>
+  </figcaption>
+  <div class="cover-plate">
+    <div class="cover-imprint night"><Mark class="cover-mark" label={hero.markAlt}/></div>
+    <PictureSlot class="cover-quay" src={pictures.quayDesktop.lit} phone={pictures.quayPhone.lit} sizes="(max-width:760px) 72vw, min(70vw, 910px)" alt={hero.quayAlt} eager/>
+  </div>
+  <div class="cover-entries">
+    <div class="cover-carrier night">
+      <div class="document-line"><span>{hero.carrier}</span><span>{booking.id}</span></div>
+      <Wordmark class="cover-word" label={site.name}/>
+      <p>{hero.carrierRole}</p>
+    </div>
+    <div class="cover-account">
+      <div class="document-line"><span>{hero.member}</span><span>{booking.id}</span></div>
+      <strong>{hero.memberName}</strong>
+      <p>{hero.memberRole}</p>
+    </div>
+  </div>
+</figure>

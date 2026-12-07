@@ -1,0 +1,104 @@
+---
+import { site } from '../../data/site';
+import Mark from '../Mark.astro';
+import Wordmark from '../Wordmark.astro';
+import PictureSlot from '../PictureSlot.astro';
+import letterImage from '../../assets/pictures/n2-letter-take3.webp';
+
+const copy = site.brand.identity;
+const color = site.brand.colour;
+const letter = site.brand.letter;
+// The k-only master bounds were measured with SVGGraphicsElement.getBBox.
+// Position its optical guides in the square master's 1,600-unit coordinates.
+const opening = { x: 392.12, y: 264.04, width: 816.72, height: 1072.96 };
+const wordWidth = 224;
+const wordHeight = wordWidth * 904 / 4944;
+const halfHeight = wordHeight / 2;
+---
+<section class="reference-section" id="logo" aria-labelledby="logo-title">
+  <div class="section-head">
+    <h2 id="logo-title">{copy.title}</h2>
+    <p class="lead">{copy.lead}</p>
+  </div>
+  <div class="masters" aria-label={copy.drawing}>
+    <figure class="master">
+      <div class="master-art mark-art">
+        <svg viewBox="-620 -530 2840 2660" aria-hidden="true">
+          <g class="guide-lines">
+            <rect x="-400" y="-400" width="2400" height="2400" stroke-dasharray="4 4"/>
+            <path d="M-515 0H2120M-515 1600H2120M0 -480V2060M1600 -480V2060"/>
+          </g>
+          <svg width="1600" height="1600"><Mark /></svg>
+          <g class="cut-guides">
+            <path d={`M${opening.x} -160V0 M${opening.x+opening.width} -160V0 M1600 ${opening.y}h160 M1600 ${opening.y+opening.height}h160`}/>
+          </g>
+          <g class="measuring-line"><path d="M-400 800H0 M-400 764v72 M0 764v72"/></g>
+        </svg>
+      </div>
+      <figcaption>
+        <div class="spec-title"><h3>{copy.mark}</h3><span>{copy.width}</span></div>
+        <p>{copy.cut}</p><p>{copy.markSpace}</p>
+      </figcaption>
+    </figure>
+    <figure class="master">
+      <div class="master-art word-art">
+        <svg viewBox="0 0 320 172" aria-hidden="true">
+          <g class="guide-lines">
+            <rect x={48-halfHeight} y={86-wordHeight} width={wordWidth+wordHeight} height={2*wordHeight} stroke-dasharray="4 4"/>
+            <path d={`M16 ${86-halfHeight}H304 M16 ${86+halfHeight}H304 M48 28V144 M272 28V144`}/>
+          </g>
+          <svg x="48" y={86-halfHeight} width={wordWidth} height={wordHeight}><Wordmark /></svg>
+          <g class="measuring-line"><path d={`M160 ${86+halfHeight}v${halfHeight}m-3 0h6M157 ${86+halfHeight}h6`}/></g>
+        </svg>
+      </div>
+      <figcaption>
+        <div class="spec-title"><h3>{copy.wordmark}</h3><span>{copy.wordWidth}</span></div>
+        <p>{copy.wordRatio}</p><p>{copy.wordSpace}</p>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="handling">
+    <div class="handling-rules">
+      <div><h3>{copy.actual}</h3>
+        <dl class="handling-list">
+          <div><dt><Mark class="working-square" /><Wordmark class="working-word" /></dt><dd>{copy.regular}<small>{copy.normal}</small></dd></div>
+          <div><dt><Mark class="minimum-square" /><Wordmark class="minimum-word" /></dt><dd>{copy.compact}<small>{copy.minimum}</small></dd></div>
+        </dl>
+      </div>
+      <div><h3>{copy.misuse}</h3>
+        <dl class="handling-list">
+          <div><dt><Wordmark class="squeezed-word" /></dt><dd>{copy.squeezed}<small>{copy.squeezedRule}</small></dd></div>
+          <div><dt class="crowded-word"><Wordmark class="minimum-word" /><span>{copy.memberLabel}</span></dt><dd>{copy.crowded}<small>{copy.crowdedRule}</small></dd></div>
+        </dl>
+      </div>
+    </div>
+    <figure class="member-example" id="letter" aria-label={letter.specimen}>
+      <div class="member-desk">
+        <PictureSlot class="letter-photo" src={letterImage} sizes="(max-width:760px) 100vw, 40vw" widths={[480,640,960]} alt=""/>
+        <div class="member-note">
+          <div class="note-edition">{letter.specimen}</div>
+          <p class="note-sender">{letter.sender}</p>
+          <p class="note-subject">{letter.subject}</p><p class="note-body">{letter.body}</p>
+          <div class="letter-seal"><Mark/><span>{letter.attribution} {site.name}</span></div>
+        </div>
+      </div>
+      <figcaption><a class="source-link folio-link" href="#identity">{letter.back}<span aria-hidden="true">↑</span></a></figcaption>
+    </figure>
+  </div>
+</section>
+<section class="reference-section" id="colour" aria-labelledby="colour-title">
+  <div class="section-head"><h2 id="colour-title">{color.title}</h2><p class="lead">{color.lead}</p></div>
+  <div class="colour-book">
+    <div class="paper-leaf">
+      <div class="print-head"><span>{color.paper}</span><span>{color.paperHex}</span></div>
+      <div class="colour-character"><Mark class="ink-sample" /><span>{color.ink}<small>{color.inkHex}</small></span></div>
+      <div class="colour-reading" data-contrast="ink-paper"><span>{color.paperPair}</span><span>{color.paperRatio}</span></div>
+    </div>
+    <div class="navy-leaf night">
+      <div class="print-head"><span>{color.navy}</span><span>{color.navyHex}</span></div>
+      <div class="colour-character"><span class="signal" data-contrast="amber-navy" aria-hidden="true"></span><span>{color.amber}<small>{color.amberHex}</small></span></div>
+      <div class="colour-reading" data-contrast="paper-navy"><span>{color.nightPair}</span><span>{color.nightRatio}</span></div>
+      <div class="colour-reading"><span>{color.lampPair}</span><span>{color.lampRatio}</span></div>
+    </div>
+  </div>
+</section>

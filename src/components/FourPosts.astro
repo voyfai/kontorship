@@ -1,0 +1,25 @@
+---
+import { drawFourPosts, type FourPostState, type OpticalSize } from '../assets/marks/four-posts';
+
+interface Props {
+  state: FourPostState;
+  inline?: boolean;
+  size?: OpticalSize;
+}
+const { state, inline = false, size = 16 } = Astro.props;
+const sizes = inline ? [size] : [16, 24] as const;
+---
+<svg class:list={['four-posts', { inline }]} style={inline ? `--mark-size:${size}px` : undefined} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+  {sizes.map(cut => <path class:list={{ compact: !inline && cut === 16, full: !inline && cut === 24 }} d={drawFourPosts(state, cut).posts} />)}
+</svg>
+<style>
+  :global(:is(h1,h2,h3):has(> .four-posts)) { position: relative; }
+  .four-posts { position: absolute; width: 24px; height: 24px; left: max(-42px, calc(4px - var(--m))); top: .12em; }
+  .four-posts.inline { position: static; width: var(--mark-size); height: var(--mark-size); margin-inline-start: 8px; vertical-align: middle; display: inline-block; }
+  .four-posts:not(.inline) .compact { display: none; }
+  @media (max-width: 760px) {
+    .four-posts { width: 16px; height: 16px; left: -20px; }
+    .four-posts:not(.inline) .compact { display: inline; }
+    .four-posts .full { display: none; }
+  }
+</style>

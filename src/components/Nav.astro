@@ -1,0 +1,280 @@
+---
+// The nav (DESIGN.md, The page, 1). Fixed, 64 px (56 on phones), transparent over the hero.
+// While the hero's actions are on screen: the wordmark only. Once they have left: on desktop three
+// links and the small primary; on phones the button only. The button steps aside while the inline
+// joining action or the application form is in view. It hides on
+// scroll down after 80 px and returns as solid paper on scroll up. Below 360 px: the wordmark only.
+// On pages without hero actions (404, legal) the links and button are there from the start.
+import Wordmark from './Wordmark.astro';
+import { applicationCta, site } from '../data/site';
+const local = (href: string) => Astro.url.pathname === '/' ? href.replace(/^\/#/, '#') : href;
+---
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href={local('/#top')} aria-label={site.a11y.home}><Wordmark class="wordmark" /></a>
+    <nav class="nav__act" aria-label={site.a11y.nav}>
+      {site.nav.map((l) => <a class="nav__link" href={local(l.href)} data-for={l.href.split('#')[1]}>{l.label}</a>)}
+      <details class="nav__sections">
+        <summary aria-label={site.a11y.nav}><span class="section-lines" aria-hidden="true"></span><span class="section-word">{site.a11y.nav}</span></summary>
+        <div class="section-links">
+          {site.nav.map((l) => <a href={local(l.href)}>{l.label}</a>)}
+          <a class="section-apply" href={local('/#apply')}>{applicationCta}</a>
+        </div>
+      </details>
+      <a class="btn btn--sm nav__cta" href={local('/#apply')}><span>{applicationCta}</span></a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const nav = document.getElementById('nav');
+  if (nav) {
+    const sections = nav.querySelector<HTMLDetailsElement>('.nav__sections');
+    if (sections) {
+      const summary = sections.querySelector('summary');
+      sections.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && sections.open) {
+          sections.open = false;
+          summary?.focus();
+          event.preventDefault();
+        }
+      });
+      sections.addEventListener('click', event => {
+        if (event.target instanceof Element && event.target.closest('a')) sections.open = false;
+      });
+      document.addEventListener('pointerdown', event => {
+        if (sections.open && event.target instanceof Node && !sections.contains(event.target)) sections.open = false;
+      });
+      sections.addEventListener('focusout', event => {
+        if (event.relatedTarget instanceof Node && !sections.contains(event.relatedTarget)) sections.open = false;
+      });
+      matchMedia('(max-width:760px)').addEventListener('change', () => { sections.open = false; });
+    }
+    const io = 'IntersectionObserver' in window;
+    const actions = document.getElementById('hero-actions');
+
+    // The handoff: the links and the button arrive once the hero's own actions have left the top.
+    if (actions && io) {
+      new IntersectionObserver(([e]) => nav.classList.toggle('has-cta', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(actions);
+    } else nav.classList.add('has-cta');
+
+    // The form takes over as it enters the lower part of the screen.
+    const apply = document.getElementById('apply');
+    if (apply && io) {
+      new IntersectionObserver(([e]) => nav.classList.toggle('at-form', e.isIntersecting), { rootMargin: '0px 0px -30% 0px' }).observe(apply);
+    }
+    const joiningAction = document.querySelector('.joining__action');
+    if (joiningAction && io) {
+      new IntersectionObserver(([entry]) => {
+        nav.classList.toggle('at-joining-action', entry.intersectionRatio >= 0.5);
+      }, { rootMargin: '-64px 0px 0px', threshold: 0.5 }).observe(joiningAction);
+    }
+    const buyingActions = document.querySelector('#buying-pool .plate-caption');
+    if (buyingActions && io) {
+      new IntersectionObserver(([entry]) => {
+        nav.classList.toggle('at-buying-action', entry.isIntersecting);
+      }).observe(buyingActions);
+    }
+
+    // Wayfinding: the link of the section crossing the middle of the screen is current.
+    if (io) {
+      nav.querySelectorAll<HTMLAnchorElement>('.nav__link[data-for]').forEach((link) => {
+        const target = document.getElementById(link.dataset.for!);
+        if (!target) return;
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }, { rootMargin: '-45% 0px -45% 0px' }).observe(target);
+      });
+    }
+
+    // Keep a surface wherever a visible header can cover scrolled content: paper, or night while a
+    // night block (.night) runs under the nav, so the bar always matches the ground beneath it.
+    let last = scrollY;
+    const nights = [...document.querySelectorAll<HTMLElement>('.night:not([data-inset-ground])')];
+    const ground = () => {
+      const h = nav.offsetHeight;
+      nav.classList.toggle('on-night', nights.some((n) => { const r = n.getBoundingClientRect(); return r.top < h && r.bottom > h / 2; }));
+    };
+    const surface = () => { nav.classList.toggle('is-solid', scrollY >= 80); ground(); };
+    surface();
+    const onScroll = () => {
+      const y = scrollY;
+      const dy = y - last;
+      surface();
+      if (Math.abs(dy) < 6 && y >= 80) return;
+      nav.classList.toggle('is-hidden', y >= 80 && dy > 0);
+      last = y;
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', ground, { passive: true });
+    addEventListener('pageshow', () => requestAnimationFrame(() => { last = scrollY; surface(); }));
+    addEventListener('hashchange', () => { nav.classList.remove('is-hidden'); surface(); });
+  }
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    height: var(--nav);
+    transition: transform var(--d2) var(--ease);
+  }
+  /* Over night: the night tokens, a night surface, and the small button inverted (paper with night
+     type; its amber hover keeps night type, 7.5:1). */
+  .nav.on-night {
+    --ink: var(--night-ink);
+    --ink-2: var(--night-ink-2);
+    --mute: var(--night-mute);
+  }
+  .nav.is-solid.on-night {
+    background: var(--night);
+  }
+  .nav.on-night :global(.btn),
+  .nav.on-night :global(.btn:hover),
+  .nav.on-night :global(.btn:active) {
+    color: var(--night);
+  }
+  :global(html:not(.js)) .nav {
+    position: absolute;
+  }
+  .nav.is-solid {
+    background: var(--paper);
+  }
+  .nav.is-hidden:not(:focus-within):not(:has(details[open])) {
+    transform: translateY(-100%);
+  }
+  .nav__in {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    line-height: 0;
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 5px) / 0 1px no-repeat;
+    transition: background-size var(--d3) var(--ease);
+  }
+  .brand :global(.wordmark) {
+    display: block;
+    width: 124px;
+    height: auto;
+    flex: none;
+  }
+  .nav__act {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .nav__sections { display:none; }
+  .nav__link {
+    font: 500 var(--t-small) / 1 var(--f-sans);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 13px 0;
+    background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 4px) / 0 1px no-repeat;
+    transition: background-size var(--d3) var(--ease);
+  }
+  .nav__link[aria-current] {
+    color: var(--ink);
+    background-size: 100% 1px;
+  }
+  @media (hover: hover) {
+    .brand:hover {
+      background-size: 100% 1px;
+    }
+    .nav__link:hover {
+      color: var(--ink);
+      background-size: 100% 1px;
+    }
+  }
+  .nav__act > * {
+    transition: opacity var(--d3) var(--ease), visibility 0s linear 0s, color var(--d3) var(--ease);
+  }
+  .nav__act > .nav__link {
+    transition: opacity var(--d3) var(--ease), visibility 0s linear 0s, background-size var(--d3) var(--ease);
+  }
+  /* The labels and the background switch together at a ground change. */
+  .nav.on-night .nav__act > * { transition: background-size var(--d3) var(--ease); }
+  :global(.js) .nav:not(.has-cta) .nav__act > * {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--d2) var(--ease), visibility 0s linear var(--d2);
+  }
+  :global(.js) .nav.at-form .nav__cta,
+  :global(.js) .nav:is(.at-joining-action,.at-buying-action) .nav__cta:not(:focus) {
+    display: none;
+  }
+  /* Without JavaScript the nav cannot hand over from the hero's actions (and it scrolls away with the
+     page), so on a page that has them it keeps the wordmark only: one primary and no label twice on
+     the first screen. The 404 and legal pages have no hero actions and keep their links. */
+  :global(html:not(.js):has(#hero-actions)) .nav__act {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .brand :global(.wordmark) {
+      width: 108px;
+    }
+    .nav__link {
+      display: none;
+    }
+    .nav__in { gap:4px; }
+    .nav__act { gap:4px; }
+    .nav__sections { display:block; }
+    .nav__sections summary {
+      display:flex; align-items:center; justify-content:center; min-width:44px; min-height:44px;
+      color:var(--ink); cursor:pointer; list-style:none; font:500 14px/1 var(--f-sans);
+    }
+    summary::-webkit-details-marker { display:none; }
+    .section-lines { width:16px; height:8px; border-block:1.75px solid currentColor; }
+    .section-word, .section-apply { display:none; }
+    .section-links {
+      position:absolute; inset:100% var(--m) auto; padding:4px 16px;
+      background:var(--paper); color:var(--ink); border:1px solid var(--line);
+      box-shadow:0 6px 12px rgb(22 29 32 / .09);
+    }
+    .on-night .section-links { background:var(--night); border-color:#58676c; }
+    .section-links a {
+      padding:13px 0; min-height:44px; align-items:center; color:inherit;
+      font:500 16px/1.2 var(--f-sans); text-decoration:none;
+    }
+    .section-links a:not(.section-apply) { display:flex; }
+    .section-links a + a { border-block-start:1px solid var(--line); }
+    .on-night .section-links a + a { border-color:#465760; }
+    .section-links a:focus-visible { outline-offset:0; }
+    :global(html:not(.js):has(#hero-actions)) .nav__act { display:flex; }
+    :global(html:not(.js):has(#hero-actions)) .nav__cta { display:none; }
+    :global(html:not(.js):has(#hero-actions)) .section-apply { display:flex; }
+  }
+  @media (max-width: 389px) {
+    .nav__cta { display:none; }
+    .section-word { display:inline; }
+    .nav__sections summary { gap:8px; }
+    .section-links .section-apply { display:flex; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav { transition: none; }
+    .brand,
+    .nav__link,
+    .nav__act > * {
+      transition-duration: 1ms !important;
+    }
+    :global(.js) .nav:not(.has-cta) .nav__act {
+      display: none;
+    }
+  }
+  @media print {
+    .nav {
+      display: none;
+    }
+  }
+</style>

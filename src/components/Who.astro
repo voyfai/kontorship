@@ -1,0 +1,139 @@
+---
+import FourPosts from './FourPosts.astro';
+import LinkDetail from './LinkDetail.astro';
+// K08 holds the whole membership spread on desktop. On narrower screens it keeps its portrait crop.
+// The market links pass a country to the application, with the Nordics opening the choice directly.
+import PictureSlot from './PictureSlot.astro';
+import { pictures } from '../data/pictures';
+import { applicationOpen, site } from '../data/site';
+import { nbsp } from '../data/text';
+
+const { h2, text, marketsLabel, markets } = site.who;
+
+// A hyphenated word is one word to the reader: lines may break at its neighbours' spaces, never at
+// its hyphen ("owner-led" in the heading, "mid-sized" in the paragraph). keep() returns the text
+// around the word so the word can sit in a no-wrap span. It never changes a character.
+function keep(t: string, word: string): [string, string, string] {
+  const i = t.indexOf(word);
+  if (i < 0) throw new Error(`Who.astro: "${word}" is not in "${t.slice(0, 60)}"`);
+  return [t.slice(0, i), word, t.slice(i + word.length)];
+}
+const head = keep(h2, 'owner-led');
+// "business with care" together: the paragraph never ends on a stranded "with care.".
+const lead = keep(nbsp(text, 'business with care'), 'mid-sized');
+---
+<section class="sec who" id="who" aria-labelledby="who-h">
+  <div class="wrap g12 who__in">
+    <div class="who__text">
+      <h2 id="who-h" data-reveal>{head[0]}<span class="nw">{head[1]}</span>{head[2]}<FourPosts state="member" /></h2>
+      <p class="lead who__lead" data-reveal style="--i:1">{lead[0]}<span class="nw">{lead[1]}</span>{lead[2]}</p>
+      <div class="who__markets" data-reveal style="--i:2">
+        <p class="small who__markets-intro"><span id="who-markets">{marketsLabel}</span> <span id="who-to-form">{applicationOpen ? site.who.marketsApply : site.who.marketsPreview}</span></p>
+        <ul class="who__list" aria-labelledby="who-markets">
+          {
+            markets.map((m) => (
+              <li>
+                <a class="deck ulink" href="#apply" data-country={m.value} aria-describedby="who-to-form" tabindex="0">
+                  <span>{m.name}</span><LinkDetail kind="application" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    <PictureSlot
+      as="figure"
+      class="who__plate"
+      src={pictures.office}
+      alt={site.ours.alt.office}
+      sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 28vw, 482px"
+      data-reveal
+      style="--i:1"
+    />
+  </div>
+</section>
+
+<style>
+  .who__in {
+    align-items: start;
+  }
+  .who__text {
+    grid-column: 1 / 7;
+  }
+  .nw {
+    /* base.css makes a heading's span a sentence block; this one stays inline, unbroken. */
+    display: inline;
+    white-space: nowrap;
+  }
+  .who__lead {
+    margin-top: var(--s-head);
+  }
+  .who__markets {
+    margin-top: 40px;
+  }
+  .who__markets-intro { display: flex; flex-wrap: wrap; column-gap: .85em; row-gap: .35em; }
+  .who__list {
+    display: grid;
+    row-gap: 6px;
+    margin-top: 12px;
+    max-inline-size: 19rem;
+  }
+  /* The label keeps one native underline around its descenders as the form icon fills in. */
+  .who__list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .who__list a > span {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--field);
+    text-underline-offset: 3px;
+    text-decoration-skip-ink: auto;
+    transition: text-decoration-color var(--d3) var(--ease);
+  }
+  .who__list a :global(.detail) { opacity: 0; transition: opacity var(--d2) var(--ease); }
+  .who__list a:focus-visible :global(.detail) { opacity: 1; }
+  .who__list a:focus-visible > span { text-decoration-color: var(--ink); }
+  @media (hover: hover) {
+    .who__list a:hover > span { text-decoration-color: var(--ink); }
+    .who__list a:hover :global(.detail) { opacity: 1; }
+  }
+  @media (hover: none) { .who__list a :global(.detail) { opacity: 1; } }
+  @media (scripting: none) { .who__list a :global(.detail) { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .who__list a > span, .who__list a :global(.detail) { transition: none; }
+  }
+
+  /* The list and the office print share their top and bottom edges on desktop. */
+  .who__in :global(.who__plate) {
+    grid-column: 8 / 13;
+    aspect-ratio: 4 / 5;
+  }
+  @media (min-width: 1101px) {
+    .who__in :global(.who__plate) {
+      align-self: stretch;
+      aspect-ratio: auto;
+      --pos: 50% 54%;
+    }
+  }
+  /* At tablet widths the narrower print holds the cap-line lock and leaves space below it
+     instead of ending just short of the last market's baseline. */
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .who__text {
+      grid-column: 1 / 8;
+    }
+    .who__in :global(.who__plate) {
+      grid-column: 9 / 13;
+    }
+  }
+  @media (max-width: 760px) {
+    .who__in :global(.who__plate) {
+      margin-top: var(--s-head);
+    }
+  }
+</style>

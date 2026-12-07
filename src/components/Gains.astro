@@ -1,0 +1,189 @@
+---
+import FourPosts from './FourPosts.astro';
+import GainPlate from './GainPlate.astro';
+import { site } from '../data/site';
+---
+<section class="sec night gains-chapter" id="member-gains" aria-labelledby="gains-h">
+  <header class="gains-heading">
+    <div class="wrap">
+      <h2 id="gains-h">{site.how.gainsLabel}<FourPosts state="handoff" /></h2>
+    </div>
+  </header>
+  <div class="wrap gains" role="radiogroup" aria-labelledby="gains-h">
+    {site.gains.map((gain, index) => (
+      <div class="gain" id={`gain-${gain.id}`}>
+        <input type="radio" name="member-gain" id={`select-gain-${gain.id}`} value={gain.id} checked={index === 0}
+          aria-label={gain.title} aria-describedby={`gain-note-${gain.id}`} />
+        <label class="gain-hit" for={`select-gain-${gain.id}`} aria-hidden="true"></label>
+        <div class="gain-art"><GainPlate kind={gain.id} /></div>
+        <h3>{gain.title}</h3>
+        <p class="gain-copy" id={`gain-note-${gain.id}`}>{gain.text}{gain.condition && <><br />{' '}{gain.condition}</>}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .gains-chapter {
+    --gains-title-padding: clamp(24px, 2.4vw, 35px);
+    --gains-title-gap: clamp(26px, 4vw, 62px);
+  }
+  .gains-heading { background: var(--night-surface); padding-block: var(--gains-title-padding); }
+  .gains {
+    --plate-ground: var(--night);
+    display: flex;
+    margin-block-start: var(--gains-title-gap);
+    border-block: 1px solid var(--night-line);
+  }
+  .gain {
+    --expanded: 0;
+    --description: hidden;
+    display: flex;
+    flex-direction: column;
+    flex: var(--share, 1) 1 0;
+    min-width: 0;
+    padding: 24px clamp(13px, 1.4vw, 24px) 25px;
+    position: relative;
+    overflow: clip;
+    scroll-margin-block-start: calc(var(--t-h2) + 2 * var(--gains-title-padding) + var(--gains-title-gap));
+  }
+  .gain + .gain { border-inline-start: 1px solid var(--night-line); }
+  .gains:not([data-preview]) .gain:has(input:checked), .gains[data-preview] .gain.is-preview {
+    --share: 2.9;
+    --expanded: 1;
+    --description: visible;
+    --description-delay: var(--d1);
+  }
+  .gain-art {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    height: clamp(144px, 14vw, 207px);
+    align-items: center;
+    pointer-events: none;
+  }
+  .gain-art :global(.gain-plate--container) { height: 100%; }
+  .gain h3 {
+    margin-block-start: 23px;
+    font: 400 clamp(24px, 2.48vw, 36px)/1.12 var(--f-deck);
+    letter-spacing: -.024em;
+    text-wrap: initial;
+  }
+  .gain-copy {
+    margin-block-start: 21px;
+    visibility: var(--description);
+    opacity: var(--expanded);
+    color: var(--night-ink-2);
+    font: 400 17px/1.49 var(--f-sans);
+    max-width: min(41ch, 31vw);
+    width: max-content;
+    text-wrap: pretty;
+  }
+  .gain-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: pointer;
+  }
+  .gain-hit, .gain input { -webkit-tap-highlight-color: transparent; }
+  .gain input {
+    position: absolute;
+    inset: 5px 5px auto auto;
+    width: 44px;
+    height: 44px;
+    z-index: 2;
+    cursor: pointer;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    color: var(--night-ink-2);
+    --indicator-edge: var(--night-field);
+    background:
+      linear-gradient(currentColor, currentColor) center / 9px 1px,
+      linear-gradient(currentColor, currentColor) center / 1px calc(9px * (1 - var(--expanded))),
+      radial-gradient(circle, transparent 12px, var(--indicator-edge) 12px 13px, transparent 13px);
+    background-repeat: no-repeat;
+  }
+  .gain input:active { --indicator-edge: var(--night-ink-2); }
+  .gain input:focus {
+    --indicator-edge: transparent;
+    outline: 2px solid var(--night-ink);
+    outline-offset: -8px;
+  }
+  .gains[data-preview] .gain.is-preview :global(.response-light),
+  .gains:not([data-preview]) .gain:has(input:checked:focus) :global(.response-light) { stroke: var(--amber); }
+  @media (prefers-reduced-motion: no-preference) {
+    .gain { transition: flex-grow var(--d3) var(--ease); }
+    .gain-copy { transition: opacity var(--d2) ease-out var(--description-delay, 0ms), visibility 0s var(--description-delay, 0ms); }
+  }
+  @media (max-width: 999px) {
+    .gains { flex-direction: column; }
+    .gain {
+      flex: none;
+      min-height: 56px;
+      padding: 18px 55px 18px 17px;
+    }
+    .gain + .gain { border-inline-start: 0; border-block-start: 1px solid var(--night-line); }
+    .gain h3 { order: -1; margin: 0; }
+    .gain-art { height: clamp(126px, 25vw, 176px); margin-block-start: 14px; }
+    .gain-copy { width: auto; max-width: 42ch; margin-block-start: 10px; font-size: 16px; transition: none; }
+    .gain:not(:has(input:checked)) :is(.gain-art, .gain-copy) { display: none; }
+    .gain:has(input:checked) { padding-block-end: 24px; }
+  }
+  @media (scripting: none) {
+    .gain, .gain-copy { transition: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gains:not([data-preview]) .gain:not(:has(input:checked)) .gain-copy,
+    .gains[data-preview] .gain:not(.is-preview) .gain-copy { display: none; }
+  }
+  @media (forced-colors: active) {
+    .gains-heading { background: Canvas; }
+    .gains-heading h2, .gain h3, .gain-copy { color: CanvasText; }
+    .gains, .gain + .gain { border-color: CanvasText; }
+    .gain input { forced-color-adjust: none; color: CanvasText; --indicator-edge: CanvasText; }
+    .gain input:focus { outline-color: Highlight; }
+  }
+</style>
+
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>('.gains')) {
+    const panels = [...group.querySelectorAll<HTMLElement>('.gain')];
+    const compact = matchMedia('(max-width: 999px)');
+    const canHover = matchMedia('(hover: hover)');
+    let preview: HTMLElement | null = null;
+
+    function showPreview(panel: HTMLElement | null) {
+      if (panel === preview) return;
+      preview?.classList.remove('is-preview');
+      panel?.classList.add('is-preview');
+      group.toggleAttribute('data-preview', !!panel);
+      preview = panel;
+    }
+
+    // Reflow can move the panel boundary under a stationary mouse.
+    group.addEventListener('pointermove', event => {
+      if (compact.matches || !canHover.matches || event.pointerType === 'touch') return;
+      const panel = (event.target as Element).closest<HTMLElement>('.gain');
+      if (!panel) return;
+      showPreview(panel);
+    });
+    const clearPreview = () => showPreview(null);
+    group.addEventListener('pointerleave', clearPreview);
+    group.addEventListener('keydown', clearPreview);
+    group.addEventListener('change', clearPreview);
+    compact.addEventListener('change', clearPreview);
+    canHover.addEventListener('change', clearPreview);
+
+    function selectFragment() {
+      const panel = panels.find(item => item.id === location.hash.slice(1));
+      const input = panel?.querySelector('input');
+      if (!panel || !input) return;
+      showPreview(null);
+      input.checked = true;
+    }
+    selectFragment();
+    addEventListener('hashchange', selectFragment);
+  }
+</script>

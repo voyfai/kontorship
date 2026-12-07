@@ -4,6 +4,9 @@
 set -uo pipefail
 input=$(cat)
 
+# Without jq the loop guard below can't work, so never block.
+command -v jq >/dev/null 2>&1 || exit 0
+
 # Block at most once per turn: if this hook already sent Claude back, let it stop.
 [ "$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null)" = "true" ] && exit 0
 
@@ -15,7 +18,7 @@ cd "$root" || exit 0
 [ -f package.json ] || exit 0
 node -e 'process.exit(require("./package.json").scripts?.build ? 0 : 1)' 2>/dev/null || exit 0
 
-hash=$(find src public package.json package-lock.json astro.config.mjs astro.config.ts -type f -print0 2>/dev/null \
+hash=$(find src public package.json package-lock.json astro.config.mjs astro.config.ts astro.config.mts tsconfig.json -type f -print0 2>/dev/null \
   | LC_ALL=C sort -z | xargs -0 shasum 2>/dev/null | shasum | cut -c1-40)
 [ "$hash" = "$(cat .claude/.last-build-pass 2>/dev/null)" ] && exit 0
 

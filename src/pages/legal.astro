@@ -1,0 +1,68 @@
+---
+// Legal notice and privacy (DESIGN.md, The page, 13). Plain: same nav and footer, paper, the H1 at
+// the H2 size, body in Switzer, no picture. The [NEED: ...] texts stay visible until the owner
+// supplies them, and keep the page out of search meanwhile.
+// Rhythm, letter to letter: H1, 64, a heading, 20, its paragraphs 24 apart (more than the 16 px
+// between a line's baseline and the next line's caps, so a paragraph reads as one), 64, the next.
+import Base from '../layouts/Base.astro';
+import { legalReady, site } from '../data/site';
+const l = site.legal;
+---
+<Base title={l.title} description={l.description} noindex={!legalReady}>
+  <section class="legal" aria-labelledby="legal-h">
+    <div class="wrap g12">
+      <div class="legal__in">
+        <h1 id="legal-h" class="t-h2">{l.title}</h1>
+        <h2 class="t-deck legal__h">{l.headings.notice}</h2>
+        <p class="body">{l.operator}</p>
+        <h2 class="t-deck legal__h">{l.headings.privacy}</h2>
+        <p class="body">{l.facts}</p>
+        <p class="body">{l.privacy}</p>
+        <p class="small legal__back"><a class="ulink" href="/">{site.back}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* The footer at the foot of the screen when the page is shorter than it. This page only. */
+  :global(body:has(.legal)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  :global(body:has(.legal) > main) {
+    flex: 1 0 auto;
+  }
+  .legal__in {
+    grid-column: 1 / 8;
+    padding-top: max(132px, 20svh);
+  }
+  .legal__h {
+    margin-top: var(--s-head);
+  }
+  .legal__h + .body {
+    margin-top: var(--s-20);
+  }
+  .body + .body {
+    margin-top: var(--s-24);
+  }
+  .legal__back {
+    margin-top: var(--s-head);
+  }
+  .legal__back a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .legal__in {
+      grid-column: 1 / 10;
+    }
+  }
+  @media (max-width: 760px) {
+    .legal__in {
+      padding-top: max(112px, 14svh);
+    }
+  }
+</style>

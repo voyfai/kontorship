@@ -1,0 +1,54 @@
+---
+import { box, project } from './container-geometry';
+
+// Turn the shared 20-foot box to face the reserved slot on this plate.
+const unitsPerMetre = 1000 / 25;
+const length = box.length / unitsPerMetre;
+const width = box.width / unitsPerMetre;
+const height = box.height / unitsPerMetre;
+const scale = 22;
+type Corner = [along: number, across: number, up: number];
+
+function at([along, across, up]: Corner) {
+  const [x, y] = project([-across, -along, up]);
+  return `${(74.5 + x * scale).toFixed(2)},${(162 + y * scale).toFixed(2)}`;
+}
+function line(...corners: Corner[]) {
+  return 'M' + corners.map(at).join(' L');
+}
+const near: Corner = [0, 0, 0];
+const end: Corner = [0, width, 0];
+const side: Corner = [length, 0, 0];
+const topNear: Corner = [0, 0, height];
+const topEnd: Corner = [0, width, height];
+const topSide: Corner = [length, 0, height];
+const topBack: Corner = [length, width, height];
+const clearance = .24;
+const bay = line(
+  [-clearance, -clearance, 0], [length + clearance, -clearance, 0],
+  [length + clearance, width + clearance, 0], [-clearance, width + clearance, 0],
+);
+const sideRibs = Array.from({ length: 11 }, (_, i) => .45 + i * .51);
+---
+<g>
+  <path d={bay + 'Z'} stroke-dasharray="3 4" stroke-width="1" opacity=".58"/>
+  <g stroke="none">
+    <polygon data-container-face="roof" points={[topNear, topSide, topBack, topEnd].map(at).join(' ')} fill="#3c4c57"/>
+    <polygon data-container-face="side" points={[topNear, topSide, side, near].map(at).join(' ')} fill="#293944"/>
+    <polygon data-container-face="doors" points={[topNear, topEnd, end, near].map(at).join(' ')} fill="#33444e"/>
+  </g>
+  <!-- Print shared edges once. The ribs, doors and bay use the same drawing axes. -->
+  <path d={line(topEnd, topBack, topSide, side, near, end) + 'Z' + line(topEnd, topNear, topSide) + line(topNear, near)}/>
+  <g stroke-width=".9" opacity=".65">
+    {sideRibs.map(x => <path d={line([x, 0, .20], [x, 0, height - .24], [x + .08, 0, height - .16])}/>)}
+    <path d={line([.15, 0, .13], [length - .15, 0, .13])}/>
+  </g>
+  <g stroke-width=".75" opacity=".38">
+    {[1, 2, 3, 4, 5].map(x => <path d={line([x, .20, height], [x, width - .20, height])}/>)}
+  </g>
+  <path d={line([0, .15, .16], [0, width - .15, .16], [0, width - .15, height - .16], [0, .15, height - .16]) + 'Z'} stroke-width=".95"/>
+  <path d={line([0, width / 2, .16], [0, width / 2, height - .16])} stroke-width=".9"/>
+  {[.32, .94, 1.50, 2.12].map(bar => <path d={line([0, bar, .29], [0, bar, height - .29])} stroke-width="1" opacity=".83"/>)}
+  <path d={line([0, .94, .72], [0, .65, .72]) + line([0, 1.50, .72], [0, 1.79, .72])}/>
+  <path class="response-light" d={line([.22, 0, .13], [.55, 0, .13])} stroke-width="2.3"/>
+</g>

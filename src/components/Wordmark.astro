@@ -1,0 +1,28 @@
+---
+// The wordmark, always the traced SVG from brand/ (DESIGN.md, Type). Ink or paper only, through
+// currentColor. Width comes from the consumer (124 px on desktop, 108 px on phones), height follows.
+// Decorative by default: the link around it carries the name. Pass label to make it an image.
+//
+// The path is 21 KB (10 KB gzipped) and a page shows the wordmark twice (nav and footer), so the
+// first copy on a page carries the path and any later copy draws it again with <use>. The clone
+// inherits the later copy's colour, so a paper wordmark on the footer's water still works.
+import raw from '../../brand/kontorship-wordmark.svg?raw';
+interface Props {
+  class?: string;
+  label?: string;
+}
+const { class: cls = 'wordmark', label } = Astro.props;
+const d = raw.match(/\sd="([^"]+)"/)?.[1] ?? '';
+const locals = Astro.locals as Record<string, unknown>;
+const first = !locals.kWordmark;
+locals.kWordmark = true;
+---
+<svg
+  class={cls}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 4944 904"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>{first ? <path id="k-wordmark" fill="currentColor" fill-rule="evenodd" d={d}></path> : <use href="#k-wordmark"></use>}</svg>

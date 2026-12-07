@@ -1,0 +1,208 @@
+---
+// The footer (DESIGN.md, The page, 11), ported from the approved proof (proof-1440x900-06.png).
+// The footer pairs share two alignments:
+//   the k-square lockup (mark 28 px, wordmark 108 px, 14 px apart) and the legal link: a centre line;
+//   the line and the copyright: a baseline.
+// Phone: one column, in the order lockup, line, legal, copyright.
+//
+// On the front page K11 melts into the paper at the top and the footer sits on the water.
+import Mark from './Mark.astro';
+import Wordmark from './Wordmark.astro';
+import { site } from '../data/site';
+
+interface Props {
+  ground?: 'paper' | 'water';
+}
+const { ground = 'paper' } = Astro.props;
+const { footer, a11y } = site;
+const onLegal = Astro.url.pathname.replace(/\/+$/, '') === '/legal';
+---
+<footer class="foot" data-ground={ground} id={ground === 'water' ? 'harbour' : undefined}>
+  <slot name="picture" />
+  <div class="wrap g12 foot__in">
+    <a class="lockup" href="/#top" aria-label={a11y.home}><Mark class="mark" /><Wordmark class="wordmark" /></a>
+    <p class="small foot__legal"><a class="ulink" href="/legal/" aria-current={onLegal ? 'page' : undefined}>{footer.legal}</a></p>
+    <p class="small foot__line">{footer.line}</p>
+    <p class="small foot__copy">{footer.copyright}</p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    /* Colours by ground: on paper as the proof; on K11's water every line is paper. */
+    --f-ink: var(--ink);
+    --f-ink-2: var(--ink-2);
+    --f-mute: var(--mute);
+    --ul: var(--line);
+    margin-top: var(--s-sec);
+    padding-bottom: 56px;
+    color: var(--f-ink);
+  }
+  .foot__in {
+    row-gap: 0;
+  }
+
+  /* Row 1: the lockup and the legal link share a centre line (the mark's centre, the caps' centre). */
+  .lockup {
+    grid-column: 1 / 7;
+    grid-row: 1;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: max-content;
+    /* A 44 px target around the 28 px lockup, without moving it. */
+    padding-block: 8px;
+    margin-block: -8px;
+    color: var(--f-ink);
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 42px calc(100% - 5px) / 0 1px no-repeat;
+    transition: background-size var(--d3) var(--ease);
+  }
+  @media (hover: hover) {
+    .lockup:hover {
+      background-size: 108px 1px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lockup {
+      transition-duration: 1ms;
+    }
+  }
+  .lockup :global(.mark) {
+    width: 28px;
+    height: 28px;
+    flex: none;
+  }
+  .lockup :global(.wordmark) {
+    width: 108px;
+    height: auto;
+    flex: none;
+  }
+  .foot__legal {
+    grid-column: 8 / 13;
+    grid-row: 1;
+    align-self: center;
+  }
+  .foot__legal a {
+    position: relative;
+    color: var(--f-ink);
+    padding-block: 6px;
+  }
+  /* A 44 px target around the 14 px link, without moving it. */
+  .foot__legal a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+
+  /* Row 2: the line and the copyright share a baseline (both boxes end on it). */
+  .foot__line {
+    grid-column: 1 / 7;
+    grid-row: 2;
+    align-self: end;
+    margin-top: 32px;
+    color: var(--f-ink-2);
+  }
+  .foot__copy {
+    grid-column: 8 / 13;
+    grid-row: 2;
+    align-self: end;
+    color: var(--f-mute);
+  }
+  /* The water tone carries the type while the lazily loaded picture arrives. */
+  .foot[data-ground='water'] {
+    --foot-lead: clamp(20px, 2.2vw, 32px);
+    --sky-overlap: clamp(52px, 5vw, 80px);
+    --sky-melt: clamp(152px, 13.35vw, 208px);
+    /* Place the photographed waterline above the lockup as the panorama grows. */
+    --sky-crop: calc(var(--sky-overlap) + var(--s-sec) - var(--foot-lead) - 32px - 19vw);
+    --f-ink: var(--paper);
+    --f-ink-2: var(--paper);
+    --f-mute: var(--paper);
+    --ul: rgb(243 239 230 / .48);
+    position: relative;
+    margin-top: var(--foot-lead);
+    padding-top: calc(var(--s-sec) - var(--foot-lead));
+    padding-bottom: clamp(32px, 3.35vw, 48px);
+    background: linear-gradient(var(--paper) calc(var(--sky-melt) - var(--sky-overlap)), var(--night) 61%);
+    /* Continue the water paint across the last pixel when WebKit rounds the page height. */
+    box-shadow: 0 2px #1e2a35;
+  }
+  .foot[data-ground='water'] > :global(.foot__pic) {
+    position: absolute;
+    /* Carry the sky into the space already beside the form. It has no hit target. */
+    inset: calc(0px - var(--sky-overlap)) 0 0;
+    z-index: 0;
+    pointer-events: none;
+    --mt: var(--sky-melt);
+    --mb: clamp(112px, 10.5vw, 184px);
+    /* Keep the waterline above the lettering within the bounds of the photograph. */
+    --pos: 50% clamp(100%, var(--sky-crop), 0px);
+  }
+  .foot[data-ground='water'] .foot__in {
+    position: relative;
+    z-index: 1;
+  }
+  .foot[data-ground='water'] :focus-visible {
+    outline-color: var(--paper);
+  }
+  .foot[data-ground='water'] .foot__legal a:hover {
+    text-decoration-color: var(--paper);
+  }
+
+  @media (max-width: 760px) {
+    .foot[data-ground='water'] {
+      /* The portrait take carries more sky above the crane. */
+      --sky-overlap: 44px;
+      --sky-crop: calc(var(--sky-overlap) + var(--s-sec) - var(--foot-lead) - 24px - 50vw);
+      --sky-melt: 136px;
+    }
+  }
+
+  @media (forced-colors: active), print {
+    .foot[data-ground='water'] {
+      --f-ink: CanvasText;
+      --f-ink-2: CanvasText;
+      --f-mute: CanvasText;
+      --ul: CanvasText;
+      background: Canvas;
+      box-shadow: none;
+    }
+    .foot[data-ground='water'] > :global(.foot__pic) {
+      display: none;
+    }
+    .foot[data-ground='water'] :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  /* ---- Phone: one column; legal and copyright last ---- */
+  @media (max-width: 760px) {
+    .lockup,
+    .foot__line,
+    .foot__legal,
+    .foot__copy {
+      grid-row: auto;
+    }
+    .lockup {
+      order: 1;
+    }
+    .foot__line {
+      order: 2;
+      margin-top: 24px;
+    }
+    .foot__legal {
+      order: 3;
+      margin-top: 32px;
+    }
+    .foot__copy {
+      order: 4;
+      margin-top: 16px;
+    }
+  }
+</style>

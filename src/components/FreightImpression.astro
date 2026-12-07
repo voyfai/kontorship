@@ -1,0 +1,78 @@
+---
+// Broadside after K01 Take 3. The nine container bays, bows to the left, stern house
+// and sheer of the empty foredeck follow the registered photograph.
+const bays = [
+  { x: 125, w: 51, top: 115, tones: [1, 3, 0] },
+  { x: 179, w: 53, top: 107, tones: [2, 0, 3] },
+  { x: 235, w: 53, top: 107, tones: [0, 3, 1] },
+  { x: 291, w: 53, top: 113, tones: [3, 1, 2] },
+  { x: 347, w: 60, top: 95,  tones: [2, 3, 1, 0] },
+  { x: 410, w: 57, top: 98,  tones: [0, 1, 0, 2] },
+  { x: 470, w: 53, top: 106, tones: [2, 0, 3] },
+  { x: 526, w: 50, top: 110, tones: [1, 3, 0] },
+  { x: 579, w: 45, top: 113, tones: [0, 2, 1] },
+];
+const waves = Array.from({ length: 10 }, (_, row) => {
+  const y = 201 + row * 3.7;
+  const start = 25 + row * 10;
+  const end = 739 - row * 14;
+  let d = '';
+  for (let x = start; x < end; ) {
+    const length = Math.min(end - x, 12 + (x * 7 + row * 19) % 39);
+    const rise = .5 + (x * 3 + row) % 7 / 4;
+    d += `M${x} ${y + Math.sin(x / 32 + row) * 1.65}q${length / 2} ${-rise} ${length} 0`;
+    x += length + 4 + (row * 13 + x) % 16;
+  }
+  return d;
+});
+---
+<symbol id="desk-freight-impression" viewBox="0 25 760 223">
+  <defs>
+    <pattern id="desk-hull-cut" patternUnits="userSpaceOnUse" width="4.3" height="4.3" patternTransform="rotate(19)">
+      <path d="M1 0v4.3" fill="none" stroke="var(--stock)" stroke-width=".58" />
+    </pattern>
+    <pattern id="desk-box-ribs" patternUnits="userSpaceOnUse" width="4.6" height="8">
+      <path d="M1 0v8" fill="none" stroke="var(--print)" stroke-width=".8" />
+    </pattern>
+    <clipPath id="desk-hull-mask">
+      <path d="M55 153q35-1 75 4l29 8 103 2 72-1 287-1 16-3 68 2-1 23q-1 10-10 14c-110 6-410 5-614 2-7-10-12-23-18-36z" />
+    </clipPath>
+  </defs>
+  <g fill="none" stroke="var(--print)" stroke-linecap="round">
+    {waves.map((wave, i) => <path d={wave} stroke-width={i < 3 ? 1.9 : 1.2}
+      stroke-opacity={.84 - .051 * i} />)}
+  </g>
+  <g stroke="var(--print)" stroke-linejoin="round">
+    <g fill="var(--stock)" stroke-width="1.45">
+      <path d="M102 154l5-25h4l3 25m-5-26V89m-3 12 3 3 4-2m-6 10h6m-5 16v22m3-35v36" />
+      <path d="M108 87h3v7h-3z" />
+    </g>
+    {bays.map((bay) => bay.tones.map((tone, row) => {
+      const step = (164 - bay.top) / bay.tones.length;
+      const y = bay.top + row * step;
+      return <g>
+        <rect x={bay.x} y={y} width={bay.w} height={step-1}
+          fill={['var(--box-light)', 'var(--box-mid)', 'var(--box-dark)', 'var(--box-deep)'][tone]} stroke-width="1.06" />
+        <rect x={bay.x + 2.5} y={y + 2} width={bay.w - 5} height={step - 5}
+          fill="url(#desk-box-ribs)" stroke="none" />
+      </g>;
+    }))}
+    <g fill="var(--stock)" stroke-width="1.8">
+      <path d="M626 165v-57h-3l1-12-5-2V80l8-5h32l2-7h17l4 24 6 3-1 4h-5v21h8v4h-5v15h9v3h-5v18h9v5z" />
+      <path d="M657 86l2-30h16l3 32z" fill="var(--box-deep)" />
+      <path d="M664 55v-4h3v4m4 0v-3h2v3M642 75V39m-4 5h9m-8 9h6m-7 11 4 2 5-2m-13 12-1-18m-6 19V62" fill="none" />
+      <path d="M617 81l5 13h40l2-15z" />
+      {[0,1,2,3,4,5].map(i => <path d={`M${622+i*6.4} 83h4.5l-.4 5h-3.6z`} fill="var(--print)" stroke="none" />)}
+      <path d="M626 98h54m-40 4v4m6-4v4m27-5v7m-28 23v4m11-4v4m-11 13v4m11-4v4m14-27h17m-15 17h17" fill="none" />
+      <path d="M628 163v-8h66m-63 2v7m8-7v7m10-7v7m10-7v7m10-7v7m10-7v7" fill="none" />
+    </g>
+    <g clip-path="url(#desk-hull-mask)" stroke="none">
+      <path d="M48 151h662v58H48z" fill="var(--print)" />
+      <path d="M60 154q65 7 110 18 250 5 526-4l-2 28q-286 10-620 1z" fill="url(#desk-hull-cut)" />
+      <path d="M58 157q48-1 105 13 282 4 534-3" fill="none" stroke="var(--stock)" stroke-width="1.7" />
+      <path d="M71 198q363 8 623-3" fill="none" stroke="var(--stock)" stroke-width="1" />
+    </g>
+    <path d="M59 153q32-3 66 1m34 11v4m41-4v4m90-5v4m110-4v4m113-4v4m108-4v4" fill="none" stroke-width="1.35" />
+    <path d="M84 165l3 .2 1.9 1.7h-4z" fill="var(--stock)" stroke="none" />
+  </g>
+</symbol>

@@ -1,0 +1,58 @@
+---
+import FourPosts from './FourPosts.astro';
+// What Kontorship is not (DESIGN.md, The page, 6). The page's one centred moment and its typographic
+// breath: no picture, no motion beyond reveals, nothing to click, no amber. The H2 centred; --s-head;
+// three blocks centred in columns 3 to 10. Each block is the "Not" sentence in --t-st,
+// ink, then the rest of its paragraph in Switzer body, ink-2, at most 30em.
+import { site } from '../data/site';
+import { nbsp } from '../data/text';
+const { items } = site.not;
+// Below 360 px the heading takes two lines: "What Kontorship / is not", never a lone "What".
+const h2 = nbsp(site.not.h2, 'What Kontorship');
+---
+<section class="sec not" id="not" aria-labelledby="not-h">
+  <div class="wrap g12">
+    <h2 id="not-h" class="not__h" data-reveal>{h2}<FourPosts state="waiting" /></h2>
+    <ul class="not__list">
+      {
+        items.map((item, i) => (
+          <li class="not__item" data-reveal style={`--i:${i + 1}`}>
+            <h3 class="t-st">{item.title}</h3>
+            <p class="body">{item.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .not__h {
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+  }
+  .not__list {
+    grid-column: 3 / 11;
+    margin-top: clamp(32px, 3.1vw, 46px);
+    text-align: center;
+  }
+  .not__item + .not__item {
+    margin-top: clamp(32px, 2.8vw, 40px);
+  }
+  .not__item .body {
+    max-width: 30em;
+    margin: 20px auto 0;
+    /* Centred lines are balanced: a long line over a short one would pull the axis sideways. */
+    text-wrap: balance;
+  }
+
+  @media (max-width: 760px) {
+    .not__item + .not__item {
+      margin-top: var(--s-block);
+    }
+    .not__item .body {
+      margin-top: 16px;
+    }
+  }
+</style>

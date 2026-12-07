@@ -1,0 +1,31 @@
+---
+import Mark from '../Mark.astro';
+import BookedVolume from './BookedVolume.astro';
+import { site } from '../../data/site';
+const copy = site.brand.type;
+const bookingSlip = copy.views[0].rows;
+const fields = ['reference', 'lane', 'load'] as const;
+---
+<div class="portal-specimen" id="records">
+  <div class="print-head"><span class="issuer"><Mark />{copy.portal}</span><span>{copy.specimen}</span></div>
+  <fieldset class="record-views"><legend class="vh">{copy.portal}</legend>
+    {copy.views.map((view, i) => <label><input type="radio" name="brand-view" value={i} aria-label={view.label} checked={i === 1} aria-controls={`record-view-${i}`}/><span>{view.label}</span></label>)}
+  </fieldset>
+  <div class="record-body">
+    {copy.views.map((view, i) => <div class={`record-view view-${i}`} id={`record-view-${i}`}>
+      <h3>{view.title}</h3>
+      {i === 1 ? (
+        <table class="invoice-check">
+          <caption class="vh">{copy.check}</caption>
+          <thead><tr><th scope="col">{copy.field}</th><th scope="col">{copy.slip}</th><th scope="col">{copy.billed}</th></tr></thead>
+          <tbody>{fields.map(field => <tr>
+            <th scope="row">{view.rows[field][0]}</th>
+            <td>{bookingSlip[field][1]}</td><td>{view.rows[field][1]}</td>
+          </tr>)}</tbody>
+        </table>
+      ) : i === 2 ? <BookedVolume/> : (
+        <dl>{fields.map(field => <div><dt>{view.rows[field][0]}</dt><dd>{view.rows[field][1]}</dd></div>)}</dl>
+      )}
+    </div>)}
+  </div>
+</div>

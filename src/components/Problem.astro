@@ -1,0 +1,114 @@
+---
+import FourPosts from './FourPosts.astro';
+// The problem (DESIGN.md, The page, 4). Ported from the approved proof.
+// A split head (H2 on columns 1 to 7, lead on 8 to 12, last baselines locked by .head), then a spread:
+// K03 as a hard-edged plate in columns 1 to 5, and in columns 8 to 12 the four pains (numerals hung in
+// column 7, 40 px apart), then 64 px, the two-tone statement. The plate takes its height from that
+// text column, so its top meets the first pain's cap line and its foot the statement's last baseline.
+// The door is never lit: dusk only. Phone: head, lead, the plate at 4:5, pains, statement.
+// Reveals: the head and the spread each rise as one, so their locks hold while they move.
+import Lines from './Lines.astro';
+import PictureSlot from './PictureSlot.astro';
+import { site } from '../data/site';
+import { nbsp } from '../data/text';
+import { pictures } from '../data/pictures';
+
+const { problem, ours } = site;
+
+// Each pain is set as two sentence-or-clause blocks, so no line break crosses a clause. The words
+// are the teaser's, untouched: each pain is cut where the named block starts, and the cut is checked.
+const cuts: Record<string, string> = {
+  rates: 'and your volume',
+  space: 'your boxes',
+  cash: 'Your customers',
+  people: 'take years',
+};
+const blocks = (text: string, start: string): string[] => {
+  const at = text.indexOf(start);
+  if (at < 1) throw new Error(`Problem: "${start}" does not start a block in "${text}"`);
+  const out = [text.slice(0, at).trimEnd(), text.slice(at)];
+  if (out.join(' ') !== text) throw new Error(`Problem: cutting "${text}" changed it`);
+  return out;
+};
+const pains = problem.pains.map((p) => ({ id: p.id, lines: blocks(p.text, cuts[p.id]) }));
+const lead = nbsp(problem.lead, 'the big', 'call centre', 'That is', 'their strength');
+---
+<section class="sec problem" id="problem" aria-labelledby="problem-h">
+  <div class="wrap g12 head" data-reveal>
+    <h2 id="problem-h"><Lines lines={problem.h2} /><FourPosts state="member" /></h2>
+    <p class="lead">{lead}</p>
+  </div>
+  <div class="wrap g12 spread" data-reveal>
+    <PictureSlot
+      as="figure"
+      class="plate"
+      src={pictures.door}
+      alt={ours.alt.door}
+      sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1439px) calc((100vw - 2 * clamp(24px, 13.6vw - 67px, 128px) - 220px) * 5 / 12 + 80px), 482px"
+      style="--pos: 50% 100%"
+    />
+    <div class="text">
+      <ol class="pains" role="list">
+        {pains.map((p, i) => (
+          <li class="hung">
+            <span class="n hang" aria-hidden="true">{i + 1}</span>
+            <p class="s deck"><Lines lines={p.lines} /></p>
+          </li>
+        ))}
+      </ol>
+      <p class="statement s"><span class="q">{problem.kicker[0]}</span></p>
+    </div>
+  </div>
+  <p class="wrap s scale-statement">
+    <Lines lines={problem.kicker[1].split(/ (?=to get that scale|to sell your company)/)} />
+  </p>
+</section>
+
+<style>
+  .problem {
+    padding-block-start: var(--s-melt);
+    scroll-margin-top: calc(16px - var(--s-melt));
+  }
+  .scale-statement {
+    margin-top: clamp(48px,7vw,100px); font-family: var(--f-display);
+    font-size: clamp(44px,6.45vw,95px); line-height: .96; letter-spacing: -.043em;
+  }
+  .scale-statement :global(span:last-child) { margin-left: clamp(0px,7.8vw,112px); }
+  @media (max-width: 760px) {
+    .scale-statement { font-size: clamp(34px,10.3vw,60px); line-height: 1.03; }
+    .scale-statement :global(span:last-child) { margin-left: 0; }
+  }
+  /* The spread: the plate stretches to the text column's height (top and foot locks). */
+  .spread {
+    margin-top: var(--s-head);
+    align-items: stretch;
+  }
+  .spread :global(.plate) {
+    grid-column: 1 / 6;
+  }
+  .text {
+    grid-column: 8 / 13;
+  }
+  .pains > li + li {
+    margin-top: var(--s-block);
+  }
+  .statement {
+    margin-top: var(--s-head);
+  }
+
+  /* Phone: one column. The plate at 4:5 full width inside the margins, then the pains and statement. */
+  @media (max-width: 760px) {
+    .spread {
+      align-items: start;
+    }
+    .spread :global(.plate) {
+      aspect-ratio: 4 / 5;
+    }
+    .text {
+      margin-top: var(--s-head);
+    }
+    .statement {
+      margin-top: var(--s-block);
+    }
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import FourPosts from '../components/FourPosts.astro';
+// The empty berth (K12) follows the text and melts at the top. The footer sits on paper.
+import Base from '../layouts/Base.astro';
+import LinkDetail from '../components/LinkDetail.astro';
+import Lines from '../components/Lines.astro';
+import PictureSlot from '../components/PictureSlot.astro';
+import { pictures } from '../data/pictures';
+import { site } from '../data/site';
+
+const n = site.notFound;
+// One sentence per block, so no line break crosses a sentence. The words are the copy's, unchanged.
+const line = n.line.split(/(?<=\.)\s+/);
+---
+<Base title={n.title} description={n.line} noindex canonical={false}>
+  <section class="nf" aria-labelledby="nf-h">
+    <div class="wrap g12">
+      <div class="nf__text">
+        <h1 id="nf-h" class="t-h2">{n.heading.before}<span lang="de">{n.heading.term}</span>{n.heading.after}<FourPosts state="waiting" /></h1>
+        <p class="lead s nf__line"><Lines lines={line} /></p>
+        <!-- Trimmed to the link's own 14 px caps: the 40 px is letter to letter. -->
+        <p class="small nf__back"><a class="tlink" href="/"><span>{site.back}</span><LinkDetail kind="return" /></a></p>
+      </div>
+    </div>
+    <PictureSlot
+      class="nf__pic melt"
+      src={pictures.berth}
+      alt={site.ours.alt.berth}
+      sizes="max(100vw, 108vh)"
+    />
+  </section>
+</Base>
+
+<style>
+  /* The footer at the foot of the screen when the page is shorter than it. This page only. */
+  :global(body:has(.nf)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  :global(body:has(.nf) > main) {
+    flex: 1 0 auto;
+  }
+  .nf__text {
+    grid-column: 1 / 8;
+    padding-top: max(132px, 20svh);
+  }
+  .nf__line {
+    margin-top: var(--s-block);
+  }
+  .nf__back {
+    margin-top: var(--s-block);
+  }
+  .nf :global(.nf__pic) {
+    height: 72svh;
+    margin-top: var(--s-head);
+    --mt: 38%;
+    --mb: 34%;
+    --pos: 37% 70%;
+  }
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .nf__text {
+      grid-column: 1 / 10;
+    }
+  }
+  @media (max-width: 760px) {
+    :global(body:has(.nf) > #nav) { position: absolute; }
+    .nf :global(.nf__pic) { --pos: 13% 60%; }
+    .nf__text {
+      padding-top: max(112px, 14svh);
+    }
+  }
+</style>

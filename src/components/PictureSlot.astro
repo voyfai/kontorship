@@ -1,0 +1,40 @@
+---
+// One picture in one slot: AVIF and WebP at fixed widths, lazy unless eager. The root is the box:
+// size it from outside (aspect-ratio, height or a grid stretch); the picture covers it, positioned
+// by --pos (default 50% 50%). Extra attributes (id, style, data-reveal) land on the root.
+import { HERO, sources, WIDTHS } from '../data/pictures';
+
+interface Props {
+  src: ImageMetadata;
+  phone?: ImageMetadata;
+  alt: string;
+  /** The rendered width, as a sizes attribute, e.g. "(max-width: 760px) calc(100vw - 48px), 482px". */
+  sizes: string;
+  widths?: number[];
+  phoneSizes?: string;
+  eager?: boolean;
+  as?: 'div' | 'figure';
+  class?: string;
+  [attr: string]: unknown;
+}
+const { src, phone, alt, sizes, phoneSizes = sizes, widths = WIDTHS, eager = false, as: Tag = 'div', class: cls, ...rest } = Astro.props;
+const [s, p] = await Promise.all([sources(src, widths), phone && sources(phone)]);
+---
+<Tag class:list={['pic', cls]} {...rest}>
+  <picture>
+    {p && <source media={HERO.phoneMedia} type="image/avif" srcset={p.avif} sizes={phoneSizes} width={p.width} height={p.height} />}
+    {p && <source media={HERO.phoneMedia} type="image/webp" srcset={p.webp} sizes={phoneSizes} width={p.width} height={p.height} />}
+    <source type="image/avif" srcset={s.avif} sizes={sizes} />
+    <img
+      src={s.src}
+      srcset={s.webp}
+      sizes={sizes}
+      width={s.width}
+      height={s.height}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+    />
+  </picture>
+</Tag>

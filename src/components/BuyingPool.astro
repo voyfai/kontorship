@@ -1,0 +1,295 @@
+---
+import { site } from '../data/site';
+import BuyingBay from './BuyingBay.astro';
+
+const { parts, controls, rest, ownership, portalLink } = site.buyingPool;
+const forwardArrow = 'M2.5 8h10m-3.5-3.5 3.5 3.5-3.5 3.5';
+---
+<figure id="buying-pool" class="buying-pool">
+  <div class="plate-heading"><slot /></div>
+  <div class="diagram-field"><BuyingBay /></div>
+  <figcaption class="plate-caption">
+    <div class="plate-keys" role="radiogroup" aria-label={controls}>
+      {Object.entries(parts).map(([key, part]) =>
+        <label class:list={['plate-key', { 'pool-command': key === 'pool' }]} data-pool-part={key}>
+          <input type="radio" name="buying-desk-view" value={key}
+            aria-label={part.label}
+            aria-describedby={('note' in part ? 'desk-note-' + key : 'pool-customer-ownership') + (key === 'booking' ? ' booking-route-detail' : '')}/>
+          <span class="key-label">
+            {part.label}
+            {key === 'pool' && <svg class="pool-symbol" viewBox="0 0 16 16" width="14" height="14" fill="none"
+              stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="pool-arrow" d={forwardArrow}/>
+              <path class="pool-arrived" d="M3.5 8.5l2.8 2.8 6.2-6.2"/>
+            </svg>}
+          </span>
+        </label>
+      )}
+    </div>
+    <div class="pool-reading">
+      <div class="pool-explanation" aria-live="polite" aria-atomic="true">
+        <span class="rest-note">{rest}</span>
+        {Object.entries(parts).map(([key, part]) => 'note' in part && <span class={'note-' + key} id={'desk-note-' + key}>{part.note}</span>)}
+        <a class="portal-link" href="#member-portal" data-show-shipment tabindex="0">
+          <span>{portalLink}</span>
+          <svg class="follow-arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+            <path d={forwardArrow} stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+      <p class="ownership-note" id="pool-customer-ownership">{ownership}</p>
+    </div>
+  </figcaption>
+</figure>
+
+<style>
+  .buying-pool {
+    width: 100%; min-width: 0; margin: 0; container-type: inline-size;
+    --rest-note: visible;
+  }
+  .diagram-field, .plate-caption { container-type: inline-size; }
+  @media (min-width: 1100px) {
+    .buying-pool {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-areas: 'intro drawing' 'controls drawing';
+      grid-template-rows: auto 1fr;
+      column-gap: var(--product-gap);
+      align-items: start;
+    }
+    .plate-heading { grid-area: intro; }
+    .diagram-field { grid-area: drawing; align-self: center; }
+    .plate-caption { grid-area: controls; align-self: end; margin-block-start: 24px; }
+  }
+  .buying-pool:where([data-preview="booking"], :not([data-preview]):has(input[value="booking"]:checked)) {
+    --booking-text: var(--night-ink); --booking-detail: visible; --booking-ink: 1; --lift: -6px;
+    --route-delay: calc(var(--d2) + var(--d1));
+    --booking-note: visible; --rest-note: hidden;
+  }
+  .buying-pool:where([data-loaded], :not([data-enhanced]):has(input[value="pool"]:checked)) {
+    --stowed: 1; --overview: none; --source: none; --docked: inline; --dock-ink: 1;
+    --follow-link: inline-flex; --dock-detail: visible; --pool-arrow: none; --pool-arrived: inline;
+    --command-ground: transparent; --command-hover: transparent; --command-ink: #d3ded5;
+  }
+  .buying-pool:where([data-preview="pool"], :not([data-preview]):has(input[value="pool"]:checked)) {
+    --pool-note: visible;
+    --booking-ink: 1; --rest-note: hidden;
+  }
+  .buying-pool:where([data-preview="customers"], :not([data-preview]):has(input[value="customers"]:checked)) {
+    --customers-text: var(--night-ink); --owned: inline; --owner-name: none;
+    --booking-ink: 0;
+    --ledger-ink: 1; --record-face: #c1ccbc; --record-leaf: #e4e6d7;
+    --vessel-level: .67; --member-level: .84; --leader-level: .6; --tracked-text: #bfcec3;
+  }
+  .plate-keys {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(112px, 1.15fr) minmax(0,1fr); gap: 7px;
+  }
+  .plate-key {
+    position: relative; display: grid; place-items: center; min-height: 46px; cursor: pointer;
+    font: 500 clamp(14px,2.4cqw,16px)/1.2 var(--f-sans);
+  }
+  .plate-key[data-pool-part="booking"] { color: var(--booking-text, #d3ded5); }
+  .plate-key[data-pool-part="customers"] { color: var(--customers-text, #d3ded5); }
+  .pool-command { color: var(--command-ink, var(--night)); background: var(--command-ground, var(--night-ink)); border-radius: 2px; }
+  .key-label { position: relative; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; pointer-events: none; }
+  .key-label::after {
+    content: ''; position: absolute; inset: auto 0 -4px; height: 1px;
+    background: currentColor; opacity: .44; pointer-events: none;
+  }
+  .pool-command .key-label::after { opacity: 0; }
+  .plate-key:has(input:checked) .key-label::after { height: 2px; opacity: 1; }
+  .pool-symbol { flex: none; }
+  .pool-arrow { display: var(--pool-arrow, inline); }
+  .pool-arrived { display: var(--pool-arrived, none); }
+  .plate-key input {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+    appearance: none; background: transparent; border: 0; border-radius: 0; cursor: pointer;
+  }
+  /* The outline follows native radio focus when WebKit moves it with the arrow keys. */
+  .plate-key input:focus { color: inherit; outline: 2px solid currentColor; outline-offset: -4px; }
+  .pool-reading {
+    display: grid; gap: 8px;
+    max-width: 100%; margin: 14px 0 0; color: var(--night-ink-2);
+    font: 400 clamp(15px,2.25cqw,17px)/1.44 var(--f-sans); text-wrap: pretty;
+  }
+  .pool-explanation {
+    display: grid; grid-template-columns: minmax(0, 1fr); min-height: 44px; align-items: center;
+  }
+  .pool-explanation > * { grid-area: 1 / 1; min-width: 0; }
+  .rest-note { visibility: var(--rest-note); }
+  .note-booking { visibility: var(--booking-note, hidden); }
+  .note-pool { visibility: var(--pool-note, hidden); }
+  .buying-pool:where([data-loaded], :not([data-enhanced]):has(input[value="pool"]:checked)) .pool-explanation > span {
+    visibility: hidden;
+  }
+  .ownership-note { margin: 0; font: inherit; color: var(--night-ink); }
+  .portal-link {
+    display: var(--follow-link, none); justify-self: start; white-space: nowrap;
+    align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding-inline: 13px;
+    color: var(--night); background: var(--night-ink); border: 1px solid transparent; border-radius: 2px;
+    text-decoration: none; font-weight: 500;
+  }
+  .follow-arrow { flex: none; }
+  .portal-link:focus-visible { outline: 2px solid var(--night-ink); outline-offset: 3px; }
+  .buying-pool :global([data-pool-part]) { -webkit-tap-highlight-color: transparent; }
+  @media (prefers-reduced-motion: no-preference) {
+    .portal-link, .pool-command { transition: background-color var(--d2) var(--ease); }
+    .follow-arrow, .pool-arrow { transition: transform var(--d3) var(--ease); }
+    .portal-link:focus-visible .follow-arrow { transform: translateX(3px); }
+    @media (hover: hover) {
+      .portal-link:hover .follow-arrow { transform: translateX(3px); }
+      .plate-key:hover .pool-arrow { transform: translateX(2px); }
+    }
+  }
+  @media (hover: hover) {
+    .portal-link:hover { background: #d3e2d2; }
+    .pool-command:hover { background: var(--command-hover, #d3e2d2); }
+  }
+  @container (max-width: 540px) {
+    .plate-key { font-size: 14px; }
+    .pool-reading { margin-top: 11px; font-size: 15px; }
+  }
+  @container (max-width: 300px) {
+    .plate-keys { grid-template-columns: minmax(0,1fr) 102px minmax(0,1fr); gap: 5px; }
+    .plate-key { font-size: 13px; letter-spacing: -.025em; }
+    .key-label { gap: 3px; }
+    .pool-symbol { width: 12px; height: 12px; }
+  }
+  @media (forced-colors: active) {
+    .portal-link { border-color: LinkText; color: LinkText; }
+    .portal-link:focus-visible { outline-color: Highlight; }
+    .plate-key { color: ButtonText; }
+    .pool-command { border: 1px solid ButtonText; }
+    .plate-key:has(input:checked) .key-label::after { background: Highlight; }
+    .plate-key input:focus { outline-color: Highlight; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.buying-pool').forEach(figure => {
+    const drawing = figure.querySelector<SVGSVGElement>('.pool-plate');
+    const choices = [...figure.querySelectorAll<HTMLInputElement>('.plate-key input')];
+    if (!drawing || !choices.length) return;
+    figure.dataset.enhanced = '';
+    const fine = matchMedia('(any-hover: hover)');
+    let pointerPart = '';
+    let pickup: { id: number; x: number; y: number; span: number; start: number; progress: number; moving: boolean } | undefined;
+    let draggedClick = false;
+    let cancelledPointer: number | undefined;
+
+    function partOf(target: EventTarget | null) {
+      if (!(target instanceof Element)) return '';
+      const piece = target.closest<HTMLElement | SVGElement>('[data-pool-part]');
+      if (piece?.hasAttribute('data-cargo-handle')) {
+        return figure.hasAttribute('data-loaded') ? 'pool' : 'booking';
+      }
+      return piece?.dataset.poolPart ?? '';
+    }
+    function preview() {
+      const focused = choices.find(input => input.matches(':focus-visible'));
+      const part = pointerPart || focused?.value;
+      if (part) figure.dataset.preview = part;
+      else delete figure.dataset.preview;
+    }
+
+    figure.addEventListener('pointermove', event => {
+      if (pickup || cancelledPointer === event.pointerId || event.pointerType === 'touch' || !fine.matches) return;
+      const part = partOf(event.target);
+      const caption = event.target instanceof Element && event.target.closest('.pool-reading');
+      if (pointerPart !== part && (part || caption)) { pointerPart = part; preview(); }
+    });
+    figure.addEventListener('pointerleave', () => { if (!pickup) { pointerPart = ''; preview(); } });
+    figure.addEventListener('focusin', () => { pointerPart = ''; preview(); });
+    figure.addEventListener('focusout', () => { queueMicrotask(preview); });
+    function showSelected() {
+      const selected = choices.find(input => input.checked)?.value;
+      if (selected === 'pool') figure.dataset.loaded = '';
+      if (selected === 'booking' || selected === undefined) delete figure.dataset.loaded;
+      pointerPart = '';
+      preview();
+    }
+    showSelected();
+    figure.addEventListener('change', showSelected);
+    drawing.addEventListener('click', event => {
+      if (draggedClick) { draggedClick = false; return; }
+      const input = choices.find(choice => choice.value === partOf(event.target));
+      if (input) input.click();
+    });
+
+    // Dragging the actual box follows the same path and commits the same native radio as the controls.
+    // Leave vertical touches to the page. A cancelled gesture restores the previous choice.
+    const cargo = drawing.querySelector<SVGGElement>('[data-cargo-handle]');
+    drawing.addEventListener('pointerdown', event => {
+      if (event.isPrimary) { cancelledPointer = undefined; draggedClick = false; }
+      if (!cargo || !event.isPrimary || event.button !== 0 || !(event.target instanceof Node) || !cargo.contains(event.target)) return;
+      const scale = drawing.getScreenCTM()?.a;
+      if (!scale) return;
+      const start = parseFloat(getComputedStyle(cargo).offsetDistance) / 100 || 0;
+      const span = scale * parseFloat(getComputedStyle(drawing).getPropertyValue('--travel-width'));
+      pickup = { id: event.pointerId, x: event.clientX, y: event.clientY, span, start, progress: start, moving: false };
+    });
+    const resetPickup = () => {
+      pickup = undefined;
+      figure.classList.remove('is-dragging');
+      figure.style.removeProperty('--drag-progress');
+      figure.style.removeProperty('--lift');
+    };
+    drawing.addEventListener('pointermove', event => {
+      if (!pickup || pickup.id !== event.pointerId) return;
+      const dx = event.clientX - pickup.x, dy = event.clientY - pickup.y;
+      if (!pickup.moving) {
+        if (Math.abs(dy) > 7 && Math.abs(dy) > Math.abs(dx)) { resetPickup(); return; }
+        if (Math.abs(dx) < 6) return;
+        drawing.setPointerCapture(event.pointerId);
+        pickup.moving = true;
+        figure.classList.add('is-dragging');
+        figure.style.setProperty('--lift', '0px');
+      }
+      pickup.progress = Math.max(0, Math.min(1, pickup.start + dx / pickup.span));
+      figure.style.setProperty('--drag-progress', String(pickup.progress));
+    });
+    drawing.addEventListener('pointerup', event => {
+      if (!pickup || event.pointerId !== pickup.id) return;
+      if (pickup.moving) {
+        const value = pickup.progress >= .5 ? 'pool' : 'booking';
+        choices.find(choice => choice.value === value)?.click();
+        pointerPart = '';
+        preview();
+        draggedClick = true;
+      }
+      resetPickup();
+    });
+    const cancelPickup = () => {
+      if (!pickup) return;
+      const { id } = pickup;
+      resetPickup();
+      cancelledPointer = id;
+      draggedClick = true;
+      pointerPart = '';
+      preview();
+      if (drawing.hasPointerCapture(id)) drawing.releasePointerCapture(id);
+    };
+    drawing.addEventListener('pointercancel', event => { if (pickup?.id === event.pointerId) cancelPickup(); });
+    drawing.addEventListener('lostpointercapture', event => {
+      // Touch transfers its implicit capture from the container face to the drawing.
+      if (event.target === drawing && pickup?.id === event.pointerId) cancelPickup();
+    });
+    drawing.addEventListener('pointerleave', () => { if (pickup && !pickup.moving) resetPickup(); });
+    window.addEventListener('pointerup', event => {
+      if (event.pointerId === cancelledPointer) cancelledPointer = undefined;
+    });
+    window.addEventListener('blur', cancelPickup);
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !pickup) return;
+      cancelPickup();
+      event.preventDefault();
+      event.stopPropagation();
+    }, { capture: true });
+    figure.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        choices.forEach(input => { input.checked = false; });
+        showSelected();
+      }
+    });
+  });
+</script>

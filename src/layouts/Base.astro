@@ -1,0 +1,215 @@
+---
+// The page frame every page shares: head, preloads, skip link, nav, main, footer, and the two small
+// scripts every page needs (the reveal sweep and the italic's late load). Section builders never edit
+// this file; see .shots/v2-build/KIT.md.
+import shareImage from '../assets/pictures/s1-share-take4.jpg';
+import { site } from '../data/site';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import PictureSlot from '../components/PictureSlot.astro';
+import { pictures } from '../data/pictures';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/print.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  socialImage?: ImageMetadata;
+  socialAlt?: string;
+  /** A self-referencing canonical. Every page with a real address has one, noindex or not (the legal
+   *  page is noindex only until its [NEED: ...] texts are supplied); the 404 has no address of its own. */
+  canonical?: boolean;
+  footerGround?: 'paper' | 'water';
+}
+const { title, description = site.description, noindex = false, canonical: hasCanonical = true, footerGround = 'paper', socialImage = shareImage, socialAlt = site.ogAlt } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL(socialImage.src, site.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: site.url,
+  description: site.footer.line,
+  logo: new URL('/mark.svg', site.url).href,
+};
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {hasCanonical && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f3efe6" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="mask-icon" href="/mask-icon.svg" color="#1d1a16" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {hasCanonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(socialImage.width)} />
+    <meta property="og:image:height" content={String(socialImage.height)} />
+    <meta property="og:image:alt" content={socialAlt} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={socialAlt} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <!-- DESIGN.md, Type: preload Display, Switzer Regular and Medium. Deck loads on first use; the italic only near the name. -->
+    <link rel="preload" href="/fonts/nr-roman-opsz60-wght390.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Switzer-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Switzer-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    <!-- Before first paint: flag JavaScript. Without it nothing is hidden and nothing waits. -->
+    <script is:inline>document.documentElement.classList.add('js');document.addEventListener('touchstart',function(){},{passive:true});</script>
+    <!-- The empty touchstart listener lets iOS Safari apply :active on touch, so a pressed button answers. -->
+  </head>
+  <body>
+    <a class="skip" href="#main">{site.a11y.skip}</a>
+    <slot name="navigation"><Nav /></slot>
+    <main id="main">
+      <slot />
+    </main>
+    <Footer ground={footerGround}>
+      <Fragment slot="picture">
+        {footerGround === 'water' && (
+          <PictureSlot
+            class="foot__pic melt"
+            src={pictures.harbourDesktop}
+            phone={pictures.harbourPhone}
+            alt={site.ours.alt.harbour}
+            sizes="100vw"
+          />
+        )}
+      </Fragment>
+    </Footer>
+
+    <!-- Reveals (DESIGN.md, Motion): once per element. A sweep on scroll, not an observer, so nothing is
+         ever missed: anything in view at load, passed over by a fast scroll, or reached by a jump or an
+         anchor link appears at once (.now), never on blank paper. Inline, so it runs before first paint. -->
+    <script is:inline>
+      (() => {
+        const pending = new Set(document.querySelectorAll('[data-reveal]'));
+        let jumping = !!location.hash, swept = false, ticking = false;
+        let lastScroll = scrollY, lastSweep = performance.now();
+        // Section headings rise line by line (owner, 2026-12-04): each word goes into a mask, words on
+        // one line share a delay, lines follow 120 ms apart. The heading keeps its height while it
+        // rises, and its own markup comes back when the rise ends, so nothing shifts and every lock
+        // measured at rest is untouched. Scroll reveals only; never under reduced motion.
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
+        const rise = (h) => {
+          if (still.matches || h.dataset.rose !== undefined) return;
+          h.dataset.rose = '';
+          const html = h.innerHTML;
+          h.style.height = h.getBoundingClientRect().height + 'px';
+          const walk = (node) => {
+            for (const n of [...node.childNodes]) {
+              if (n.nodeType === 1) { walk(n); continue; }
+              if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+              const frag = document.createDocumentFragment();
+              for (const part of n.textContent.split(/(\s+)/)) {
+                if (!part) continue;
+                if (/^\s+$/.test(part)) { frag.append(part); continue; }
+                const o = document.createElement('span'), i = document.createElement('span');
+                o.className = 'lr'; i.textContent = part; o.append(i); frag.append(o);
+              }
+              n.replaceWith(frag);
+            }
+          };
+          walk(h);
+          h.classList.add('rising'); // the masks are inline-block before any line is measured
+          const words = [...h.querySelectorAll('.lr')];
+          const tops = words.map((w) => Math.round(w.getBoundingClientRect().top));
+          const lines = [...new Set(tops)].sort((a, b) => a - b);
+          words.forEach((w, k) => w.style.setProperty('--l', lines.indexOf(tops[k])));
+          requestAnimationFrame(() => requestAnimationFrame(() => h.classList.add('risen')));
+          setTimeout(() => {
+            h.innerHTML = html;
+            h.style.height = '';
+            h.classList.remove('rising', 'risen');
+          }, 1120 + lines.length * 120 + 80);
+        };
+        const sweep = (destination) => {
+          const now = performance.now();
+          // When the reader covers a screen in under 600 ms, the normal entrance would trail behind.
+          const rapid = Math.abs(scrollY - lastScroll) > innerHeight * Math.max(12, now - lastSweep) / 600;
+          lastScroll = scrollY;
+          lastSweep = now;
+          let limit = innerHeight * (rapid ? 1.35 : 1.06);
+          // A first visit to a fragment can be laid out before the browser actually scrolls there.
+          // Paint what the visitor is jumping to in that first frame, even on a slow connection.
+          if (destination) {
+            const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+            const margin = parseFloat(getComputedStyle(destination).scrollMarginTop) || 0;
+            const top = destination.getBoundingClientRect().top - padding - margin;
+            limit = Math.max(limit, top + innerHeight);
+          }
+          for (const el of pending) {
+            const r = el.getBoundingClientRect();
+            if (r.top < limit) {
+              if (jumping || rapid || !swept || r.top < innerHeight * .85) el.classList.add('now');
+              else if (el.matches('h2')) rise(el);
+              else el.querySelectorAll('h2').forEach(rise);
+              el.classList.add('in');
+              pending.delete(el);
+            }
+          }
+          swept = true;
+        };
+        sweep();
+        const onScroll = () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => { ticking = false; sweep(); });
+        };
+        addEventListener('scroll', onScroll, { passive: true });
+        addEventListener('resize', onScroll, { passive: true });
+        const jump = (destination) => {
+          jumping = true;
+          document.documentElement.classList.add('skip-hero-entry');
+          for (const el of document.querySelectorAll('[data-reveal].in:not(.now)')) el.classList.add('now');
+          sweep(destination);
+          clearTimeout(jump.t);
+          jump.t = setTimeout(() => { jumping = false; }, 900);
+        };
+        addEventListener('click', (e) => {
+          const a = e.target instanceof Element && e.target.closest('a[href*="#"]');
+          if (a && a.origin === location.origin && a.pathname === location.pathname) jump(document.getElementById(a.hash.slice(1)));
+        });
+        const openFragment = () => jump(document.querySelector(':target'));
+        addEventListener('hashchange', openFragment);
+        if (jumping) {
+          openFragment();
+          addEventListener('pageshow', openFragment, { once: true });
+        }
+      })();
+    </script>
+
+    <!-- The italic (one line, in the name section) is fetched only when that section is within 1.5 screens. -->
+    <script>
+      const name = document.getElementById('name');
+      const root = document.documentElement;
+      if (!name || !('IntersectionObserver' in window)) root.classList.add('nr-i');
+      else {
+        const io = new IntersectionObserver((es) => {
+          if (es.some((e) => e.isIntersecting)) { root.classList.add('nr-i'); io.disconnect(); }
+        }, { rootMargin: '150% 0px' });
+        io.observe(name);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,249 @@
+---
+// Registered dusk and lit takes. The hero can play the matching one-shot film after load.
+// The band lights when one eighth of its box is visible. The dusk take carries the alt text.
+import { HERO, sources, WIDTHS, type FilmSources, type Take } from '../data/pictures';
+
+interface Props {
+  desktop: Take;
+  phone?: Take;
+  alt: string;
+  sizes: string;
+  phoneSizes?: string;
+  widths?: number[];
+  phoneWidths?: number[];
+  eager?: boolean;
+  trigger?: 'load' | 'view';
+  film?: { desktop: FilmSources; phone: FilmSources };
+  as?: 'div' | 'figure';
+  class?: string;
+  [attr: string]: unknown;
+}
+const {
+  desktop, phone, alt, sizes, phoneSizes = '100vw', widths = WIDTHS, phoneWidths = WIDTHS,
+  eager = false, trigger = 'view', film, as: Tag = 'div', class: cls, ...rest
+} = Astro.props;
+
+const PHONE = HERO.phoneMedia;
+// A transparent pixel: the lit image has a source from the start but fetches nothing until lit.
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const [dd, dl] = await Promise.all([sources(desktop.dusk, widths), sources(desktop.lit, widths)]);
+const [pd, pl] = phone ? await Promise.all([sources(phone.dusk, phoneWidths), sources(phone.lit, phoneWidths)]) : [null, null];
+const DuskFrame = trigger === 'view' && !eager ? 'noscript' : Fragment;
+---
+<Tag class:list={['pic', 'pair', cls]} data-light={trigger} {...rest}>
+  <DuskFrame><picture>
+    {pd && <source media={PHONE} type="image/avif" srcset={pd.avif} sizes={phoneSizes} width={pd.width} height={pd.height} />}
+    {pd && <source media={PHONE} type="image/webp" srcset={pd.webp} sizes={phoneSizes} width={pd.width} height={pd.height} />}
+    <source type="image/avif" srcset={dd.avif} sizes={sizes} width={dd.width} height={dd.height} />
+    <img
+      class="dusk"
+      src={dd.src}
+      srcset={dd.webp}
+      sizes={sizes}
+      width={dd.width}
+      height={dd.height}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding={eager ? undefined : 'async'}
+    />
+  </picture></DuskFrame>
+  <picture>
+    {pl && <source media={PHONE} type="image/avif" data-srcset={pl.avif} sizes={phoneSizes} width={pl.width} height={pl.height} />}
+    {pl && <source media={PHONE} type="image/webp" data-srcset={pl.webp} sizes={phoneSizes} width={pl.width} height={pl.height} />}
+    <source type="image/avif" data-srcset={dl.avif} sizes={sizes} width={dl.width} height={dl.height} />
+    <img class="lit" src={BLANK} data-src={dl.src} data-srcset={dl.webp} sizes={sizes} width={dl.width} height={dl.height} alt="" decoding="async" />
+  </picture>
+  {film && (
+    <video
+      class="film"
+      hidden
+      muted
+      playsinline
+      preload="none"
+      aria-hidden="true"
+      data-desktop-webm={film.desktop.webm}
+      data-desktop-mp4={film.desktop.mp4}
+      data-phone-webm={film.phone.webm}
+      data-phone-mp4={film.phone.mp4}
+    ></video>
+  )}
+</Tag>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const forced = matchMedia('(forced-colors: active)');
+  const phone = matchMedia('(max-width: 760px)');
+  const ready = new WeakMap<HTMLElement, Promise<void>>();
+
+  // Swap the lit take's real sources in and resolve once it is loaded and decoded.
+  const prime = (el: HTMLElement): Promise<void> => {
+    let p = ready.get(el);
+    if (p) return p;
+    // The quay's native picture works without scripting. In a scripted browser
+    // hydrate that same build-time markup only as the visitor approaches the quay.
+    const poster = el.querySelector('noscript');
+    if (poster) {
+      const picture = document.createRange().createContextualFragment(poster.textContent || '');
+      poster.replaceWith(picture);
+    }
+    const img = el.querySelector<HTMLImageElement>('img.lit');
+    p = !img
+      ? Promise.resolve()
+      : (async () => {
+          el.querySelectorAll<HTMLSourceElement>('source[data-srcset]').forEach((s) => {
+            s.srcset = s.dataset.srcset!;
+            delete s.dataset.srcset;
+          });
+          if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+          if (img.dataset.src) img.src = img.dataset.src;
+          await img.decode().catch(() => {});
+        })();
+    ready.set(el, p);
+    return p;
+  };
+
+  // The crossfade happens once, and only where someone can see it.
+  const visible = () =>
+    document.visibilityState === 'visible'
+      ? Promise.resolve()
+      : new Promise<void>((r) => document.addEventListener('visibilitychange', function on() {
+          if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', on); r(); }
+        }));
+  const light = (el: HTMLElement, delay: number) =>
+    prime(el)
+      .then(visible)
+      .then(() => setTimeout(() => requestAnimationFrame(() => {
+        el.classList.add('is-lit');
+        if (el.id === 'hero-pic') void waterAfterLights(el);
+      }), reduce.matches ? 0 : delay));
+
+  const connection = (navigator as Navigator & {
+    connection?: EventTarget & { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  const canWatchFilm = () => !reduce.matches && !forced.matches
+    && connection?.effectiveType === '4g' && !connection.saveData;
+
+  const canMoveWater = () => !reduce.matches && !forced.matches && !connection?.saveData
+    && (!connection?.effectiveType || connection.effectiveType === '4g');
+  async function waterAfterLights(el: HTMLElement) {
+    if (!canMoveWater()) return;
+    const lit = el.querySelector<HTMLImageElement>('img.lit');
+    if (!lit || typeof lit.getAnimations !== 'function') return;
+    // On the still-image path, let the lamps finish their own exposure first.
+    await Promise.allSettled(lit.getAnimations().map(animation => animation.finished));
+    if (!canMoveWater()) return;
+    try {
+      const { harbourSwell } = await import('../scripts/harbour-water');
+      harbourSwell(el, canMoveWater);
+    } catch { /* The illuminated photograph is the completed still. */ }
+  }
+
+  const playHero = async (el: HTMLElement) => {
+    const video = el.querySelector<HTMLVideoElement>('video.film');
+    if (!video || !canWatchFilm()) return light(el, 300);
+    await visible();
+    if (typeof requestIdleCallback === 'function') {
+      await new Promise<void>((resolve) => requestIdleCallback(() => resolve(), { timeout: 500 }));
+    }
+    if (!canWatchFilm()) return light(el, 300);
+
+    const phoneFrame = phone.matches;
+    const codec = phoneFrame ? 'av01.0.08M.08' : 'av01.0.12M.08';
+    const webm = video.canPlayType(`video/webm; codecs="${codec}"`);
+    const { phoneWebm, phoneMp4, desktopWebm, desktopMp4 } = video.dataset;
+    const src = webm ? (phoneFrame ? phoneWebm : desktopWebm) : (phoneFrame ? phoneMp4 : desktopMp4);
+    if (!src) return light(el, 300);
+
+    let finishTimer: number | undefined;
+    let settling = false;
+    const hideFilm = () => {
+      el.classList.remove('is-film');
+      video.hidden = true;
+      if (!video.ended) {
+        video.removeAttribute('src');
+        video.load();
+      }
+    };
+    const networkChanged = () => { if (!canWatchFilm()) void settle(); };
+    const settle = async () => {
+      if (settling) return;
+      settling = true;
+      clearTimeout(finishTimer);
+      video.removeEventListener('error', settle);
+      video.removeEventListener('ended', settle);
+      phone.removeEventListener('change', settle);
+      reduce.removeEventListener('change', settle);
+      forced.removeEventListener('change', settle);
+      connection?.removeEventListener?.('change', networkChanged);
+      video.pause();
+      if (!el.classList.contains('is-film')) {
+        hideFilm();
+        return light(el, 300);
+      }
+      // The visitor has seen the film. Hold its frame until the matching
+      // illuminated still can replace it in one paint, including after a rotation.
+      await prime(el);
+      const lit = el.querySelector<HTMLImageElement>('img.lit');
+      await lit?.decode().catch(() => {});
+      if (lit && lit.complete && lit.naturalWidth > 1) {
+        el.classList.add('is-lit', 'film-ended');
+        hideFilm();
+        void waterAfterLights(el);
+      } else if (phone.matches !== phoneFrame || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+        hideFilm();
+      } else {
+        // A missing still can leave a valid paused frame on screen until the crop changes.
+        phone.addEventListener('change', hideFilm, { once: true });
+      }
+    };
+
+    video.muted = true;
+    video.src = src;
+    video.hidden = false;
+    let timer: number | undefined;
+    try {
+      await Promise.race([
+        video.play(),
+        new Promise<never>((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error('Hero film did not start')), 2000);
+        }),
+      ]);
+    } catch {
+      return settle();
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!canWatchFilm() || phoneFrame !== phone.matches) return settle();
+    el.classList.add('is-film');
+    void prime(el);
+    video.addEventListener('error', settle, { once: true });
+    video.addEventListener('ended', settle, { once: true });
+    finishTimer = window.setTimeout(settle, 9000);
+    phone.addEventListener('change', settle, { once: true });
+    reduce.addEventListener('change', settle, { once: true });
+    forced.addEventListener('change', settle, { once: true });
+    connection?.addEventListener?.('change', networkChanged);
+  };
+
+  const afterLoad = (fn: () => void) => {
+    if (document.readyState === 'complete') fn();
+    else addEventListener('load', fn, { once: true });
+  };
+
+  afterLoad(() => {
+    const pairs = Array.from(document.querySelectorAll<HTMLElement>('[data-light]'));
+    for (const el of pairs.filter((p) => p.dataset.light === 'load')) playHero(el);
+    const onView = pairs.filter((p) => p.dataset.light === 'view');
+    if (!onView.length) return;
+    if (!('IntersectionObserver' in window)) { onView.forEach((el) => light(el, 0)); return; }
+    // Fetch the lit take a viewport ahead; light it when an eighth of the box is in view.
+    const near = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { prime(e.target as HTMLElement); near.unobserve(e.target); }
+    }), { rootMargin: '100% 0px' });
+    const seen = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.intersectionRatio >= 0.125) { light(e.target as HTMLElement, 0); seen.unobserve(e.target); }
+    }), { threshold: 0.125 });
+    onView.forEach((el) => { near.observe(el); seen.observe(el); });
+  });
+</script>

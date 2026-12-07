@@ -1,0 +1,101 @@
+---
+import PortalPlate from './PortalPlate.astro';
+import FourPosts from './FourPosts.astro';
+import { site } from '../data/site';
+
+const { portal, lanes } = site;
+const [title, ...sentences] = portal.lines;
+---
+<section class="portal-section" id="member-portal" aria-labelledby="portal-h">
+  <div class="wrap portal-layout">
+    <div class="portal">
+      <h3 id="portal-h">{title.replace(/\.$/, '')}</h3>
+      <p class="lead">{sentences.join(' ')}</p>
+    </div>
+    <div class="portal-visual"><PortalPlate /></div>
+    <div class="lanes">
+      <h3 id="lanes-h">{lanes.label}</h3>
+      <ul role="list" aria-labelledby="lanes-h">
+        {lanes.rows.map((row) => (
+          <li class:list={['lane', row.state]}>
+            <span class="where">
+              {row.state === 'live' && <FourPosts state="thread" inline />}
+              {row.lane}<span class="vh">:</span>
+            </span>
+            <span class="when">
+              {row.state === 'live' && <i class="lamp" data-reveal aria-hidden="true"></i>}
+              {row.status}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .portal-section { background: var(--paper); color: var(--ink); padding-block-end: var(--s-section-half); }
+  .portal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "intro drawing" "lanes drawing";
+    align-items: start;
+    column-gap: var(--product-gap);
+    row-gap: clamp(28px, 2.45vw, 36px);
+    padding-block-start: var(--s-section-half);
+  }
+  .portal { grid-area: intro; }
+  .portal-visual { grid-area: drawing; min-width: 0; }
+  .portal h3 { font: 400 var(--t-h2)/var(--lh-h2) var(--f-display); letter-spacing: var(--tr-h2); }
+  .portal .lead { max-width: 41ch; margin-top: 17px; color: var(--ink-2); }
+  .lanes { grid-area: lanes; }
+  .lanes h3 { font: 400 var(--t-deck)/1.22 var(--f-deck); }
+  .lanes ul { margin-top: 16px; }
+  .lane {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: baseline;
+    gap: 16px;
+    padding-block: 12px;
+  }
+  .lane + .lane { border-block-start: 1px solid var(--line); }
+  .where { position: relative; padding-inline-start: 26px; line-height: 1.4; }
+  .where :global(.four-posts.inline) {
+    position: absolute;
+    inset-inline-start: 0;
+    top: .7em;
+    margin: 0;
+    color: var(--ink-2);
+    transform: translateY(-50%);
+  }
+  .live .where { font-weight: 500; }
+  .when { display: inline-flex; align-items: center; gap: 9px; color: var(--ink-2); font-size: var(--t-small); }
+  .later { color: var(--mute); }
+  .later .when { color: inherit; }
+  :global(.js) .lamp[data-reveal] { opacity: .22; transform: none; transition: opacity var(--d-light) var(--ease-light); }
+  :global(.js) .lamp[data-reveal].in { opacity: 1; }
+  :global(.js) .lamp[data-reveal].now { opacity: 1; transition: none; }
+
+  /* A saved link to the launch lanes also frames the drawing it describes on desktop. */
+  @media (min-width: 761px) {
+    #lanes-h { scroll-margin-block-start: clamp(168px, 14vw, 202px); }
+  }
+  @media (min-width: 761px) and (max-width: 1099px) {
+    .portal-layout {
+      grid-template-columns: minmax(0, .98fr) minmax(0, 1.12fr);
+      column-gap: 32px;
+    }
+  }
+  @media (max-width: 760px) {
+    .portal-layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "intro" "drawing" "lanes";
+      row-gap: 24px;
+    }
+    .lanes ul { margin-top: 18px; }
+    .lane { gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .lamp[data-reveal] { opacity: 1; transition: none; }
+  }
+</style>

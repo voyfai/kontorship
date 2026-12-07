@@ -1,0 +1,266 @@
+---
+import { box, floorShadow, memberCamera, onMemberPlate, project } from './container-geometry';
+import { site } from '../data/site';
+const { views, figure, bookings, invoice } = site.portal.drawing;
+const { booking, route } = site.buyingPool.diagram;
+
+// The camera frames each view. Nothing turns, stretches or changes neighbour in the stack.
+const shipment = { x: 302, y: 132, scale: 1 };
+const compactShipment = { x: 389, y: 118, scale: 1.15 };
+const billing = { x: 229, y: 124, scale: .70 };
+const volume = { x: 326, y: 196, scale: .65 };
+const rearY = -(box.width + 2.8);
+const offset = (y: number, z: number) => 'translate(' + project([0, y, z]).join(' ') + ')';
+const [shipX, shipY] = onMemberPlate(shipment, [14, box.width - 6, box.height]);
+const [cornerX, cornerY] = onMemberPlate(compactShipment, [box.length, box.width, 0]);
+const [billX, billY] = onMemberPlate(billing, [8, box.width, box.height - 42]);
+// Keep the member booking identifiable in the total, with its own leader on the near steel panel.
+const [memberX, memberY] = onMemberPlate(volume, [box.length * .15, box.width, 7]);
+const [stackX, stackY] = onMemberPlate(volume, [8, rearY + box.width - 4, 2 * box.height]);
+const cameraStyles = {
+  '--shipment-camera': memberCamera(shipment),
+  '--compact-shipment-camera': memberCamera(compactShipment),
+  '--invoice-camera': memberCamera(billing),
+  '--volume-camera': memberCamera(volume),
+};
+---
+<figure class="plate" aria-label={figure} data-portal-plate style={cameraStyles}>
+  <fieldset class="index"><legend class="vh">{figure}</legend>
+    {views.map((view, i) => <label class="choice" data-choice={view.key}>
+      <input type="radio" name="portal-view" value={view.key} checked={i===0} aria-label={view.title} aria-describedby={'portal-'+view.key+'-note'} />
+      <span>{view.title}</span>
+      <span class="vh" id={'portal-'+view.key+'-note'}>{view.alt}{view.key === 'shipment' && ` ${route}.`}</span>
+    </label>)}
+  </fieldset>
+  <svg class="drawing" viewBox="0 0 640 320" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="portal-dots" patternUnits="userSpaceOnUse" width="15" height="15">
+        <circle cx="1" cy="1" r=".65" fill="#9ea495"/>
+      </pattern>
+      <radialGradient id="portal-trace-wash" cx=".47" cy=".53" r=".57">
+        <stop stop-color="white" stop-opacity=".73"/>
+        <stop offset=".68" stop-color="white" stop-opacity=".5"/>
+        <stop offset="1" stop-color="white" stop-opacity="0"/>
+      </radialGradient>
+      <mask id="portal-drawing-field"><rect width="640" height="320" fill="url(#portal-trace-wash)"/></mask>
+      <pattern id="portal-fold" patternUnits="userSpaceOnUse" width="4" height="4">
+        <path d="M-1 1l2-2m-1 5 4-4m-1 5 2-2" stroke="#92a095" stroke-width=".7"/>
+      </pattern>
+    </defs>
+
+    <rect width="640" height="320" fill="url(#portal-dots)" mask="url(#portal-drawing-field)"/>
+    <g class="unit">
+      <g class="floor-shadow" fill="#889384" fill-opacity=".22">
+        <path d={floorShadow(box.height)}/>
+        <path class="extra" transform={offset(rearY, 0)} d={floorShadow(2 * box.height)}/>
+      </g>
+      <g class="extra">
+        <use data-box="rear" href="#member-container" transform={offset(rearY, 0)}/>
+        <use data-box="upper" href="#member-container" transform={offset(rearY, box.height)}/>
+      </g>
+      <use data-box="member" data-model="member" href="#member-container"/>
+    </g>
+
+    <g class="callout shipment wide-shipment" fill="none" stroke="#596b62" stroke-width="1">
+      <path class="leader" pathLength="1" d={`M${shipX} ${shipY} H421 L449 111 H616`}/>
+      <circle cx={shipX} cy={shipY} r="2.7" fill="#f3efe6"/>
+      <text class="caption" x="616" y="101" text-anchor="end">{booking}</text>
+      <text class="caption shipment-route" x="616" y="131" text-anchor="end">{route}</text>
+    </g>
+    <g class="callout shipment compact-shipment" fill="none" stroke="#596b62" stroke-width="1">
+      <path class="leader" pathLength="1" d={`M${cornerX} ${cornerY} l-16 16 H148`} vector-effect="non-scaling-stroke"/>
+      <text class="caption" x="148" y="378">{booking}</text>
+      <text class="caption shipment-route" x="148" y="419">{route}</text>
+    </g>
+
+    <g class="bill">
+      <path d="M371 48h147l27 26v182H371Z" fill="#e0dfd2" transform="translate(2 2)"/>
+      <path d="M371 48h147l27 26v182H371Z" fill="#f5f1e7" stroke="#4f5c52" stroke-width="1.25"/>
+      <path d="M518 48v26h27" fill="url(#portal-fold)" stroke="#79867b" stroke-width=".85"/>
+      <path d="M388 69h16m-16 3h7" stroke="#445a50" stroke-width="1.2"/>
+      <text x="387" y="110" class="bill-title">{invoice}</text>
+      <path d="M387 125h141m-141 76h141m-141 13h141m-141 18h67" fill="none" stroke="#a3a99b" stroke-width=".9"/>
+      <text x="387" y="166" class="bill-label bill-line">{booking}</text>
+      <text x="387" y="154" class="bill-label bill-wrap">{booking.split(' ').map((word, i) =>
+        <tspan x="387" dy={i ? '1.04em' : '0'}>{word}</tspan>
+      )}</text>
+    </g>
+    <g class="callout invoice" fill="none" stroke="#596b62" stroke-width="1">
+      <path class="leader" pathLength="1" d={`M${billX} ${billY} H313 L334 132 H371`}/>
+      <circle cx={billX} cy={billY} r="2.7" fill="#f3efe6"/>
+    </g>
+
+    <g class="callout volume" fill="none" stroke="#596b62" stroke-width="1">
+      <path class="leader" pathLength="1" d={`M${memberX} ${memberY} l28 19 H616`}/>
+      <circle cx={memberX} cy={memberY} r="2.7" fill="#f3efe6"/>
+      <text class="caption" x="616" y={memberY + 44} text-anchor="end">{booking}</text>
+      <path class="leader" pathLength="1" d={`M${stackX} ${stackY} H386 L420 102 H616`}/>
+      <circle cx={stackX} cy={stackY} r="2.7" fill="#f3efe6"/>
+      <text class="caption" x="616" y="92" text-anchor="end">{bookings}</text>
+    </g>
+  </svg>
+</figure>
+<style>
+  .plate { margin: 0; container-type: inline-size; --on-shipment: 1; --on-invoice: 0; --on-volume: 0; --camera: var(--shipment-camera); }
+  .plate:not([data-view]):has(input[value='invoice']:checked), .plate[data-view='invoice'] {
+    --on-shipment: 0; --on-invoice: 1; --on-volume: 0; --camera: var(--invoice-camera);
+  }
+  .plate:not([data-view]):has(input[value='volume']:checked), .plate[data-view='volume'] {
+    --on-shipment: 0; --on-invoice: 0; --on-volume: 1; --camera: var(--volume-camera);
+  }
+  .index {
+    display: flex; padding: 0; margin: 0; gap: clamp(20px, 3vw, 46px); min-inline-size: 0;
+    border: 0; border-bottom: 1px solid var(--line);
+  }
+  .choice {
+    display: inline-flex; align-items: center; position: relative; min-height: 46px;
+    color: var(--mute); cursor: pointer; font-size: 16px; line-height: 1.2;
+  }
+  .choice:after {
+    position: absolute; content: ''; height: 2px; left: 0; right: 0; bottom: -1px; background: currentColor;
+    transform: scaleX(0); transform-origin: left center; transition: transform var(--d3) var(--ease);
+  }
+  .choice input {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+  }
+  .choice input:focus { color: inherit; outline: 2px solid currentColor; outline-offset: 3px; }
+  .plate:not([data-view]) .choice:has(:checked), .plate[data-view='shipment'] [data-choice='shipment'],
+  .plate[data-view='invoice'] [data-choice='invoice'], .plate[data-view='volume'] [data-choice='volume'] { color: var(--ink); }
+  .plate:not([data-view]) .choice:has(:checked):after, .plate[data-view='shipment'] [data-choice='shipment']:after,
+  .plate[data-view='invoice'] [data-choice='invoice']:after, .plate[data-view='volume'] [data-choice='volume']:after { transform: scaleX(1); }
+  .drawing { display: block; width: 100%; margin-top: 9px; }
+  .choice { -webkit-tap-highlight-color: transparent; }
+  .choice:active::after { transform: scaleX(1); }
+  .caption, .bill-label { font: 500 15px var(--f-sans); fill: #263b36; stroke: none; }
+  .shipment-route { font-weight: 400; fill: #40554e; }
+  .compact-shipment { display: none; }
+  .bill-title { font: 400 36px var(--f-display); fill: #263b36; }
+  .bill-wrap { display: none; }
+  .unit { transform: var(--camera); transform-origin: 0 0; transition: transform var(--d3) var(--ease); }
+  .extra {
+    /* The original member booking keeps its steel paint in every view. */
+    --side-steel: #b7b6a8; --roof-steel: #dedccf; --end-steel: #787d72;
+    --side-pan: #a7a99a; --side-return: #868e80; --side-lip: #c9cabc;
+    --roof-pan: #cdcebf; --roof-return: #afb3a3; --roof-lip: #e6e5d7;
+    --bottom-rail: #828b7d; --corner-post: #a9afa0; --top-rail: #b3b8a9;
+    --edge-ink: #57665c; --door-press: #667468; --member-mark-ink: none;
+    opacity: var(--on-volume); transition: opacity var(--d2) var(--ease);
+  }
+  .bill {
+    opacity: var(--on-invoice); transform: translateY(calc((1 - var(--on-invoice)) * 10px));
+    transition: opacity var(--d2) var(--ease) calc(var(--on-invoice) * var(--d1)), transform var(--d3) var(--ease);
+  }
+  .callout {
+    opacity: var(--visible);
+    transition: opacity var(--d1) linear calc(var(--visible) * var(--d3));
+  }
+  .shipment { --visible: var(--on-shipment); }
+  .invoice { --visible: var(--on-invoice); }
+  .volume { --visible: var(--on-volume); }
+  .leader {
+    stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--visible));
+    transition: stroke-dashoffset var(--d3) var(--ease) calc(var(--visible) * var(--d2));
+  }
+  @media (max-width: 760px) {
+    .index { gap: clamp(16px, 5vw, 25px); }
+    .choice { font-size: 14px; }
+    .drawing { margin-top: 14px; }
+  }
+  @container (max-width: 550px) {
+    .caption, .bill-label { font-size: 19px; }
+  }
+  @container (max-width: 450px) {
+    .caption, .bill-label { font-size: 23px; }
+    .shipment-route { translate: 0 13px; }
+    .bill-line { display: none; }
+    .bill-wrap { display: inline; }
+    .bill-title { font-size: 40px; }
+  }
+  @container (max-width: 360px) {
+    .caption, .bill-label { font-size: 25px; }
+  }
+  @media (scripting: none) {
+    .extra, .bill, .invoice, .volume { display: none; opacity: 1; transition: none; }
+    .shipment { transition: none; }
+    .plate:not(:has([value='shipment']:checked)) .shipment { display: none; }
+    .plate:has([value='invoice']:checked) :is(.bill, .invoice),
+    .plate:has([value='volume']:checked) :is(.extra, .volume) { display: inline; }
+  }
+  @container (max-width: 305px) {
+    .drawing { aspect-ratio: 640 / 437; }
+    .caption, .bill-label { font-size: 29px; }
+    .wide-shipment { display: none; }
+    .compact-shipment { display: inline; }
+    .compact-shipment .caption { font-size: 34px; translate: none; }
+    .plate:not([data-view]):has([value='shipment']:checked) .unit,
+    .plate[data-view='shipment'] .unit { transform: var(--compact-shipment-camera); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .unit, .choice:after, .leader { transition: none; }
+    .bill { transform: none; }
+    .extra { transition: opacity 200ms linear; }
+    .bill { transition: opacity 200ms linear calc(var(--on-invoice) * 200ms); }
+    .callout { transition: opacity 200ms linear calc(var(--visible) * 200ms); }
+  }
+  @media (forced-colors: active) {
+    .choice:has(:checked) { color: Highlight; }
+    .choice:after { background: Highlight; }
+    .drawing { forced-color-adjust: none; background-color: #f3efe6; }
+  }
+</style>
+<style is:global>
+  html[data-booking-handoff]::view-transition { background: var(--night); }
+  html[data-booking-handoff]::view-transition-group(root) { animation-duration: var(--d3); }
+  html[data-booking-handoff]::view-transition-old(root) {
+    animation: booking-portal-leave var(--d1) linear both;
+    mix-blend-mode: normal;
+  }
+  html[data-booking-handoff]::view-transition-new(root) {
+    animation: booking-portal-arrive var(--d2) var(--ease) calc(var(--d1) + var(--d3) - var(--d2)) both;
+    mix-blend-mode: normal;
+  }
+  /* Hold the booking in its slot until the outgoing ledger and copy have cleared. */
+  ::view-transition-group(member-booking) {
+    animation-duration: var(--d3);
+    animation-delay: var(--d1);
+    animation-timing-function: var(--ease);
+    animation-fill-mode: both;
+    z-index: 1;
+  }
+  ::view-transition-old(member-booking), ::view-transition-new(member-booking) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  @keyframes booking-portal-leave {
+    to { opacity: 0; }
+  }
+  @keyframes booking-portal-arrive {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  html[data-booking-handoff] [data-portal-plate] :is(.unit, .extra, .bill, .callout, .leader),
+  html[data-booking-handoff] [data-portal-plate] .choice::after { transition: none; }
+  html[data-booking-handoff] [data-portal-plate] .floor-shadow { visibility: hidden; }
+</style>
+<script>
+  import { followBooking } from '../scripts/booking-handoff';
+
+  for(const plate of document.querySelectorAll<HTMLElement>('[data-portal-plate]')) {
+    const index = plate.querySelector('fieldset')!;
+    function update(key?:string) { if(key) plate.dataset.view = key; else delete plate.dataset.view; }
+    for(const choice of index.querySelectorAll<HTMLElement>('[data-choice]')) {
+      choice.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse' && matchMedia('(hover: hover)').matches) update(choice.dataset.choice); });
+    }
+    index.addEventListener('pointerleave',()=>update());
+    index.addEventListener('change',()=>update());
+    index.addEventListener('keydown',()=>update());
+    document.querySelector<HTMLAnchorElement>('[data-show-shipment]')?.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const shipment = index.querySelector<HTMLInputElement>('input[value="shipment"]');
+      if (!shipment) return;
+      void followBooking(event, plate, shipment);
+    });
+  }
+</script>
+

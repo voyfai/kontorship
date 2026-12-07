@@ -1,0 +1,83 @@
+---
+import ContainerDrawing from '../ContainerDrawing.astro';
+import { box, project, outline } from '../container-geometry';
+import FourPosts from '../FourPosts.astro';
+import PictureSlot from '../PictureSlot.astro';
+import { pictures } from '../../data/pictures';
+import { site } from '../../data/site';
+
+const copy = site.brand.booking;
+const scale = .51;
+const origin = [74, 133];
+const base = [492, 153];
+const destination = [base[0], base[1] - (box.height + 3) * scale];
+const route = `M${origin.join(' ')} C230 ${origin[1]} 336 ${destination[1]} ${destination.join(' ')}`;
+const { length, width, height } = box;
+// Stack from the far corner towards the reader. The vacant top slot shares
+// the projection and ISO dimensions of the member's original container.
+const stacks = [
+  { row: -2, tiers: 1, finish: 'slate' },
+  { row: -1, tiers: 2, finish: 'oxide' },
+  { row: 0, tiers: 1, finish: 'slate' },
+];
+function placement(row: number, tier: number) {
+  const [x, y] = project([0, row * (width + 4), tier * (height + 3)]);
+  return `translate(${base[0] + x * scale} ${base[1] + y * scale}) scale(${scale})`;
+}
+const slot = outline([[0,0,0],[length,0,0],[length,width,0],[0,width,0]]);
+const slotRoof = outline([[0,0,height],[length,0,height],[length,width,height],[0,width,height]]);
+---
+<figure class="booking-proof" id="booking" aria-label={copy.title} data-booking-proof
+  data-announcement={copy.announcement} data-reset-announcement={copy.resetAnnouncement}
+  data-before={copy.before} data-after={copy.after} data-pooling={copy.pooling} data-returning={copy.returning}>
+  <div class="booking-spread">
+    <div class="carrier-copy night">
+      <div class="print-head"><span>{copy.carrier}</span><span>{copy.example}</span></div>
+      <h3>{copy.carrierTitle}</h3>
+      <svg class="booking-engraving" viewBox="0 0 714 255" aria-hidden="true" focusable="false">
+        <defs><ContainerDrawing /></defs>
+        <path class="routing-line" data-route d={route} fill="none" stroke="currentColor" stroke-dasharray="2 5"/>
+        <path class="routing-light" data-trace d={route} fill="none" stroke="currentColor" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        {stacks.map(({row, tiers, finish}) => Array.from({length: tiers}, (_, tier) =>
+          <g class={`stack-unit ${finish}`} transform={placement(row, tier)}><use href="#member-container"/></g>))}
+        <g class="empty-slot" transform={placement(0, 1)} fill="none" stroke="currentColor" stroke-dasharray="5 6" stroke-width="2">
+          <path d={slot}/><path d={slotRoof}/>
+          {[[0,0], [length,0], [length,width], [0,width]].map(([x,y]) =>
+            <path d={`M${project([x,y,0]).join(' ')}L${project([x,y,height]).join(' ')}`}/>)}
+        </g>
+        <g data-traveller transform={`translate(${origin.join(' ')})`}>
+          <g transform={`scale(${scale})`}><use href="#member-container"/></g>
+        </g>
+      </svg>
+      <div class="art-captions">
+        <span><FourPosts inline size={12} state="member" />{copy.source} · {copy.id}</span>
+        <span class="pool-destination"><FourPosts inline size={12} state="held" /><span data-slot-start>{copy.destination}</span><span data-slot-end hidden>{copy.receipt}</span></span>
+      </div>
+    </div>
+    <div class="member-copy">
+      <PictureSlot class="office-window" src={pictures.office} widths={[384,640,960]} sizes="(max-width:760px) 100vw, 35vw" alt="" />
+      <div class="ledger-slip">
+        <div class="print-head"><span>{copy.member}</span><span>{copy.id}</span></div>
+        <h3>{copy.memberTitle}</h3>
+        <div class="owner-line">{copy.owner}</div>
+        <dl class="ledger-fields">
+          <div><dt>{copy.account}</dt><dd>{copy.retained}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <figcaption class="proof-foot night">
+    <div class="proof-controls" data-proof-controls hidden>
+      <button class="play-booking" type="button" aria-controls="booking" data-proof-toggle>
+        <span class="play-glyph" aria-hidden="true"></span>
+        <span data-label-start>{copy.pool}</span><span data-label-end hidden>{copy.reset}</span>
+      </button>
+      <span class="receipt" aria-hidden="true"><i></i><span data-receipt-label>{copy.before}</span></span>
+    </div>
+    <span class="lane-caption">{copy.route}</span>
+    <span class="vh" role="status" data-proof-status></span>
+  </figcaption>
+</figure>
+<script>
+  import '../../scripts/brand-booking';
+</script>

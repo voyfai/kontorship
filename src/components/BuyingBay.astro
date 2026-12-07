@@ -1,0 +1,280 @@
+---
+import ContainerDrawing from './ContainerDrawing.astro';
+import { box, project } from './container-geometry';
+import { drawFourPosts } from '../assets/marks/four-posts';
+import { site } from '../data/site';
+
+const { diagram } = site.buyingPool;
+const cos = Math.sqrt(3) / 2;
+const width = 35;
+const length = width * box.length / box.width;
+const height = width * box.height / box.width;
+const clearance = 1.5;
+const tiers = [1, 1, 2, 2, 2, 1];
+const beam = 16 + tiers.length * (width + clearance) - clearance;
+const depth = length + 7;
+const hull = { x: 382, y: 204 };
+const fixed = (n: number) => +n.toFixed(3);
+// Across the beam, into the bay, then up from the hatch cover. All steel uses this camera.
+function at(across: number, into: number, up: number) {
+  const [x, y] = project([across, -into, up]);
+  return { x: fixed(x), y: fixed(y) };
+}
+function onHatch(column: number, tier: number) {
+  const pos = at(8 + column * (width + clearance), 3.5, 3 + tier * (height + .65));
+  return { x: fixed(hull.x + pos.x), y: fixed(hull.y + pos.y) };
+}
+const origin = { x: 44, y: 218 };
+const berth = onHatch(0, 1);
+const labelEdge = 343;
+// The box leaves and arrives level. The guide and cargo use the same path.
+const run = (berth.x - origin.x) / 3;
+const route = `M${origin.x} ${origin.y} C${fixed(origin.x + run)} ${origin.y} ${fixed(berth.x - run)} ${berth.y} ${berth.x} ${berth.y}`;
+const door = `M0 ${-height} l${fixed(cos * width)} ${width / 2} v${height} l${fixed(-cos * width)} ${-width / 2}Z`;
+const doorPlane = `matrix(${cos} .5 0 1 0 ${-height})`;
+const wallPlane = `matrix(${cos} -.5 0 1 ${fixed(cos * width)} ${fixed(width / 2 - height)})`;
+const roofPlane = `matrix(${cos} -.5 ${cos} .5 0 ${-height})`;
+const ribs = [10, 20, 30, 40, 50, 60, 70];
+const mark = drawFourPosts('member', 16).posts;
+const cargo = tiers.flatMap((count, column) => Array.from({ length: count }, (_, tier) => onHatch(column, tier)));
+// Transverse section through the bay. The two bilges turn in towards a flat keel.
+const section = `M0 -3 H${beam} L${beam - 4} 27 Q${beam - 9} 50 ${beam - 27} 59 L${beam - 44} 65 H44 L27 59 Q9 50 4 27Z`;
+const tangent = { x: beam - 10.1, y: 44 };
+const hullSide = `M${beam} -3 l${depth} ${-depth} L${tangent.x + depth} ${tangent.y - depth} l${-depth} ${depth}Z`;
+const dockX = fixed(berth.x + 5), dockY = fixed(berth.y - height + 1);
+const emptySeat = `M0 ${-height} l${cos * length} ${-length / 2} l${cos * width} ${width / 2} v${height} l${-cos * length} ${length / 2} l${-cos * width} ${-width / 2} Z`;
+const memberScale = width / box.width;
+const [doorX, doorY] = project([box.length, 0, 0]);
+const registeredUnit = `translate(${doorX * memberScale} ${-doorY * memberScale}) scale(${-memberScale} ${memberScale})`;
+const bookWidth = 79;
+const bookDepth = 57;
+const bookPlane = `matrix(${cos} .5 ${-cos} .5 0 0)`;
+const bookFront = project([0, bookDepth, 0]);
+const bookCorner = project([bookWidth, bookDepth, 0]);
+const bookSide = project([bookWidth, 0, 0]);
+const leafEdges = `M${bookFront.join(' ')}L${bookCorner.join(' ')} ${bookSide.join(' ')}`;
+---
+<svg class="pool-plate" viewBox="0 -26 720 410" role="img" aria-label={site.ours.alt.buyingPool} focusable="false"
+  style={`--cargo-path:path('${route}'); --travel-width:${berth.x - origin.x}; --label-edge:${labelEdge}px; --label-run:${labelEdge - 35}px`}>
+  <defs>
+    <ContainerDrawing />
+    <linearGradient id="bay-hull-face" x1="0" y1="0" x2=".18" y2="1">
+      <stop stop-color="#46595e"/><stop offset=".35" stop-color="#364950"/><stop offset="1" stop-color="#293a44"/>
+    </linearGradient>
+    <linearGradient id="bay-top-steel" x2=".6" y2="1">
+      <stop stop-color="#8d9f9b"/><stop offset="1" stop-color="#5e7475"/>
+    </linearGradient>
+    <linearGradient id="bay-route-ink" gradientUnits="userSpaceOnUse" x1={origin.x} y1="0" x2={berth.x} y2="0">
+      <stop stop-color="#6c8783" stop-opacity=".18"/>
+      <stop offset=".45" stop-color="#6c8783" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#6c8783"/>
+    </linearGradient>
+    <g id="bay-container-panels" stroke-linejoin="round">
+      <g transform={wallPlane}>
+        <rect width={length} height={height} fill="var(--wall)"/>
+        <path d={`M1 3H${length - 1}M1 ${height - 3}H${length - 1}`} stroke="var(--edge)" stroke-width="1" fill="none"/>
+        {ribs.map(x => <path d={`M${x} 5v${height - 9}`} fill="none" stroke="var(--fold)" stroke-width="2"/>)}
+      </g>
+      <g transform={roofPlane}>
+        <rect width={length} height={width} fill="var(--roof)"/>
+        {[17, 36, 55, 71].map(x => <path d={`M${x} 3v26`} stroke="var(--roof-line)" stroke-width="1.15"/>)}
+        <path d={`M0 0H${length}v${width}`} stroke="var(--edge)" stroke-width="1" fill="none"/>
+      </g>
+    </g>
+    <g id="bay-door-steel" transform={doorPlane} fill="none">
+      <path d={`M16 1.3v${height - 2.8}`} stroke="var(--fold)" stroke-width="1.25"/>
+      <path d={`M2 2H30M2 ${height - 2}H30`} stroke="var(--edge)" stroke-width=".95"/>
+    </g>
+    <g id="bay-neighbour">
+      <path d={door} fill="var(--doors)"/>
+      <use href="#bay-container-panels"/><use href="#bay-door-steel"/>
+    </g>
+    <path id="bay-member-mark" d={mark}/>
+  </defs>
+
+  <g class="station station-pool" data-pool-part="pool">
+    <rect x="383" y="-19" width="314" height="386" fill="transparent"/>
+    <rect class="docked-hit" x="153" y="84" width="242" height="56" fill="transparent"/>
+    <text class="station-title term-title" x="439" y="20">{diagram.terms}</text>
+    <text class="drawing-detail shared-label" x="440" y="46">{diagram.shared}</text>
+    <text class="drawing-detail negotiated-label" x="440" y="46">{diagram.negotiation}</text>
+    <g class="vessel" transform={`translate(${hull.x} ${hull.y})`} aria-hidden="true">
+      <g transform={`matrix(${cos} .5 0 1 0 0)`} stroke-linejoin="round">
+        <g fill="#4a6469">
+          <path d={section} transform={`translate(${depth} ${-depth})`}/>
+          <path d={hullSide}/>
+        </g>
+        <path d={`M0 -3l${depth} ${-depth}h${beam}l${-depth} ${depth}z`} fill="url(#bay-top-steel)" stroke="#8faba1" stroke-width="1"/>
+        <path d={section} fill="url(#bay-hull-face)" stroke="#8caaa2" stroke-width="1.5"/>
+        <path d={`M3 16H${beam - 3}`} stroke="#7c908a" stroke-opacity=".6" stroke-width="1"/>
+        <path d={`M10 40H${beam - 10}`} stroke="#95a7a0" stroke-opacity=".28" stroke-width="1"/>
+        <path d={`M0 -3H${beam}`} stroke="#c1ccc0" stroke-width="1.9"/>
+      </g>
+    </g>
+    <g class="deck-cargo" aria-hidden="true">
+      {cargo.map(({ x, y }) => <use x={x} y={y} href="#bay-neighbour"/>)}
+    </g>
+    <g class="bay-register" transform={`translate(${berth.x} ${berth.y})`} fill="none" aria-hidden="true">
+      <path class="empty-seat" d={emptySeat} fill="#97b0a5" fill-opacity=".12" stroke="#9db7ab" stroke-width="1.15" stroke-dasharray="3 4" />
+      <g transform={`matrix(${cos} -.5 ${cos} .5 0 0)`}>
+        <rect class="slot-footprint" width={length} height={width} fill="#e1ead8" stroke="#a9beb0" stroke-width="1"/>
+        <path d={`M0 10V0h13M${length - 13} ${width}h13v-10`} stroke="#cadbc9" stroke-width="2.4"/>
+        <path class="load-contact" pathLength="1" d={`M-2 ${width + 1}H${length + 1}`} stroke="#d7e5cd" stroke-width="2.4"/>
+      </g>
+    </g>
+  </g>
+
+  <g class="data-traces" fill="none" stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
+    <path class="route-guide" d={route} stroke="url(#bay-route-ink)"/>
+    <path class="booking-trace" pathLength="1" d={route} stroke="#b5cabe"/>
+    <path class="volume-trace" pathLength="1" d={route} stroke="#91afa6"/>
+  </g>
+  <g class="station station-booking" data-pool-part="booking">
+    <rect class="source-hit" x="20" y="-19" width="318" height="111" fill="transparent"/>
+    <rect class="source-hit" x="25" y="111" width="141" height="138" fill="transparent"/>
+    <g class="source-label">
+      <text class="station-title source-title" x={labelEdge} y="20" text-anchor="end">{diagram.booking}</text>
+    </g>
+    <text class="drawing-detail drag-hint" x="35" y="108">{diagram.dragHint}</text>
+    <text class="drawing-detail route-label" id="booking-route-detail" x="36" y="46">{diagram.route}</text>
+    <path class="booking-frame" d="M35 139v-12h14m79 106h14v-12" fill="none" stroke="#bfd0c3" stroke-width="1.8" aria-hidden="true"/>
+  </g>
+  <text class="drawing-detail docked-route" x={labelEdge} y="138" text-anchor="end">{diagram.route}</text>
+  <path class="identity-leader" d={`M355 105H369L${dockX} ${dockY}`} fill="none" stroke="#b9ccbd" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+  <g class="member-unit" data-cargo-handle data-pool-part="booking" aria-hidden="true">
+    <g class="box-projection">
+      <use href="#member-container" data-model="member" transform={registeredUnit} />
+    </g>
+  </g>
+  <g class="station station-customers" data-pool-part="customers">
+    <rect x="25" y="271" width="367" height="102" fill="transparent"/>
+    <g class="ledger-register" transform="translate(99 286)" aria-hidden="true">
+      <path d={leafEdges} fill="none" stroke="#607671" stroke-width="7" stroke-linejoin="round" transform="translate(0 3)" />
+      <path d={leafEdges} fill="none" stroke="#9aa98f" stroke-width="3" stroke-linejoin="round" transform="translate(0 2.4)" />
+      <g transform={bookPlane}>
+        <path d={`M-2 -2H${bookWidth + 2}V${bookDepth + 2}H-2Z`} fill="#647d76"/>
+        <path class="ledger-face" d={`M0 1Q20 -1 39 2V${bookDepth - 1}Q20 ${bookDepth - 3} 0 ${bookDepth}Z`}/>
+        <path class="ledger-leaf" d={`M40 2Q59 -1 ${bookWidth} 1V${bookDepth}Q58 ${bookDepth - 3} 40 ${bookDepth - 1}Z`}/>
+        <use href="#bay-member-mark" transform="translate(9 9) scale(.54)" fill="#354e4f"/>
+        <path d="M8 32H29M8 39H29M8 46H23M48 22H70M48 30H70M48 38H70M48 46H64" fill="none" stroke="#667c72" stroke-width="1.25"/>
+        <path class="ledger-entry" d="M48 13H68" fill="none" stroke="#3b5958" stroke-width="2.2"/>
+      </g>
+    </g>
+    <path class="ledger-brackets" d="M32 315v-9h9m135 43v9h-10" fill="none" stroke="#bfd0c3" stroke-width="1.8" aria-hidden="true"/>
+    <text class="ledger-title" x="192" y="312">{diagram.ledger}</text>
+    <text class="drawing-detail owner-label" x="193" y="339">{diagram.owner}</text>
+    <text class="drawing-detail retained-label" x="193" y="339">{diagram.retained}</text>
+  </g>
+</svg>
+<style>
+  .pool-plate { --progress:var(--drag-progress,var(--stowed,0)); display:block; width:100%; height:auto; overflow:visible; touch-action:pan-y; }
+  .pool-plate text { -webkit-user-select:none; user-select:none; pointer-events:none; }
+  .pool-plate [aria-hidden=true]:not([data-cargo-handle]), .data-traces { pointer-events:none; }
+  :global([data-enhanced]) .station { cursor:pointer; }
+  :global([data-enhanced]) .member-unit { cursor:grab; }
+  :global(.is-dragging) .pool-plate, :global(.is-dragging) .member-unit { cursor:grabbing; }
+  .station-title, .ledger-title { fill:var(--night-ink); font:500 25px/1 var(--f-sans); letter-spacing:-.028em; }
+  .ledger-title { font-size:24px; }
+  .drawing-detail { fill:#b6c8c0; font:400 17px/1 var(--f-sans); letter-spacing:-.008em; }
+  .deck-cargo {
+    --doors:#5c7275; --roof:#80938b; --wall:#526a6d; --fold:#485e62;
+    --roof-line:#73897e; --edge:#8ba299;
+  }
+  .vessel, .deck-cargo { opacity:var(--vessel-level,1); }
+  .member-unit {
+    offset-path:var(--cargo-path); offset-position:0 0; offset-anchor:0 0; offset-rotate:0deg;
+    offset-distance:calc(var(--progress) * 100%); opacity:var(--member-level,1);
+  }
+  .box-projection { transform:translateY(var(--lift,0px)); }
+  .source-label {
+    transform-box:fill-box;
+    /* The title starts at the booking and lands on the route's right-hand text edge. */
+    transform:translate(calc((100% - var(--label-run)) * (1 - var(--progress))),calc(var(--label-drop, 90px) * var(--progress) + var(--station-rise,0px) * (1 - var(--progress))));
+  }
+  .source-title {
+    transform-origin:var(--label-edge) 20px;
+    transform:scale(calc(1 - var(--dock-shrink, .2) * var(--progress)));
+  }
+  .source-title, .term-title { fill:var(--tracked-text,var(--night-ink)); }
+  .term-title, .shared-label, .negotiated-label { translate:var(--term-shift,0px) 0; }
+  .route-label { opacity:var(--booking-ink,0); visibility:var(--booking-detail,hidden); }
+  .docked-route { opacity:var(--dock-ink,0); visibility:var(--dock-detail,hidden); }
+  .drag-hint { display:none; }
+  :global(.buying-pool[data-enhanced]) .drag-hint { visibility:hidden; opacity:0; }
+  @media (hover: hover) {
+    :global(.buying-pool[data-enhanced]) .drag-hint { display:inline; }
+  }
+  :global(.buying-pool[data-enhanced]:not([data-preview], .is-dragging):not(:has(input:checked))) .drag-hint {
+    visibility:visible; opacity:1;
+  }
+  .booking-frame { opacity:calc(var(--booking-ink,.52) * (1 - var(--progress))); }
+  .source-hit { display:var(--source,inline); }
+  .shared-label { display:var(--overview,inline); }
+  .negotiated-label, .docked-hit { display:var(--docked,none); }
+  .route-guide { opacity:calc(1 - var(--stowed,0) * .42); }
+  .booking-trace, .volume-trace, .load-contact { stroke-dasharray:1; }
+  .booking-trace {
+    stroke-dashoffset:calc(1 - var(--booking-ink,0));
+    opacity:calc(.75 * (1 - var(--progress)));
+  }
+  .volume-trace {
+    stroke-dashoffset:calc(1 - var(--progress));
+    opacity:calc(1 - var(--stowed,0));
+  }
+  .load-contact {
+    stroke-dashoffset:calc(1 - var(--dock-ink,0));
+    opacity:var(--dock-ink,0);
+  }
+  .slot-footprint { opacity:calc(.21 + var(--booking-ink,0) * .16); }
+  .empty-seat { opacity:calc((1 - var(--progress)) * (.56 + .4 * var(--booking-ink,0))); }
+  .identity-leader { opacity:calc(var(--dock-ink,0) * var(--leader-level,1)); }
+  .owner-label { display:var(--owner-name,inline); }
+  .retained-label { display:var(--owned,none); fill:#e3eedf; font-size:21px; font-weight:500; }
+  .ledger-face { fill:var(--record-face,#aabbab); }
+  .ledger-leaf { fill:var(--record-leaf,#c9d0bf); }
+  .ledger-entry, .ledger-brackets { opacity:var(--ledger-ink,0); }
+  @media (prefers-reduced-motion:no-preference) {
+    .member-unit { transition:offset-distance var(--d3) var(--ease), opacity var(--d2); }
+    .box-projection { transition:transform var(--d3) var(--ease); }
+    .source-label { transition:transform var(--d3) var(--ease); }
+    .source-title { transition:transform var(--d3) var(--ease), fill var(--d2); }
+    .booking-trace { transition:stroke-dashoffset var(--d3) var(--ease); }
+    .route-guide { transition:opacity var(--d2) var(--ease) calc(var(--stowed,0) * var(--d3)); }
+    .volume-trace {
+      transition:stroke-dashoffset var(--d3) var(--ease),
+        opacity var(--d2) var(--ease) calc(var(--stowed,0) * var(--d3));
+    }
+    .load-contact { transition:stroke-dashoffset var(--d2) var(--ease) var(--d2), opacity var(--d2) var(--ease) var(--d2); }
+    .identity-leader { transition:opacity var(--d2) var(--ease) var(--d2); }
+    .vessel, .deck-cargo, .booking-frame, .slot-footprint, .empty-seat, .ledger-entry, .ledger-brackets { transition:opacity var(--d2); }
+    .route-label { transition:visibility 0s var(--route-delay,0s), opacity var(--d1) var(--route-delay,0s); }
+    .docked-route { transition:opacity var(--d1) var(--ease) var(--d3); }
+    :global(.buying-pool[data-enhanced]:not([data-preview], .is-dragging):not(:has(input:checked))) .drag-hint {
+      transition:visibility 0s var(--d3), opacity var(--d1) var(--d3);
+    }
+    .ledger-leaf, .ledger-face, .term-title { transition:fill var(--d2); }
+  }
+  :global(.is-dragging) :is(.member-unit,.volume-trace,.source-label,.source-title) { transition:none; }
+  :global(.is-dragging) .volume-trace { opacity:1; }
+  :global(.is-dragging) .booking-trace { opacity:0; }
+  :global(.is-dragging) :is(.route-label,.docked-route) { visibility:hidden; opacity:0; transition:none; }
+  :global(html:not(.js)) :is(.member-unit,.source-label,.source-title,.box-projection,.route-label,.docked-route,.identity-leader,.booking-trace,.volume-trace,.load-contact) { transition:none; }
+  @container (max-width:520px) {
+    .pool-plate { --term-shift:-16px; --label-drop:82px; }
+    .station-title { font-size:34px; }
+    .ledger-title { font-size:31px; }
+    .drawing-detail { font-size:26px; transform:translateY(7px); }
+    .drag-hint { transform:none; }
+    .retained-label { font-size:31px; }
+  }
+  @container (max-width:300px) {
+    .pool-plate { --term-shift:-54px; --station-rise:-12px; }
+    .source-title { --dock-shrink:0; }
+    .drawing-detail { font-size:30px; transform:translateY(11px); }
+    .drag-hint { transform:none; }
+    .docked-route { font-size:32px; transform:translateY(17px); }
+    .term-title, .shared-label, .negotiated-label { translate:var(--term-shift) -12px; }
+    .route-label, .drag-hint { translate:0 var(--station-rise); }
+  }
+  @media(forced-colors:active) { .pool-plate { forced-color-adjust:none; background:#1f2a36; } }
+</style>

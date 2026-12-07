@@ -1,0 +1,10 @@
+---
+// One sentence (or clause) per block: <span>One.</span> <span>Two.</span>, with a real space between
+// them so the text reads as prose to assistive tech and in copy and paste. base.css sets the spans
+// to display: block and text-wrap: balance inside h1, h2 and .s. Use inside a heading or a p.s.
+interface Props {
+  lines: readonly string[];
+}
+const { lines } = Astro.props;
+---
+{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}

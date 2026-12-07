@@ -1,0 +1,176 @@
+---
+import { site } from '../data/site';
+import { sources } from '../data/pictures';
+import deskStill from '../assets/cloth/c1-register-desktop-take1.webp';
+import phoneStill from '../assets/cloth/c1-register-phone-take1.webp';
+import frame from '../assets/cloth/c1-register-take1.json';
+
+interface Props { printedOnly?: boolean }
+const { printedOnly = false } = Astro.props;
+const { label, kontore, postHint, league } = site.ours.cloth;
+const [desk, phone] = await Promise.all([
+  sources(deskStill, [640, 960, 1280, 1920]),
+  sources(phoneStill, [640, 960, 1248]),
+]);
+const sizes = '(max-width: 760px) calc(1.22 * (100vw - 48px)), (max-width: 1100px) 57vw, 810px';
+const vars = [
+  `--du0:${frame.desk.u0}`, `--ddu:${frame.desk.du}`, `--dv0:${frame.desk.v0}`, `--ddv:${frame.desk.dv}`,
+  `--pu0:${frame.phone.u0}`, `--pdu:${frame.phone.du}`, `--pv0:${frame.phone.v0}`, `--pdv:${frame.phone.dv}`,
+].join(';');
+// Only the line breaks belong to the artwork. All of its wording comes from the approved history.
+const brokenAfter: Record<string, [string, string]> = {
+  bergen: ['', ''],
+  novgorod: ['Peterhof,', 'Peterhof,'],
+  london: ['north bank', 'on the'],
+  bruges: ['merchants', 'merchants'],
+};
+function wrapHistory(line: string, word: string) {
+  const start = word ? line.indexOf(word) : -1;
+  if (start < 0) return [line];
+  const end = start + word.length;
+  return [line.slice(0, end), line.slice(end).trimStart()];
+}
+// The approved wool impression has its own four-part stamp.
+const colophon = {
+  posts: 'M3 3L8.6 3L8.6 4.3125L4.3125 8.6L3 8.6Z',
+  quieterPosts: 'M21 3L17.192 3L17.192 4.3125L19.6875 6.808L21 6.808Z' +
+    'M3 21L6.808 21L6.808 19.6875L4.3125 17.192L3 17.192Z' +
+    'M21 21L17.192 21L17.192 19.6875L19.6875 17.192L21 17.192Z',
+};
+const faces = [
+  { id: 'wide', w: 640, h: 416, x: 60, markY: 41, markSize: 85, legendY: 86, legendX: 578, legendSize: 26, titleY: 250, titleSize: 132, ruleY: 299, bodyY: 341, bodyStep: 32, bodySize: 24 },
+  { id: 'narrow', w: 360, h: 365, x: 30, markY: 30, markSize: 66, legendY: 66, legendX: 330, legendSize: 20, titleY: 203, titleSize: 88, ruleY: 238, bodyY: 275, bodyStep: 29, bodySize: 23 },
+];
+---
+<div class="cloth" id="cloth">
+  <p class="cloth__hint small">{postHint}</p>
+  <div class="cloth__stage" role="radiogroup" aria-label={label} data-stage data-printed-only={printedOnly || undefined} style={vars}>
+    <div class="cloth__still-frame" aria-hidden="true">
+      <picture class="cloth__still" style={`--wool-desktop:url('${desk.src}');--wool-phone:url('${phone.src}')`}>
+        <source media="(scripting: none) and (max-width: 760px)" srcset={phone.src} />
+        <source media="(scripting: none)" srcset={desk.src} />
+        <source type="image/avif" media="(max-width: 760px)" srcset={phone.avif} sizes={sizes} />
+        <source type="image/webp" media="(max-width: 760px)" srcset={phone.webp} sizes={sizes} />
+        <source type="image/avif" srcset={desk.avif} sizes={sizes} />
+        <img src={desk.src} srcset={desk.webp} sizes={sizes} width={desk.width} height={desk.height} alt="" loading="lazy" decoding="async" />
+      </picture>
+      <div class="cloth__ink">
+        {kontore.map((k, i) => <div class="cloth__impression" data-print={k.id}>
+          {faces.map((f, j) => <svg class={`cloth__face cloth__face--${f.id}`} viewBox={`0 0 ${f.w} ${f.h}`} preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <g transform={`translate(${f.x - f.markSize/8} ${f.markY}) scale(${f.markSize/24}) rotate(${[0,90,-90,180][i]} 12 12)`}>
+              <path d={colophon.posts}/><path d={colophon.quieterPosts} opacity=".55"/>
+            </g>
+            <text x={f.legendX} y={f.legendY} text-anchor="end" font-family="Newsreader Italic" font-style="italic" font-size={f.legendSize}>{league}</text>
+            <text x={f.x - 3} y={f.titleY} font-family="Newsreader Display" font-size={k.id === 'novgorod' ? f.titleSize*(j ? .83 : .87) : f.titleSize} letter-spacing="-2.6">{k.name}</text>
+            <path opacity=".72" d={`M${f.x} ${f.ruleY}H${f.legendX}v${j ? 1 : 1.15}H${f.x}Z`}/>
+            {wrapHistory(k.line, brokenAfter[k.id][j]).map((line, n) => <text x={f.x} y={f.bodyY + n * f.bodyStep} font-family="Switzer" font-size={f.bodySize}>{line}</text>)}
+          </svg>)}
+        </div>)}
+      </div>
+    </div>
+    <ul class="cloth__posts" aria-label={postHint}>
+      {kontore.map((k, i) => <li class={`post post--${k.corner}`} data-post-at={i}>
+        <label class="post__btn">
+          <input type="radio" name="kontor-on-cloth" value={k.id} data-post={k.id} checked={k.id === 'london'} aria-label={k.name} aria-describedby={`history-${k.id}`}/>
+          <span class="post__name t-kontor">{k.name}</span>
+          <span class="post__pt" aria-hidden="true"></span>
+        </label>
+        <span class="vh" id={`history-${k.id}`}>{k.line}</span>
+      </li>)}
+    </ul>
+  </div>
+</div>
+<script>
+  import '../scripts/name-cloth';
+</script>
+<style>
+  .cloth { display:flex; flex-direction:column; grid-column: 6 / 13; position: relative; min-width: 0; width: 100%; container-type: inline-size; color: #f3efe6; }
+  .cloth__stage { --u0: var(--du0); --du: var(--ddu); --v0: var(--dv0); --dv: var(--ddv); --pin-x: 7px; --pin-y: 30px; position: relative; width: 100%; aspect-ratio: 1.37; isolation:isolate; touch-action:pan-y; }
+  /* The inset wool ground stays under the photograph and leaves its soft edges clear. */
+  .cloth__stage::before {
+    content:''; position:absolute; inset:calc(var(--pin-y) + 2px) calc(var(--pin-x) + 2px); pointer-events:none;
+    clip-path:polygon(0 0, 24% 2.4%, 50% 3.2%, 76% 2.4%, 100% 0, 98.1% 25%, 97.4% 50%, 98.1% 75%, 100% 100%, 74% 97.6%, 50% 96.8%, 26% 97.6%, 0 100%, 1.9% 75%, 2.6% 50%, 1.9% 25%);
+    background:linear-gradient(142deg,#d2c8b3 4%,#e0d7c3 43%,#c9bfad 54%,#e7ddc7 68%,#ddd3bd 92%);
+  }
+  .cloth__stage:global(.is-live)::before {opacity:0;}
+  .cloth__still { display:block; position:absolute; pointer-events:none; left:calc(var(--pin-x) - var(--u0) * (100% - 2 * var(--pin-x)) / var(--du)); width:calc((100% - 2 * var(--pin-x)) / var(--du)); top:calc(var(--pin-y) - var(--v0) * (100% - 2 * var(--pin-y)) / var(--dv)); height:calc((100% - 2 * var(--pin-y)) / var(--dv)); }
+  .cloth__still img { width:100%;height:100%;display:block; }
+  /* The image and background share a URL. Safari can therefore lose the decorative photo
+     without drawing its broken-image symbol through the city name. The wool undercoat stays. */
+  @media (scripting: none) {
+    .cloth__still { background:var(--wool-desktop) center / 100% 100% no-repeat; forced-color-adjust:none; }
+    .cloth__still img { visibility:hidden; }
+  }
+  @media (scripting: none) and (max-width:760px) {
+    .cloth__still { background-image:var(--wool-phone); }
+  }
+  .cloth__stage :global(.cloth__gl) { position:absolute; pointer-events:none; opacity:0; }
+  .cloth__stage:global(.is-live) :global(.cloth__gl) { opacity:1; }
+  /* The printed still gives way to a complete live frame in one paint. */
+  .cloth__still-frame { position:absolute; inset:0; pointer-events:none; }
+  .cloth__stage:global(.is-live.has-impression) .cloth__still-frame,
+  .cloth__stage:global(.is-live:not(.has-impression)) .cloth__still { opacity:0; }
+  .cloth__ink { position:absolute; inset:var(--pin-y) var(--pin-x); pointer-events:none; mix-blend-mode:multiply; }
+  .cloth__impression, .cloth__face { position:absolute; inset:0; width:100%; height:100%; }
+  .cloth__face {display:block; fill:#203344;}
+  .cloth__face--narrow {display:none;}
+  .cloth__impression {opacity:0;}
+  /* A name and its history share one impression in the live wool and in the still. */
+  .cloth__stage:not([data-city]):has([value='bergen']:checked) [data-print='bergen'],
+  .cloth__stage:not([data-city]):has([value='novgorod']:checked) [data-print='novgorod'],
+  .cloth__stage:not([data-city]):has([value='london']:checked) [data-print='london'],
+  .cloth__stage:not([data-city]):has([value='bruges']:checked) [data-print='bruges'] {opacity:1;}
+  .cloth__stage[data-city='bergen'] [data-print='bergen'], .cloth__stage[data-city='novgorod'] [data-print='novgorod'],
+  .cloth__stage[data-city='london'] [data-print='london'], .cloth__stage[data-city='bruges'] [data-print='bruges'] {opacity:1;}
+  .cloth__posts { margin:0; padding:0; list-style:none; position:absolute; inset:0; display:block; pointer-events:none; }
+  .post { position:absolute; width:0;height:0; }
+  .post--nw,.post--sw { left:var(--pin-x); }
+  .post--ne,.post--se { right:var(--pin-x); }
+  .post--nw,.post--ne { top:var(--pin-y); }
+  .post--sw,.post--se { bottom:var(--pin-y); }
+  .post__btn { position:absolute; display:block; cursor:pointer; color:#f3efe6; min-height:45px; min-width:65px; width:max-content; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
+  .post--nw .post__btn,.post--sw .post__btn {left:-9px;}
+  .post--ne .post__btn,.post--se .post__btn {right:-9px;}
+  .post--nw .post__btn,.post--ne .post__btn {bottom:-9px;}
+  .post--sw .post__btn,.post--se .post__btn {top:-9px;}
+  .post__name {display:block; margin-inline:7px; line-height:1; font-size:clamp(11px,2.1cqw,14px); white-space:nowrap; letter-spacing:.075em;}
+  .post--ne .post__name,.post--se .post__name {text-align:right;}
+  .post--nw .post__name,.post--ne .post__name {margin-top:5px;}
+  .post--sw .post__name,.post--se .post__name {margin-top:23px;}
+  .post__pt {position:absolute; display:block; width:10px;height:10px; outline:1px solid #d5c9b3;outline-offset:1px;background:#293746;border-radius:100%;box-shadow:inset 0 0 0 2px #293746;}
+  .post--nw .post__pt,.post--sw .post__pt {left:4px;}
+  .post--ne .post__pt,.post--se .post__pt {right:4px;}
+  .post--nw .post__pt,.post--ne .post__pt {bottom:4px;}
+  .post--sw .post__pt,.post--se .post__pt {top:4px;}
+  .post__btn input {
+    position: absolute; inset: 0; z-index: 1;
+    width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+    appearance: none; -webkit-appearance: none; background: transparent;
+    color: inherit; cursor: pointer;
+  }
+  /* WebKit can move a radio's focus with an arrow key without matching :focus-visible. */
+  .post__btn input:focus { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+  @media (forced-colors: active) {
+    .cloth__stage::before { forced-color-adjust: none; }
+    .post__btn input { forced-color-adjust: none; }
+    .post__btn input:focus { outline-color: Highlight; }
+  }
+  .post__btn input:checked ~ .post__name,.post:global(.is-on) .post__name {text-decoration:underline;text-underline-offset:.32em;}
+  .post__btn input:checked ~ .post__pt,.post:global(.is-on) .post__pt {background:#efd198;}
+  .cloth__stage[data-city] .post:not(:global(.is-on)) .post__name {text-decoration:none;}
+  .cloth__stage[data-city] .post:not(:global(.is-on)) .post__pt {background:#293746;}
+  .cloth__hint {order:1;color:#d8d1c5; text-align:center; margin:4px 0 0; line-height:1.45; }
+  @media(max-width:760px){.cloth__stage {--u0:var(--pu0);--du:var(--pdu);--v0:var(--pv0);--dv:var(--pdv);}}
+  @container (max-width: 419px) {
+    .cloth__stage { aspect-ratio: .88; --pin-x: 6px; --pin-y: 28px; }
+    .cloth__face--narrow { display: block; }
+    .cloth__face--wide { display: none; }
+    .cloth__hint { font-size: 13px; margin: 8px 0 0; }
+  }
+  @media (max-width: 760px) {
+    @container (max-width: 419px) {
+      .cloth__hint { order: -1; margin: 0 0 8px; }
+    }
+  }
+  @media(forced-colors:active){.cloth,.post__btn,.cloth__hint{color:CanvasText;}.cloth__ink{mix-blend-mode:normal;}.cloth__face{forced-color-adjust:none;}.post__pt{forced-color-adjust:none;background:Canvas;outline-color:CanvasText;}.post__btn input:checked ~ .post__pt,.post:global(.is-on) .post__pt{background:Highlight;}}
+</style>

@@ -1,0 +1,430 @@
+---
+import FourPosts from './FourPosts.astro';
+// Apply (DESIGN.md, The page, 10). Sticky text beside a form on paper, ported from the approved proof.
+// Text in columns 1 to 5, sticky at nav + 48 px: the H2; 32 px; the lead; 24 px; the note. The form in
+// columns 8 to 12: the not-connected note first, then the teaser's fields 32 px apart. Labels in
+// Switzer 14/500 ink with Required or Optional right-aligned in mute; 48 px fields on a 1 px --field
+// underline. Logic (errors on submit then on blur, the "Nothing was sent" panel, the market presets
+// from Who it is for): src/scripts/apply.ts.
+//
+// Accessible names read naturally: the visible "Required" and "Optional" are aria-hidden, because the
+// required attribute already says it, so a field reads "Full name, required" and not "Full name
+// Required". Each field's error is its description.
+//
+// Without JavaScript nothing can be done with the answers, so the button is not shown (CSS, .js) and
+// is not a submit button until the script makes it one: no answer ever leaves the page in a URL.
+import Lines from './Lines.astro';
+import { drawInterface } from '../assets/marks/interface';
+import { applicationOpen as live, site } from '../data/site';
+import { nbsp } from '../data/text';
+
+const { apply, ours, contact } = site;
+const f = apply.fields;
+const chevron = drawInterface('chevron', 16);
+const emailTemplate = [f.name, f.company, f.email, f.country, f.volume, f.message]
+  .map(label => `${label}: `).join('\r\n');
+
+const text = [
+  { id: 'name', label: f.name, type: 'text', auto: 'name' },
+  { id: 'company', label: f.company, type: 'text', auto: 'organization' },
+  { id: 'email', label: f.email, type: 'email', auto: 'email' },
+] as const;
+---
+<section class="sec apply" id="apply" aria-labelledby="apply-h">
+  <div class="wrap g12 apply__row">
+    <div class="apply__text" data-reveal>
+      <h2 id="apply-h">{nbsp(apply.h2, 'early 2027')}<FourPosts state="applicant" /></h2>
+      <p class="lead apply__lead">{live ? apply.lead : apply.previewLead}</p>
+      <p class="small apply__note">{live ? apply.note : apply.preview}</p>
+    </div>
+
+    <div class="apply__form" data-reveal style="--i:1">
+      <form
+        class:list={['form', { 'form--email': live }]}
+        id="apply-form"
+        novalidate
+        data-transport={live ? 'mailto' : 'none'}
+        data-email={live ? contact.email : undefined}
+        data-subject={apply.subject}
+        data-missing={apply.errors.missing}
+        data-bad-email={apply.errors.email}
+        data-field-missing={apply.errors.fieldMissing}
+        data-field-email={apply.errors.fieldEmail}
+      >
+        <p class="small form__note" id="apply-note">{live ? apply.emailNote : apply.previewFields}</p>
+
+        {
+          text.map((t) => (
+            <div class="field" data-field={t.id}>
+              <label class="field__label" for={`f-${t.id}`}>
+                <span class="trim">{t.label}</span>
+                <span class="trim field__opt" aria-hidden="true">{apply.required}</span>
+              </label>
+              <input
+                class="field__input"
+                id={`f-${t.id}`}
+                name={t.id}
+                type={t.type}
+                autocomplete={t.auto}
+                inputmode={t.type === 'email' ? 'email' : undefined}
+                autocapitalize={t.type === 'email' ? 'off' : undefined}
+                spellcheck={t.type === 'email' ? 'false' : undefined}
+                required
+                aria-describedby={`f-${t.id}-err`}
+              />
+              <p class="small field__err" id={`f-${t.id}-err`} hidden></p>
+            </div>
+          ))
+        }
+
+        <div class="field" data-field="country">
+          <label class="field__label" for="f-country">
+            <span class="trim">{f.country}</span>
+            <span class="trim field__opt" aria-hidden="true">{apply.required}</span>
+          </label>
+          <div class="field__select">
+            <select class="field__input" id="f-country" name="country" autocomplete="country-name" required aria-describedby="f-country-err">
+              <option value="" disabled selected>{ours.chooseCountry}</option>
+              {apply.countries.map((c) => <option value={c}>{c}</option>)}
+            </select>
+            <svg class="field__chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d={chevron.lines} fill="none" stroke="currentColor" stroke-width={chevron.stroke} stroke-linejoin="bevel" /></svg>
+          </div>
+          <p class="small field__err" id="f-country-err" hidden></p>
+        </div>
+
+        <div class="field" data-field="volume">
+          <label class="field__label" for="f-volume">
+            <span class="trim">{f.volume}</span>
+            <span class="trim field__opt" aria-hidden="true">{apply.optional}</span>
+          </label>
+          <div class="field__select">
+            <select class="field__input" id="f-volume" name="volume">
+              {apply.volumes.map((v) => <option value={v}>{v}</option>)}
+            </select>
+            <svg class="field__chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d={chevron.lines} fill="none" stroke="currentColor" stroke-width={chevron.stroke} stroke-linejoin="bevel" /></svg>
+          </div>
+        </div>
+
+        <div class="field" data-field="message">
+          <label class="field__label" for="f-message">
+            <span class="trim">{f.message}</span>
+            <span class="trim field__opt" aria-hidden="true">{apply.optional}</span>
+          </label>
+          <textarea class="field__input field__area" id="f-message" name="message" rows="3"></textarea>
+        </div>
+
+        <div class="form__end">
+          <button class="btn" type="button" data-submit aria-describedby="apply-note"><span>{live ? apply.review : apply.previewReview}</span></button>
+        </div>
+        <!-- The summary: the teaser's two sentences. Always in the tree, empty until a send fails, so
+             assistive tech hears each new message once. -->
+        <p class="small form__msg" id="apply-msg" role="alert"></p>
+      </form>
+      {live && <noscript>
+        <p class="body">{apply.emailFallback}</p>
+        <a class="ulink" href={`mailto:${contact.email}?subject=${encodeURIComponent(apply.subject)}&body=${encodeURIComponent(emailTemplate)}`}>{ours.sendEmail}</a>
+      </noscript>}
+    </div>
+
+    <!-- The draft uses the same grid as the application and puts answers before actions on a phone. -->
+    <div class="sent g12" id="apply-sent" hidden>
+      <div class="sent__intro">
+        <h2 class="sent__h" id="apply-review-h" tabindex="-1"><Lines lines={live ? [apply.draftTitle] : ours.notSent} /><FourPosts state="waiting" /></h2>
+        {live && <p class="small">{contact.email}</p>}
+      </div>
+      <div class="sent__document" data-sent-text>
+        <p class="deck sent__subject" data-draft-subject></p>
+        <dl class="sent__answers" data-draft-answers></dl>
+      </div>
+      <div class="sent__footer">
+        <div class="sent__actions">
+          {live && <a class="btn" href={`mailto:${contact.email}`} data-mailto><span>{ours.sendEmail}</span></a>}
+          <button class={live ? 'ulink sent__link' : 'btn'} type="button" data-copy><span>{ours.copy}</span></button>
+          <button class="ulink sent__link" type="button" data-change>{ours.change}</button>
+        </div>
+        <p class="small sent__status" role="status" data-status data-copied={ours.copied} data-sent-mail={ours.sentEmail}></p>
+        {!live && <p class="small mute sent__need">{ours.need}</p>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initApply } from '../scripts/apply';
+  initApply();
+</script>
+
+<style>
+  :global(html:not(.js)) .form--email { display: none; }
+  /* Focused by apply.ts after a pointer jump to the form: no ring (a keyboard jump keeps it). */
+  h2[data-quiet]:focus {
+    outline: none;
+  }
+  /* A jump to #apply (the hero's button, the nav's, the markets) lands with the H2 and the form's
+     note on the line where the text will stick, nav + 48 px (.sec's scroll margin, base.css). */
+  /* The footer sky can begin under the last row of the form. Type and focus rings stay above it. */
+  .apply { position: relative; z-index: 1; }
+  .apply__row {
+    align-items: start;
+  }
+
+  /* ---- The text: columns 1 to 5, sticky at nav + 48 px ---- */
+  .apply__text {
+    grid-column: 1 / 6;
+    position: sticky;
+    top: calc(var(--nav) + 48px);
+  }
+  .apply__lead {
+    margin-top: 32px;
+  }
+  .apply__note {
+    margin-top: 24px;
+  }
+
+  /* ---- The form: columns 8 to 12, on paper ---- */
+  .apply__form {
+    grid-column: 8 / 13;
+  }
+  .field {
+    margin-top: 32px;
+  }
+  /* The label row: the name left, Required or Optional right, sharing a cap line and a baseline.
+     Each half is its own trimmed block (a flex container is not trimmed itself). */
+  .field__label {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 16px;
+    font: 500 var(--t-small) / 1.2 var(--f-sans);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink);
+  }
+  .field__label > span {
+    /* The Firefox trim (base.css) at this line height: Switzer ascent .98, descent .25, cap .68. */
+    --trim-t: 0.285;
+    --trim-b: 0.235;
+  }
+  .field__opt {
+    flex: none;
+    font-weight: 400;
+    color: var(--mute);
+  }
+  .field__input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin: 12px 0 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--field);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 400 var(--t-lead) / 1.4 var(--f-sans);
+    letter-spacing: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color var(--d2) var(--ease);
+  }
+  /* The textarea's first line sits where an input's line sits: its centre 24 px into the box. */
+  .field__area {
+    height: auto;
+    min-height: 96px;
+    padding: calc(24px - 0.75em) 0 12px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  @supports (field-sizing: content) {
+    .field__area {
+      field-sizing: content;
+      max-height: 288px;
+      resize: none;
+    }
+  }
+  .field__select {
+    position: relative;
+    margin-top: 12px;
+  }
+  .field__select .field__input {
+    margin-top: 0;
+    padding-right: 32px;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  /* The empty choice reads as a prompt, not as an answer. */
+  .field__select select:invalid {
+    color: var(--mute);
+  }
+  .field__select option {
+    color: var(--ink);
+  }
+  /* The small ink chevron, its right tip on the column's right edge. */
+  .field__chev {
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    color: var(--ink);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .field__input:hover {
+      border-bottom-color: var(--ink-2);
+    }
+  }
+  .field__input:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  /* Autofill keeps the paper and the ink. */
+  .field__input:-webkit-autofill {
+    -webkit-box-shadow: inset 0 0 0 48px var(--paper);
+    box-shadow: inset 0 0 0 48px var(--paper);
+    -webkit-text-fill-color: var(--ink);
+  }
+
+  /* A field that needs attention: the underline turns 2 px ink (the second pixel is an inset shadow,
+     so the box and its text do not move), and the reason appears under it. */
+  .field[data-bad] .field__input {
+    border-bottom-color: var(--ink);
+    box-shadow: inset 0 -1px 0 var(--ink);
+  }
+  .field[data-bad] .field__input:-webkit-autofill {
+    -webkit-box-shadow: inset 0 -1px 0 var(--ink), inset 0 0 0 48px var(--paper);
+    box-shadow: inset 0 -1px 0 var(--ink), inset 0 0 0 48px var(--paper);
+  }
+  .field__err {
+    margin-top: 12px;
+    color: var(--ink);
+  }
+
+  /* The button arrives with the script (.js is set before first paint, so nothing shifts). */
+  .form__end {
+    display: none;
+    margin-top: 40px;
+  }
+  :global(.js) .form__end {
+    display: flex;
+  }
+  .form__msg {
+    margin-top: 24px;
+    color: var(--ink);
+  }
+  .form__msg:empty {
+    margin-top: 0;
+  }
+
+  .apply__row:has(.sent:not([hidden])) > :is(.apply__text, .apply__form) { display: none; }
+  .sent {
+    grid-column: 1 / -1;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .sent__intro { grid-column: 1 / 6; grid-row: 1; }
+  .sent__intro p { margin-block-start: 20px; }
+  .sent__h:focus {
+    outline: none; /* focused by the script to be read out, never by the visitor */
+  }
+  .sent__document {
+    grid-column: 8 / 13;
+    grid-row: 1 / 3;
+    padding: clamp(18px, 2.2vw, 30px);
+    background: var(--surface);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  .sent__subject { color: var(--ink); }
+  .sent__answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    margin-block-start: 24px;
+  }
+  .sent__answers :global([data-wide]) { grid-column: 1 / -1; }
+  .sent__answers :global(dt) {
+    font: 500 var(--t-small) / 1.35 var(--f-sans);
+    color: var(--mute);
+  }
+  .sent__answers :global(dd) { margin-block-start: 4px; white-space: pre-wrap; }
+  .sent__footer { grid-column: 1 / 6; grid-row: 2; }
+  .sent__actions {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 32px;
+  }
+  .sent__link {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 500 var(--t-small) / 1 var(--f-sans);
+    letter-spacing: var(--tr-ui);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .sent__status {
+    margin-top: 16px;
+    color: var(--ink);
+  }
+  .sent__status:empty {
+    margin-top: 0;
+  }
+  .sent__need {
+    margin-top: 24px;
+  }
+
+  /* ---- Phone: one column, the text no longer sticks, the form 32 px under the note ---- */
+  @media (max-width: 760px) {
+    .apply__text {
+      position: static;
+    }
+    .apply__form {
+      margin-top: var(--s-head);
+    }
+    .sent { grid-template-rows: auto; row-gap: 24px; }
+    .sent > * { grid-column: 1 / -1; grid-row: auto; }
+    .sent__actions { margin-block-start: 0; }
+  }
+  @media (max-width: 420px) {
+    .sent__h { font-size: var(--t-deck); }
+    .sent__answers { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-block-start: 18px; }
+    .sent__answers :global(div:not([data-wide])) {
+      display: grid;
+      grid-template-columns: minmax(0, 5.25rem) minmax(0, 1fr);
+      align-items: baseline;
+      gap: 10px;
+    }
+    .sent__answers :global(div:not([data-wide]) dd) { margin-block-start: 0; }
+  }
+  /* Below 360 px the sent panel's actions stack, the button full width. */
+  @media (max-width: 359px) {
+    .sent__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .sent__actions .btn {
+      width: 100%;
+    }
+    .sent__link {
+      align-self: flex-start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .field__input {
+      transition-duration: 1ms;
+    }
+  }
+  /* Forced colours drop shadows: the bad field keeps its 2 px line as a border. */
+  @media (forced-colors: active) {
+    .field[data-bad] .field__input {
+      border-bottom-width: 2px;
+    }
+  }
+</style>
