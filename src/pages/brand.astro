@@ -15,12 +15,15 @@ import BookingProof from '../components/brand/BookingProof.astro';
 import IdentityProof from '../components/brand/IdentityProof.astro';
 import MemberRecord from '../components/brand/MemberRecord.astro';
 import BookedVolume from '../components/brand/BookedVolume.astro';
+import PrintSpecimens from '../components/brand/PrintSpecimens.astro';
 import { applicationOpen, applicationCta, site } from '../data/site';
+import { drawFourPosts } from '../assets/marks/four-posts';
 import socialImage from '../assets/brand/founder-proof.jpg';
 import '../styles/brand.css';
 const b = site.brand;
 const bookingFields = b.type.views[0].rows;
 const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
+const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
 ---
 <Base title={b.title} description={b.description} noindex socialImage={socialImage} socialAlt={b.socialAlt} footerGround="water" opening>
   <BrandMast slot="navigation"/>
@@ -128,9 +131,11 @@ const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
           <figure class="post-proof night">
             <div class="post-pair">
               <div class="post-study">
-                <div class="post-drawing post-cities" role="group" aria-label={b.marksStory.historyLabel}>
+                <div class="post-drawing post-cities" role="group" aria-label={b.marksStory.historyLabel} data-brand-arrival="posts">
                   {site.ours.cloth.kontore.map(city => <span class={city.corner}>{city.name}</span>)}
-                  <FourPosts inline size={32} state="held"/>
+                  <svg class="post-registration" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    {tradingPostContours.map(contour => <path d={contour} />)}
+                  </svg>
                 </div>
                 <h3>{b.marksStory.alliance}</h3>
               </div>
@@ -172,6 +177,23 @@ const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
       </div>
     </section>
 
+    <section class="meeting-chapter wrap" id="member-meeting" aria-labelledby="meeting-title">
+      <div class="meeting-copy">
+        <h2 id="meeting-title">{b.meeting.title}</h2>
+        <p class="lead">{b.meeting.lead}</p>
+      </div>
+      <figure>
+        <div class="meeting-visual" data-brand-arrival="photo">
+          <PictureSlot class="meeting-photo" src={pictures.brandConference} alt={b.meeting.alt}
+            widths={[480, 640, 800, 1024, 1152, 1280, 1536]}
+            sizes="(max-width:760px) calc(100vw - 46px), min(64vw, 768px)" />
+          <Wordmark class="meeting-stage-wordmark" />
+          <Mark class="meeting-program-mark" />
+        </div>
+        <figcaption>{b.meeting.caption}</figcaption>
+      </figure>
+    </section>
+
     <details class="case-fold case-reference wrap" id="reference" data-nav-chapter="reference" open>
       <summary><span>{b.reference.label}</span><span class="reference-description">{b.reference.detail}</span></summary>
       <div class="reference-body">
@@ -196,6 +218,7 @@ const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
           <div class="motion-samples">{b.motion.clips.map((clip,i) => <MotionClip clip={clip} number={i+1}/>)}</div>
           <a class="folio-link" href="#booking">{b.motion.replay}<span aria-hidden="true">↑</span></a>
         </section>
+        <PrintSpecimens />
       </div>
     </details>
 
@@ -209,3 +232,7 @@ const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
     </section>
   </article>
 </Base>
+
+<script>
+  import '../scripts/brand-arrival';
+</script>

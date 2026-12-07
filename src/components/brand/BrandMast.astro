@@ -22,7 +22,7 @@ const copy = site.brand;
     // At a jump or on a quick return, read the current geometry of every chapter.
     const readingLine = innerHeight * .38 + 1;
     const visible = chapters.filter(chapter =>
-      (!(chapter instanceof HTMLDetailsElement) || chapter.open) && chapter.getBoundingClientRect().top <= readingLine
+      !chapter.closest('details:not([open])') && chapter.getBoundingClientRect().top <= readingLine
     );
     const current = visible[visible.length - 1]?.dataset.navChapter;
     for (const link of links) {

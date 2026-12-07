@@ -505,7 +505,7 @@
   width: 100%; max-width: 190px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
   grid-template-rows: 20px var(--proof-size) 20px; row-gap: 7px; align-items: center;
 }
-.post-proof .post-drawing svg.four-posts.inline { grid-area: 2 / 1 / 3 / -1; justify-self: center; width: var(--proof-size); height: var(--proof-size); margin: 0; }
+.post-proof .post-drawing :is(svg.four-posts.inline, .post-registration) { grid-area: 2 / 1 / 3 / -1; justify-self: center; width: var(--proof-size); height: var(--proof-size); margin: 0; }
 .post-cities > span { font: 400 14px/1.35 var(--f-sans); color: var(--night-ink-2); }
 .post-cities .nw { grid-area: 1 / 1; }
 .post-cities .ne { grid-area: 1 / 2; text-align: right; }
@@ -531,6 +531,61 @@
 .volume-proof figcaption { max-width: 50ch; font: 400 16px/1.5 var(--f-sans); color: var(--night-ink-2); }
 .wool-specimen { min-width: 0; }
 .wool-specimen figcaption { color: var(--night-ink-2); }
+.meeting-chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(768px, calc((100% - var(--spread-gap)) * .6667));
+  gap: var(--spread-gap);
+  padding-block-start: var(--s-section-half);
+}
+.meeting-copy { padding-block-start: clamp(0px, 2vw, 32px); }
+.meeting-copy h2 { max-width: 12ch; padding-block-end: var(--newsreader-tail); }
+.meeting-copy .lead { max-width: 28ch; margin-block-start: var(--title-copy-space); }
+.meeting-visual { position: relative; }
+.meeting-chapter .meeting-photo { aspect-ratio: 3 / 2; background: var(--surface); }
+.meeting-stage-wordmark, .meeting-program-mark {
+  position: absolute;
+  height: auto;
+  color: var(--paper);
+  opacity: .88;
+  pointer-events: none;
+}
+/* Register the artwork to the lectern inset and programme in the full 3:2 photograph. */
+.meeting-stage-wordmark {
+  top: 70.21%;
+  left: 24.45%;
+  width: 11.72%;
+  transform: skewY(-4.65deg);
+  transform-origin: top left;
+}
+.meeting-program-mark {
+  /* A centred 22 mm square on an A5 landscape cover, registered to the retouched plate. */
+  top: 87.3453%;
+  left: 79.8117%;
+  width: 1.0204%;
+  opacity: .82;
+  transform: matrix(1, .15393, -.50670, .51149, 0, 0);
+  transform-origin: top left;
+}
+.meeting-chapter figcaption { margin-block-start: 14px; color: var(--ink-2); font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .post-registration path { --post-x: -4px; --post-y: -4px; }
+  .post-registration path:nth-child(even) { --post-x: 4px; }
+  .post-registration path:nth-child(n+3) { --post-y: 4px; }
+  .brand-arrived .post-registration path { animation: register-post var(--d3) var(--ease); }
+  .meeting-visual.brand-arrived { animation: open-aperture var(--d4) var(--ease); }
+  @keyframes register-post {
+    from { translate: var(--post-x) var(--post-y); }
+    to { translate: 0 0; }
+  }
+  @keyframes open-aperture {
+    from { clip-path: inset(clamp(7px, 1.4vw, 20px) 0 0); }
+    to { clip-path: inset(0); }
+  }
+}
+@media (max-width: 760px) {
+  .meeting-chapter { grid-template-columns: 1fr; gap: 24px; }
+  .meeting-copy { padding-block-start: 0; }
+}
 .case-outcome { align-items: baseline; padding-block: var(--s-section-half) clamp(44px,6.6vw,96px); }
 .brief-opening { font: 400 clamp(23px,2.15vw,31px)/1.28 var(--f-deck); letter-spacing: -.013em; text-wrap: pretty; }
 .case-verdict .body { max-width: 59ch; margin-top: clamp(24px,2.2vw,28px); }

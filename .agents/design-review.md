@@ -44,6 +44,9 @@ Apply these checks when designing, implementing or reviewing the site, including
 
 ## Founder’s brand page
 
+- Close Design reference with Printed matter. Use one amber point beside the founding-seat line on the flyer. Keep the conference caption explicit that the scene is a concept, inspect faces at native size, and fit the original artwork to both photographed surfaces.
+- Let the enlarged trading-post marks, conference aperture and print pieces settle once on scroll. Keep type and the photographic artwork in register, with the finished state immediately available on linked arrival and with reduced motion.
+
 - Show the opening screen to a reader who has had no briefing. Ask what members pool, what stays theirs, what decision a founder is considering, then which visible evidence supports that reading. Check the same commercial distinction at phone width before the first gesture.
 - Check logo construction against the original paths at actual working sizes. Identify proposed minimum sizes and clear space for owner review. Keep a member’s customer record visible while its booking joins the carrier volume.
 - Write the brand page for the people commissioning the work. On a quick read they should be able to explain why the identity was needed, who signs the carrier and customer documents, and what the next member can use. Put construction measurements and production instructions in Design reference. Leave it expanded on arrival and let the reader fold it away. Read the story aloud and replace agency slogans or vague claims of value with what a person can see on the letter, terms or booking.

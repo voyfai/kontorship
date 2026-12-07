@@ -288,6 +288,7 @@ export const site = {
       { label: 'Colours', href: '#colours' },
       { label: 'Type', href: '#typefaces' },
       { label: 'Marks', href: '#marks' },
+      { label: 'Print', href: '#print' },
       { label: 'Founding seats', href: '#founding' },
     ],
     hero: {
@@ -342,7 +343,7 @@ export const site = {
       history: ' was a Hanseatic trading post. In London, merchants slept, stored their goods and met to do business under one roof at the Guildhall.',
       source: 'The Hansa, Trading posts',
       url: 'https://www.hanse.org/en/the-medieval-hanseatic-league/die-kontore',
-      today: 'The “ship” in our name comes from partnership. We vet every forwarder who joins. Members follow the same trading standards and meet in person once a year. Each puts its volume commitment in writing, so the buying desk can speak for them all when it sits down with a shipping line.',
+      today: 'The “ship” in our name comes from partnership. We vet every forwarder who joins. Members follow the same trading standards. Each puts its volume commitment in writing, so the buying desk can speak for them all when it sits down with a shipping line.',
       wool: 'The wool hangs from four pins, one for each of the historic trading posts.',
     },
     logoStory: {
@@ -462,15 +463,33 @@ export const site = {
       body: 'We’ve booked your container from Asia to Europe. For sailing details, call your usual contact here and quote your booking number.',
       attribution: 'Ocean freight bought through',
     },
+    print: {
+      title: 'Printed matter',
+      lead: 'The card introduces the alliance. The flyer invites forwarders to join it. The agreement shows who does what before they sign.',
+      card: 'Business card',
+      cardCaption: 'The k-square on navy. The alliance name and web address on warm paper.',
+      flyer: 'Founding-seat flyer',
+      flyerHeadline: ['Buy like a', 'global player.', 'Stay independent.'],
+      flyerCaption: 'A folded invitation with Newsreader on the cover and the opening harbour photograph below it.',
+      agreement: 'Membership agreement',
+      agreementCaption: 'An A4 cover sets out both roles. Kontorship negotiates carrier terms. The forwarder keeps the customer relationship.',
+      specimen: 'Layout specimen',
+    },
     founding: {
       title: 'A name beside yours.',
       text: 'Your customer chose you to handle their freight, so we put your name first on the booking. The smaller Kontorship mark beside the booking number shows them you have the buying power of a whole group. If the sailing changes, they still call you.',
       preview: 'Founding seats for early 2027 are limited on each lane. The application is still in preview.',
       live: 'Founding seats for early 2027 are limited on each lane. An application opens the conversation.',
     },
+    meeting: {
+      title: 'The yearly meeting',
+      lead: 'The owners behind the alliance meet face to face once a year.',
+      caption: 'Concept image of a Kontorship member conference.',
+      alt: 'A speaker at a Kontorship lectern speaks to an audience in a harbour-side conference room, with a navy programme in the foreground.',
+    },
     reference: {
       label: 'Design reference',
-      detail: 'Logo artwork, colours, type and motion',
+      detail: 'Logo artwork, colours, type, motion and print',
     },
   },
 

@@ -16,6 +16,7 @@ import foundingLetter from '../assets/pictures/n2-letter-take4.png';
 import foundingLetterPhone from '../assets/pictures/n2-m-letter-take1.png';
 import emptyBerth from '../assets/pictures/k12-empty-berth-take6.png';
 import emptyBerthPhone from '../assets/pictures/k12-m-empty-berth-take1.png';
+import brandConference from '../assets/brand/annual-conference-take9.png';
 
 // Browser encodes of the new registered lamp film, with BT.709 primaries and the sRGB transfer.
 import filmDesktopWebm from '../assets/pictures/m0-v7-desktop-web.webm?url';
@@ -51,6 +52,7 @@ export const pictures = {
   letterPhone: foundingLetterPhone,
   berth: emptyBerth,
   berthPhone: emptyBerthPhone,
+  brandConference,
 };
 
 /** The stern's position in K01 Take 3, as a share of the frame width. */
@@ -62,6 +64,7 @@ export const QUALITY = { avif: 55, webp: 70 } as const;
 const detailedSources = new Set([
   heroDeskDusk, heroDeskLit, heroPhoneDusk, heroPhoneLit,
   foundingLetter, foundingLetterPhone, emptyBerth, emptyBerthPhone,
+  brandConference,
 ].map(image => image.src));
 
 export interface Sources {
