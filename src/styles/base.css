@@ -15,6 +15,13 @@ html {
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--nav) + 32px);
 }
+@media screen {
+  html[data-footer-ground='water'] {
+    /* Match the closing water if the browser exposes the root canvas at the scroll limit. */
+    background: var(--night);
+    overscroll-behavior-y: none;
+  }
+}
 body {
   margin: 0;
   background: var(--paper);
