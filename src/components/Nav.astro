@@ -92,11 +92,19 @@ const local = (href: string) => Astro.url.pathname === '/' ? href.replace(/^\/#/
     // night block (.night) runs under the nav, so the bar always matches the ground beneath it.
     let last = scrollY;
     const nights = [...document.querySelectorAll<HTMLElement>('.night:not([data-inset-ground])')];
-    const ground = () => {
-      const h = nav.offsetHeight;
-      nav.classList.toggle('on-night', nights.some((n) => { const r = n.getBoundingClientRect(); return r.top < h && r.bottom > h / 2; }));
+    const openingTitle = document.getElementById('hero-h');
+    const phone = matchMedia('(max-width: 760px)');
+    const surface = () => {
+      const height = nav.offsetHeight;
+      // The short phone masthead can meet the hero headline before the regular scroll threshold.
+      const nearTitle = phone.matches && !!openingTitle &&
+        openingTitle.getBoundingClientRect().top < height + 12;
+      nav.classList.toggle('is-solid', scrollY >= 80 || (scrollY > 0 && nearTitle));
+      nav.classList.toggle('on-night', nights.some((n) => {
+        const bounds = n.getBoundingClientRect();
+        return bounds.top < height && bounds.bottom > height / 2;
+      }));
     };
-    const surface = () => { nav.classList.toggle('is-solid', scrollY >= 80); ground(); };
     surface();
     const onScroll = () => {
       const y = scrollY;
@@ -107,7 +115,7 @@ const local = (href: string) => Astro.url.pathname === '/' ? href.replace(/^\/#/
       last = y;
     };
     addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', ground, { passive: true });
+    addEventListener('resize', surface, { passive: true });
     addEventListener('pageshow', () => requestAnimationFrame(() => { last = scrollY; surface(); }));
     addEventListener('hashchange', () => { nav.classList.remove('is-hidden'); surface(); });
   }

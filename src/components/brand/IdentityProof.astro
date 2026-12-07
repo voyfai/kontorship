@@ -3,7 +3,7 @@ import { site } from '../../data/site';
 import Mark from '../Mark.astro';
 import Wordmark from '../Wordmark.astro';
 import PictureSlot from '../PictureSlot.astro';
-import letterImage from '../../assets/pictures/n2-letter-take3.webp';
+import { pictures } from '../../data/pictures';
 
 const copy = site.brand.identity;
 const color = site.brand.colour;
@@ -74,7 +74,13 @@ const halfHeight = wordHeight / 2;
     </div>
     <figure class="member-example" id="letter" aria-label={letter.specimen}>
       <div class="member-desk">
-        <PictureSlot class="letter-photo" src={letterImage} sizes="(max-width:760px) 100vw, 40vw" widths={[480,640,960]} alt=""/>
+        <PictureSlot
+          class="letter-photo"
+          src={pictures.letter}
+          sizes="(max-width: 760px) max(288px, 100vw - 48px), min(582px, 50vw)"
+          widths={[480,640,896,1024,1280,1600,2048,2400]}
+          alt=""
+        />
         <div class="member-note">
           <div class="note-edition">{letter.specimen}</div>
           <p class="note-sender">{letter.sender}</p>

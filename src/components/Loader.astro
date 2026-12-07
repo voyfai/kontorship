@@ -1,8 +1,7 @@
 ---
 // The opening (owner, 2026-12-06: "I want to have a loader"). In the contract since the same day:
-// DESIGN.md, Motion, "The opening". Its figures there and here must stay the same.
-// Three beats on paper, in the middle of the first screen, while the page's fonts and its hero
-// photograph arrive:
+// DESIGN.md, Motion, "The opening", sets the desktop and phone timings.
+// Three beats on paper while the fonts and hero photograph arrive, up to a time limit:
 //   1. Boxes come aboard. The house mark is a stack seen from the side, four bays wide and eight tiers
 //      high, in the brand's navy and a half tint of it (owner, 2026-12-06, in place of the amber
 //      boxes of the first colour pass: amber stays the harbour's lamplight). Tiers land
@@ -143,7 +142,21 @@ const firstLate = boxes.findIndex((b) => b.late);
     const word = document.querySelector(WORD);
     const wait = (ms) => new Promise((done) => setTimeout(done, ms));
     const LIGHT = 'cubic-bezier(.45,0,.25,1)', HOUSE = 'cubic-bezier(.14,.875,.33,.915)';
-    const STEP = 16, WIPE = 400, FLIGHT = 700, LIFT = 250, CLEAR = 8, held = Number(el.dataset.held), late = el.querySelectorAll('.box.late').length;
+    const phone = matchMedia('(max-width: 760px)').matches;
+    const timing = phone
+      ? {
+          loadLimit: 660, firstBox: 50, boxStep: 10, boxLand: 160, lastTier: 150,
+          merge: 185, beforeWipe: 170, wipe: 235, flight: 380, lift: 180, word: 225,
+        }
+      : {
+          loadLimit: 3500, firstBox: 80, boxStep: 16, boxLand: 260, lastTier: 200,
+          merge: 300, beforeWipe: 240, wipe: 400, flight: 700, lift: 250, word: 480,
+        };
+    const CLEAR = 8, held = Number(el.dataset.held), late = el.querySelectorAll('.box.late').length;
+    el.style.setProperty('--first-box', `${timing.firstBox}ms`);
+    el.style.setProperty('--box-step', `${timing.boxStep}ms`);
+    el.style.setProperty('--box-land', `${timing.boxLand}ms`);
+    el.style.setProperty('--tier-merge', `${timing.merge}ms`);
     let over = false, leaving = false, wipe = null;
 
     const end = () => {
@@ -186,7 +199,7 @@ const firstLate = boxes.findIndex((b) => b.late);
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', look, { once: true });
       else look();
     });
-    const ready = Promise.race([Promise.all([document.fonts ? document.fonts.ready : null, picture]), wait(3500)]);
+    const ready = Promise.race([Promise.all([document.fonts ? document.fonts.ready : null, picture]), wait(timing.loadLimit)]);
 
     // The square lets the k go. It draws back from its foot, and where it has gone the k stands in ink
     // on the paper. One line does both, so the k always has a ground to be read against: white on the
@@ -196,8 +209,8 @@ const firstLate = boxes.findIndex((b) => b.late);
       const top = Number(el.dataset.top), tall = Number(el.dataset.tall);
       const meets = 1 - top - tall, passes = 1 - top; // how far the line has risen at the k's foot, and at its head
       // It gathers speed and is gone at the head: a slow finish would leave a hairline of navy over the k.
-      const timing = { duration: WIPE, easing: 'cubic-bezier(.42,0,1,1)', fill: 'forwards' };
-      stack.animate([{ clipPath: 'inset(0 0 0% 0)' }, { clipPath: 'inset(0 0 100% 0)' }], timing);
+      const wipeTiming = { duration: timing.wipe, easing: 'cubic-bezier(.42,0,1,1)', fill: 'forwards' };
+      stack.animate([{ clipPath: 'inset(0 0 0% 0)' }, { clipPath: 'inset(0 0 100% 0)' }], wipeTiming);
       return k.animate(
         [
           { clipPath: 'inset(100% 0 0 0)', offset: 0 },
@@ -205,7 +218,7 @@ const firstLate = boxes.findIndex((b) => b.late);
           { clipPath: 'inset(0% 0 0 0)', offset: passes },
           { clipPath: 'inset(0% 0 0 0)', offset: 1 },
         ],
-        timing,
+        wipeTiming,
       ).finished;
     };
     const leave = () => {
@@ -220,37 +233,36 @@ const firstLate = boxes.findIndex((b) => b.late);
       el.classList.add('is-leaving');
       const fly = k.animate(
         [{ transform: 'none' }, { transform: `translate(${to.x - from.left}px, ${to.y - from.top}px) scale(${to.w / from.width}, ${to.h / from.height})` }],
-        { duration: FLIGHT, easing: LIGHT, fill: 'forwards' },
+        { duration: timing.flight, easing: LIGHT, fill: 'forwards' },
       );
       // The paper lifts once the k has climbed past the headline's lines, so the two never cross:
-      // not before LIFT, then on the first frame the k is above the headline. Where the headline is
-      // out of view there is nothing to cross, and it lifts at LIFT.
+      // first wait for the lift beat, then wait until the k is above the visible headline.
       const head = document.querySelector('main h1')?.getBoundingClientRect();
       const shown = head && head.bottom > 0 && head.top < innerHeight;
       const began = performance.now();
       const lift = () => {
         if (over) return;
         const t = performance.now() - began;
-        if (t >= LIFT && (!shown || k.getBoundingClientRect().bottom <= head.top - CLEAR || t >= FLIGHT)) root.classList.add('loader-out');
+        if (t >= timing.lift && (!shown || k.getBoundingClientRect().bottom <= head.top - CLEAR || t >= timing.flight)) root.classList.add('loader-out');
         else requestAnimationFrame(lift);
       };
       requestAnimationFrame(lift);
       fly.finished.then(() => {
         if (over) return;
         const first = (1 - Number(d.kx) - Number(d.kw)) * 100;
-        wipe = word.animate([{ clipPath: `inset(0 ${first}% 0 0)` }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 480, easing: HOUSE, fill: 'both' });
+        wipe = word.animate([{ clipPath: `inset(0 ${first}% 0 0)` }, { clipPath: 'inset(0 0% 0 0)' }], { duration: timing.word, easing: HOUSE, fill: 'both' });
         k.style.visibility = 'hidden';
         return wipe.finished;
       }).then(end, end);
     };
     (async () => {
-      await Promise.all([ready, wait(80 + held * STEP)]);
+      await Promise.all([ready, wait(timing.firstBox + held * timing.boxStep)]);
       if (over) return;
       el.classList.add('is-ready'); // the last tiers come aboard
-      await wait((late - 1) * STEP + 200);
+      await wait((late - 1) * timing.boxStep + timing.lastTier);
       if (over) return;
       el.classList.add('is-one'); // one square, the k white in it
-      await wait(240);
+      await wait(timing.beforeWipe);
       if (over) return;
       await release();
       if (over) return;
@@ -306,13 +318,13 @@ const firstLate = boxes.findIndex((b) => b.late);
       transform-box: fill-box;
       transform-origin: 50% 50%;
       /* backwards only: once a box has landed it is its plain self again, so the next beat can move it */
-      animation: loader-box 260ms var(--ease) backwards;
-      animation-delay: calc(80ms + var(--n) * 16ms); /* 16 ms: STEP in the script */
+      animation: loader-box var(--box-land) var(--ease) backwards;
+      animation-delay: calc(var(--first-box) + var(--n) * var(--box-step));
     }
     /* The navy at half strength, as a swatch (#8f959a). Mixed with the paper instead it loses its blue
        and reads as a neutral grey (#898c8e); see loader/compare-colours.png. */
     .loader .box.tint { fill: color-mix(in srgb, var(--night) 50%, #fff); }
-    .loader .box.late { animation-delay: calc(var(--n) * 16ms); animation-play-state: paused; }
+    .loader .box.late { animation-delay: calc(var(--n) * var(--box-step)); animation-play-state: paused; }
     .loader.is-ready .box.late { animation-play-state: running; }
     @keyframes loader-box {
       from { opacity: 0; transform: translateY(-64px); }
@@ -322,11 +334,11 @@ const firstLate = boxes.findIndex((b) => b.late);
     .loader.is-one .box {
       fill: var(--night);
       transform: scale(1.0363, 1.0753);
-      transition: fill 300ms var(--ease-light), transform 300ms var(--ease);
+      transition: fill var(--tier-merge) var(--ease-light), transform var(--tier-merge) var(--ease);
     }
     /* The square's outline becomes the square itself under them, so no hairline of paper is left
        where two boxes meet on a half pixel. */
-    .loader.is-one .slot { opacity: 1; transition: opacity 300ms var(--ease-light); }
+    .loader.is-one .slot { opacity: 1; transition: opacity var(--tier-merge) var(--ease-light); }
     /* The k in ink, for the paper. Hidden until the square draws back from it (release, in the script). */
     .loader__k {
       position: absolute;
@@ -346,6 +358,12 @@ const firstLate = boxes.findIndex((b) => b.late);
     html.loading .folio-mast { z-index: 19; }
     html.loading :is(.folio-name > :not(a), .folio-mast > nav) { opacity: 0; transition: opacity 520ms var(--ease-light) 60ms; }
     html.loading.loader-out :is(.folio-name > :not(a), .folio-mast > nav) { opacity: 1; }
+    @media (max-width: 760px) {
+      html.loading::before, html.loading :is(.folio-name > :not(a), .folio-mast > nav) {
+        transition-duration: 300ms;
+        transition-delay: 35ms;
+      }
+    }
     /* Skipped: everything gives way in 160 ms. */
     html.loader-skip::before { transition: opacity 160ms linear; }
     html.loader-skip .loader { opacity: 0; transition: opacity 160ms linear; }

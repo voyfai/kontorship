@@ -12,6 +12,7 @@ const { hero } = site;
 const aspect = pictures.heroDesktop.dusk.width / pictures.heroDesktop.dusk.height;
 ---
 <section class="hero" id="top" aria-labelledby="hero-h" style={`--stern:${HERO_STERN};--aspect:${aspect.toFixed(5)}`}>
+  <span class="water-travel" aria-hidden="true"></span>
   <div class="wrap g12 hero__grid">
     <div class="hero__main">
       <h1 id="hero-h"><span data-enter style="--i:0">{hero.h1[0]}</span> <span data-enter style="--i:1">{hero.h1[1]}</span></h1>
@@ -75,7 +76,29 @@ const aspect = pictures.heroDesktop.dusk.width / pictures.heroDesktop.dusk.heigh
   }
   /* The first two pixels of the moving exposures disappear into the sky mask. */
   .hero :global(.hero__pic :is(.lit, .film)) {
-    clip-path: inset(2px 0 0);
+    clip-path: inset(2px 0 var(--foot));
+  }
+  /* The fade extends two CSS pixels past every photographic layer. Chrome can
+     otherwise leave the last row of the composited sea showing on warm paper. */
+  .hero :global(.hero__pic :is(img, video)),
+  .hero :global(.hero__pic::after) {
+    --foot: 2px;
+  }
+  .hero :global(.hero__pic .dusk),
+  .hero :global(.hero__pic::after) {
+    clip-path: inset(0 0 var(--foot));
+  }
+  /* At print density, let the full-detail plate carry the steel and horizon
+     during playback. Only the photographed pools of changing light need film. */
+  @media (min-resolution: 1.5dppx) {
+    .hero :global(.hero__pic .film) {
+      mask: url('../assets/visuals/hero-lamp-areas.svg') center / cover no-repeat;
+    }
+  }
+  @media (min-resolution: 1.5dppx) and (max-width: 760px) {
+    .hero :global(.hero__pic .film) {
+      mask-image: url('../assets/visuals/hero-lamp-areas-phone.svg');
+    }
   }
   @media (min-width: 761px) {
     .hero :global(.hero__pic) {
@@ -96,7 +119,28 @@ const aspect = pictures.heroDesktop.dusk.width / pictures.heroDesktop.dusk.heigh
       left: calc(var(--right-edge) - var(--stern) * var(--fit-width));
       width: var(--fit-width);
       height: var(--fit-height);
+      --foot: calc(.32 * (var(--fit-height) - var(--pic-h)) + 2px);
     }
+  }
+  .water-travel {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: clamp(180px, 26svh, 260px);
+    pointer-events: none;
+  }
+  .hero :global(.foreground-water) {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 2px;
+    pointer-events: none;
+    mix-blend-mode: hard-light;
+  }
+  @media (max-width: 760px) {
+    .water-travel { height: clamp(120px, 20svh, 170px); }
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .hero :global(.foreground-water) { display: none; }
   }
   .hero__grid {
     position: relative;

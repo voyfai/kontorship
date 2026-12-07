@@ -1,193 +1,234 @@
-// The waterline and the four deck lamps are registered to the two photographic masters.
-// Everything above the waterline stays in the original picture.
-const shore = {
-  desktop: { width: 3840, height: 1707, left: 1780, right: 2890, water: 1169, lamps: [2038, 2277, 2448, 2606] },
-  phone:   { width: 1440, height: 2560, left: 215,  right: 1215, water: 1896, lamps: [365, 669, 827, 982] },
-};
-const depth = 152;
-const duration = 4150;
-const smooth = (value: number) => {
-  const t = Math.max(0, Math.min(1, value));
-  return t * t * (3 - 2 * t);
-};
+import { gsap } from 'gsap';
 
-function paintSwell(
-  canvas: HTMLCanvasElement, lit: HTMLImageElement, dusk: HTMLImageElement,
-  frame: typeof shore.desktop, displayWidth: number,
-) {
-  const span = frame.right - frame.left;
-  const width = Math.min(1024, Math.max(1, Math.round(displayWidth * Math.min(devicePixelRatio, 2))));
-  const scale = width / span;
-  const height = Math.max(1, Math.round(depth * scale));
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return;
+const desktop = { width: 3840, height: 1707, waterline: 1169 };
+const portrait = { width: 1440, height: 2560, waterline: 1896 };
+const duration = 4.12;
+const thresholds = Array.from({ length: 101 }, (_, index) => index / 100);
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-  const sample = (image: HTMLImageElement) => {
-    // Draw the entire selected resource into its projected rectangle. naturalWidth
-    // is density-corrected for srcset and cannot index encoded pixels on Retina.
-    const sy = height / depth;
-    ctx.drawImage(image, -frame.left * scale, -(frame.water + 2) * sy, frame.width * scale, frame.height * sy);
-    return ctx.getImageData(0, 0, width, height).data;
+const vertex = `
+  attribute vec2 corner;
+  varying vec2 uv;
+  void main() {
+    uv = vec2(corner.x * .5 + .5, .5 - corner.y * .5);
+    gl_Position = vec4(corner, 0., 1.);
+  }`;
+
+const fragment = `
+  precision highp float;
+  varying vec2 uv;
+  uniform sampler2D water;
+  uniform vec2 size;
+  uniform float camera, reach, phase, envelope;
+  void main() {
+    float depth = smoothstep(0., .61, uv.y);
+    float edge = smoothstep(0., 22., min(uv.x, 1.-uv.x)*size.x);
+    float contact = smoothstep(0., .055, uv.y);
+    float nearEdge = smoothstep(0., .05, 1.-uv.y);
+    float diagonal = .087*(uv.x-.52) + .019*sin(uv.x*6.8+.5);
+    float distance = uv.y-(.106+.485*phase+diagonal);
+    float packet = exp(-distance*distance/.0136);
+    float angle = distance*36. + .58*sin(uv.x*9.);
+    float slope = sin(angle)+.18*sin(1.86*angle+1.);
+    float swell = envelope*packet*smoothstep(0., .135,uv.y);
+    float refraction = min(5.1, size.y*.017)*swell*slope;
+    vec2 shift = camera*vec2(reach*(.07*depth+.93*depth*depth), .118*reach*depth*depth);
+    shift += refraction*vec2(.36, 1.);
+    vec3 base = texture2D(water, uv).rgb;
+    vec3 displaced = texture2D(water, uv + shift*edge*nearEdge/size).rgb;
+    vec3 light = swell*(.014*cos(angle)+.005)*(.58+base*1.45);
+    vec3 delta = (displaced-base+light)*contact*nearEdge;
+    // Hard light applies this signed change to the actual exposure underneath.
+    // The film, the lamps and the original high-resolution grain remain in the page.
+    vec3 range = mix(max(base,vec3(.01)), max(1.-base,vec3(.01)),step(vec3(0.),delta));
+    vec3 gain = .5+.5*delta/range;
+    float alpha = smoothstep(0., .004, max(max(abs(delta.r),abs(delta.g)),abs(delta.b)));
+    gl_FragColor = vec4(clamp(gain,0.,1.),alpha);
+  }`;
+
+function createSurface(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext('webgl', {
+    antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power',
+  });
+  if (!gl) return;
+  const program = gl.createProgram();
+  const buffer = gl.createBuffer();
+  const texture = gl.createTexture();
+  if (!program || !buffer || !texture) return;
+  function compile(kind: number, source: string) {
+    const shader = gl!.createShader(kind);
+    if (!shader) return false;
+    gl!.shaderSource(shader, source);
+    gl!.compileShader(shader);
+    gl!.attachShader(program!, shader);
+    gl!.deleteShader(shader);
+    return true;
+  }
+  const dispose = () => {
+    gl.deleteBuffer(buffer);
+    gl.deleteTexture(texture);
+    gl.deleteProgram(program);
   };
-  const unlit = sample(dusk);
-  const water = sample(lit);
-  const reflections = new Float32Array(width * height);
-  const facets = new Float32Array(width * height);
-  const reach = Math.max(1, Math.round(3.2 * scale));
-  for (let y = 0; y < height; y++) {
-    const above = Math.max(0, y - reach) * width;
-    const below = Math.min(height - 1, y + reach) * width;
-    for (let x = 0; x < width; x++) {
-      const i = y * width + x;
-      const surround = (water[4 * (above + x) + 1] + water[4 * (below + x) + 1]) / 2;
-      facets[i] = smooth((water[4 * i + 1] - surround + 2.5) / 9);
-    }
-  }
-  for (let x = 0; x < width; x++) {
-    const nativeX = frame.left + (x + .5) / scale;
-    const distance = Math.min(...frame.lamps.map(lamp => Math.abs(lamp - nativeX)));
-    if (distance > 29) continue;
-    const aperture = smooth((29 - distance) / 14);
-    for (let y = 0; y < height; y++) {
-      const offset = y * width + x;
-      const i = 4 * offset;
-      // Isolate actual lamplight from the registered dusk exposure, including the breaks
-      // between the reflected crests. The small threshold rejects codec differences.
-      reflections[offset] = aperture * Math.max(0, water[i] - unlit[i] - 2);
-    }
-  }
-  const output = ctx.createImageData(width, height);
-  const strength = new Float32Array(width);
-  const lift = new Float32Array(width);
-  const stretch = new Float32Array(width);
-  const rowFade = Float32Array.from({ length: height }, (_, y) =>
-    smooth(y / (7 * scale)) * smooth((height - y - 1) / (52 * scale)));
-  const sin = new Float32Array(height);
-  const cos = new Float32Array(height);
-  const phaseX = Float32Array.from({ length: width }, (_, x) =>
-    -.0028 * x / scale + .66 * Math.sin(x / scale * .018 + .4) + .32 * Math.sin(x / scale * .033));
-  const sinX = phaseX.map(Math.sin);
-  const cosX = phaseX.map(Math.cos);
-
-  return (progress: number) => {
-    const front = -.23 + 1.48 * progress;
-    const arrival = smooth(progress / .13) * smooth((1 - progress) / .16);
-    for (let x = 0; x < width; x++) {
-      const along = x / width;
-      const phase = (along - front) / .265;
-      const crest = Math.exp(-2 * phase * phase);
-      strength[x] = arrival * crest * smooth(along / .085) * smooth((1 - along) / .10);
-      lift[x] = scale * strength[x] * (3.4 - 3.2 * phase);
-      stretch[x] = 1 / (1 + .68 * strength[x]);
-    }
-    for (let y = 0; y < height; y++) {
-      const angle = y / scale * .156 + .94 * Math.sin(y / scale * .048 + .2) - progress * 5.3;
-      sin[y] = Math.sin(angle);
-      cos[y] = Math.cos(angle);
-    }
-    const pixels = output.data;
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const index = y * width + x;
-        const i = 4 * index;
-        const opacity = strength[x] * rowFade[y];
-        pixels[i + 3] = 255 * Math.min(1, 2.45 * opacity);
-        if (pixels[i + 3] === 0) continue;
-        const slope = sin[y] * cosX[x] + cos[y] * sinX[x];
-        const sy = Math.max(0, Math.min(height - 1, y + lift[x] * rowFade[y] * slope));
-        const y0 = Math.floor(sy);
-        const next = Math.min(y0 + 1, height - 1);
-        const mix = sy - y0;
-        const a = 4 * (y0 * width + x);
-        const b = 4 * (next * width + x);
-        const reflectedY = sy * stretch[x];
-        const r0 = Math.floor(reflectedY);
-        const r1 = Math.min(height - 1, r0 + 1);
-        const stretched = reflections[r0 * width + x] * (1 - reflectedY + r0)
-          + reflections[r1 * width + x] * (reflectedY - r0);
-        const facet = facets[index];
-        const glow = opacity * ((1.68 + .40 * slope) * (.79 + .21 * facet) * stretched - .19 * reflections[index]);
-        const level = water[i + 1];
-        const shift = water[a + 1] + (water[b + 1] - water[a + 1]) * mix - level;
-        const light = (.48 + .18 * facet) * shift + (1.0 + 2.1 * facet) * slope * opacity;
-        // Paint illumination only. Hard-light keeps the underlying photograph's full
-        // resolution and grain, even where the canvas has fewer pixels than the display.
-        // Neutral gray preserves the pixel; the two gains express a change in exposure.
-        const brighten = 127.5 / Math.max(1, 255 - level);
-        const darken = 127.5 / Math.max(1, level);
-        const r = light + glow, g = light + .70 * glow, bValue = light + .42 * glow;
-        pixels[i]     = 127.5 + r * (r < 0 ? darken : brighten);
-        pixels[i + 1] = 127.5 + g * (g < 0 ? darken : brighten);
-        pixels[i + 2] = 127.5 + bValue * (bValue < 0 ? darken : brighten);
-      }
-    }
-    ctx.putImageData(output, 0, 0);
+  if (!compile(gl.VERTEX_SHADER, vertex) || !compile(gl.FRAGMENT_SHADER, fragment)) { dispose(); return; }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { dispose(); return; }
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const position = gl.getAttribLocation(program, 'corner');
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const loc = (name: string) => gl.getUniformLocation(program, name);
+  const uniforms = { size:loc('size'), reach:loc('reach'), camera:loc('camera'), phase:loc('phase'), envelope:loc('envelope') };
+  gl.uniform1i(loc('water'), 0);
+  return {
+    maxTextureEdge: Math.min(5120, gl.getParameter(gl.MAX_TEXTURE_SIZE)),
+    upload(image: HTMLCanvasElement, width: number, height: number, reach: number) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.uniform2f(uniforms.size, width, height);
+      gl.uniform1f(uniforms.reach, reach);
+    },
+    draw(camera: number, seconds: number) {
+      const intro = clamp(seconds / .78);
+      const outro = clamp((duration-seconds) / 1.06);
+      gl.uniform1f(uniforms.envelope, intro*intro*(3-2*intro)*outro*outro*(3-2*outro));
+      gl.uniform1f(uniforms.phase, clamp((seconds-.2)/3.7));
+      gl.uniform1f(uniforms.camera, camera);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    dispose,
   };
 }
 
-export function harbourSwell(el: HTMLElement, allowed: () => boolean) {
-  if (!allowed() || !('IntersectionObserver' in window)) return;
-  const lit = el.querySelector<HTMLImageElement>('img.lit');
-  const dusk = el.querySelector<HTMLImageElement>('img.dusk');
-  if (!lit || !dusk || ![lit, dusk].every(image => image.complete && image.naturalWidth > 1)) return;
-
-  const frame = matchMedia('(max-width: 760px)').matches ? shore.phone : shore.desktop;
-  const image = lit.getBoundingClientRect();
-  const holder = el.getBoundingClientRect();
-  const scale = Math.max(image.width / frame.width, image.height / frame.height);
-  const width = (frame.right - frame.left) * scale;
+export function mountWater(
+  frame: HTMLElement, travel: HTMLElement, allowed: () => boolean,
+  media: MediaQueryList[], connection?: EventTarget,
+) {
+  const image = frame.querySelector<HTMLImageElement>('img.dusk');
+  if (!image) return;
   const canvas = document.createElement('canvas');
-  canvas.className = 'harbour-water';
+  canvas.className = 'foreground-water';
   canvas.setAttribute('aria-hidden', 'true');
-  Object.assign(canvas.style, {
-    position: 'absolute', pointerEvents: 'none', mixBlendMode: 'hard-light', opacity: '0',
-    left: `${image.left - holder.left + (image.width - frame.width * scale) / 2 + frame.left * scale}px`,
-    top: `${image.top - holder.top + (image.height - frame.height * scale) / 2 + (frame.water + 2) * scale}px`,
-    width: `${width}px`, height: `${depth * scale}px`,
-  });
-  el.append(canvas);
-  let running = false;
-  let raf = 0;
+  canvas.hidden = true;
+  frame.append(canvas);
   const events = new AbortController();
-  const stop = () => {
-    cancelAnimationFrame(raf);
-    observer.disconnect();
-    events.abort();
-    canvas.remove();
-  };
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) { if (running) stop(); return; }
-    // At 320 px the water sometimes starts just inside the first fold.
-    // Save the passage until a reader can actually see the reflections.
-    if (running || entry.intersectionRatio < .55) return;
-    if (!allowed() || document.hidden) { stop(); return; }
-    let paint;
-    try { paint = paintSwell(canvas, lit, dusk, frame, width); } catch { stop(); return; }
-    if (!paint) { stop(); return; }
-    const draw = paint;
-    running = true;
-    const start = performance.now();
-    let last = -Infinity;
-    const tick = (now: number) => {
-      const time = (now - start) / duration;
-      if (time >= 1 || !allowed() || document.hidden) { stop(); return; }
-      if (now - last >= 1000 / 30 - 2) {
-        draw(Math.max(0, time));
-        canvas.style.opacity = '1';
-        last = now;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-  }, { threshold: [0, .55] });
-  observer.observe(canvas);
   const options = { signal: events.signal };
-  addEventListener('resize', () => {
-    const box = el.getBoundingClientRect();
-    if (Math.abs(box.width - holder.width) > 1 || Math.abs(box.height - holder.height) > 1) stop();
+  const time = { seconds: duration };
+  let surface: ReturnType<typeof createSurface>;
+  let wave: gsap.core.Tween | undefined;
+  let played = false;
+  let inView = false;
+  let hasTexture = false;
+  let contextLost = false;
+  let camera = 0;
+  let range = travel.getBoundingClientRect().height;
+  let registeredImage = '';
+  let registration = '';
+  let contact = 0;
+
+  const permitted = () => allowed() && !document.hidden && inView && !contextLost;
+  const paint = () => {
+    canvas.hidden = !permitted() || !hasTexture || (camera === 0 && !wave);
+    if (!canvas.hidden) surface?.draw(camera, time.seconds);
+  };
+  const stopWave = () => {
+    wave?.kill();
+    wave = undefined;
+    time.seconds = duration;
+  };
+  // Sample only the displayed strip, at its actual cover crop, from the image the
+  // browser has already fetched. This keeps 2x/3x screens sharp without a full-frame GPU texture.
+  const register = () => {
+    if (!surface || !image.complete || image.naturalWidth < 2) return false;
+    const box = frame.getBoundingClientRect(), art = image.getBoundingClientRect();
+    const isPhone = media[2].matches;
+    const plate = isPhone ? portrait : desktop;
+    // During a crop change the old decoded take can still be on screen for a frame.
+    if (Math.abs(image.naturalWidth/image.naturalHeight - plate.width/plate.height) > .02) return false;
+    const scale = Math.max(art.width/plate.width, art.height/plate.height);
+    const left = art.left-box.left + (art.width-plate.width*scale)/2;
+    const top = art.top-box.top + (art.height-plate.height*scale)/2;
+    contact = Math.max(0, Math.ceil(top+plate.waterline*scale+2));
+    const height = box.height-contact-2;
+    if (height < 2 || box.width < 2) return false;
+    const density = Math.min(devicePixelRatio || 1, 3, surface.maxTextureEdge / Math.max(box.width, height));
+    const key = [box.width, height, left, top, scale, density].join('/');
+    if (hasTexture && key === registration && image.currentSrc === registeredImage) return true;
+    const sample = document.createElement('canvas');
+    sample.width = Math.max(1, Math.round(box.width*density));
+    sample.height = Math.max(1, Math.round(height*density));
+    const ctx = sample.getContext('2d', { alpha: false });
+    if (!ctx) return false;
+    ctx.setTransform(sample.width/box.width, 0, 0, sample.height/height, 0, 0);
+    ctx.drawImage(image, left, top-contact, plate.width*scale, plate.height*scale);
+    canvas.width = sample.width;
+    canvas.height = sample.height;
+    Object.assign(canvas.style, { top: contact+'px', width: box.width+'px', height: height+'px' });
+    surface.upload(sample, box.width, height, isPhone ? 8 : 20.5);
+    sample.width = sample.height = 1;
+    registeredImage = image.currentSrc;
+    registration = key;
+    return true;
+  };
+  const update = () => {
+    if (!permitted()) { stopWave(); canvas.hidden = true; return; }
+    camera = clamp(window.scrollY / Math.max(1,range));
+    if (camera <= 0) { stopWave(); canvas.hidden = true; return; }
+    if (!surface) {
+      surface = createSurface(canvas);
+      if (!surface) { dispose(); return; }
+    }
+    try { hasTexture = register(); }
+    catch { dispose(); return; }
+    const box = frame.getBoundingClientRect();
+    if (!hasTexture || box.top+contact+8 >= innerHeight || box.bottom <= 2) { canvas.hidden = true; return; }
+    if (!played) {
+      played = true;
+      time.seconds = 0;
+      wave = gsap.to(time, { seconds: duration, duration, ease: 'none', onUpdate: paint,
+        onComplete: () => { wave=undefined; paint(); } });
+    }
+    paint();
+  };
+  const presence = new IntersectionObserver(([entry]) => { inView=entry.isIntersecting; update(); },
+    { rootMargin: '0px', threshold: [0,.02,.1,.2,.4,.6,.8,1] });
+  const position = new IntersectionObserver(update, { threshold: thresholds });
+  const geometry = new ResizeObserver(() => { range=travel.getBoundingClientRect().height; update(); });
+  function dispose() {
+    stopWave();
+    presence.disconnect();
+    position.disconnect();
+    geometry.disconnect();
+    events.abort();
+    surface?.dispose();
+    canvas.remove();
+  }
+  presence.observe(frame);
+  position.observe(travel);
+  geometry.observe(frame);
+  geometry.observe(image);
+  geometry.observe(travel);
+  image.addEventListener('load', update, options);
+  for (const setting of [...media, connection]) setting?.addEventListener('change', update, options);
+  document.addEventListener('visibilitychange', update, options);
+  window.addEventListener('pageshow', update, options);
+  window.addEventListener('pagehide', event => { if (!event.persisted) dispose(); else { stopWave(); canvas.hidden=true; } }, options);
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    contextLost = true;
+    hasTexture = false;
+    stopWave();
+    canvas.hidden = true;
   }, options);
-  addEventListener('pagehide', stop, options);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); }, options);
+  canvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    surface = undefined;
+    update();
+  }, options);
 }

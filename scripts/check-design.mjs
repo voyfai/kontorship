@@ -294,6 +294,9 @@ if (run('G3') || run('G4')) {
       locks['name stage top / H2 cap line'] = d(R('.name .cloth__stage'), R('#name-h'), 'y', 'y');
       const nightEnd = R('.how__night'), spread = R('.pool-spread');
       const gainsChapter = R('#member-gains'), gainsHeading = R('#member-gains .gains-heading'), gainsEnd = R('#member-gains .gains');
+      const gainsGround = getComputedStyle(document.querySelector('#member-gains')).backgroundColor;
+      const headingGround = getComputedStyle(document.querySelector('#member-gains .gains-heading')).backgroundColor;
+      locks['Member gains heading shares chapter ground'] = Number(headingGround !== gainsGround && headingGround !== 'rgba(0, 0, 0, 0)');
       const portalStart = R('#member-portal'), portalTitle = R('#portal-h'), portalSpread = R('#member-portal > .wrap');
       const spacingTokens = getComputedStyle(document.documentElement);
       const interval = parseFloat(spacingTokens.getPropertyValue('--s-sec'));

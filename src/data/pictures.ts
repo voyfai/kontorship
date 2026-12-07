@@ -1,9 +1,9 @@
 // The pictures, prepared at build time with astro:assets (sharp): AVIF and WebP at fixed widths.
 import { getImage } from 'astro:assets';
-import heroDeskDusk from '../assets/pictures/k01-a-dusk-take7.webp';
-import heroDeskLit from '../assets/pictures/k01-b-lit-take7.webp';
-import heroPhoneDusk from '../assets/pictures/k02-a-dusk-take5.webp';
-import heroPhoneLit from '../assets/pictures/k02-b-lit-take6.webp';
+import heroDeskDusk from '../assets/pictures/k01-a-dusk-take8.png';
+import heroDeskLit from '../assets/pictures/k01-b-lit-take8.png';
+import heroPhoneDusk from '../assets/pictures/k02-a-dusk-take7.png';
+import heroPhoneLit from '../assets/pictures/k02-b-lit-take7.png';
 import doorDusk from '../assets/pictures/k03-dusk-take3.webp';
 import quayDeskDusk from '../assets/pictures/k04-a-dusk-take6.webp';
 import quayDeskLit from '../assets/pictures/k04-b-lit-take6.webp';
@@ -12,12 +12,16 @@ import quayPhoneLit from '../assets/pictures/k04-m-b-lit-take5.webp';
 import officeDusk from '../assets/pictures/k08-office-take4.webp';
 import harbourDesktop from '../assets/pictures/k11-harbour-take7.webp';
 import harbourPhone from '../assets/pictures/k11-m-harbour-take6.webp';
-import emptyBerth from '../assets/pictures/k12-empty-berth-take5.webp';
+import foundingLetter from '../assets/pictures/n2-letter-take4.png';
+import foundingLetterPhone from '../assets/pictures/n2-m-letter-take1.png';
+import emptyBerth from '../assets/pictures/k12-empty-berth-take6.png';
+import emptyBerthPhone from '../assets/pictures/k12-m-empty-berth-take1.png';
 
-import filmDesktopWebm from '../assets/pictures/m0-v5-desktop.webm?url';
-import filmDesktopMp4 from '../assets/pictures/m0-v5-desktop.mp4?url';
-import filmPhoneWebm from '../assets/pictures/m0-v6-phone.webm?url';
-import filmPhoneMp4 from '../assets/pictures/m0-v6-phone.mp4?url';
+// Browser encodes of the new registered lamp film, with BT.709 primaries and the sRGB transfer.
+import filmDesktopWebm from '../assets/pictures/m0-v7-desktop-web.webm?url';
+import filmDesktopMp4 from '../assets/pictures/m0-v7-desktop-web.mp4?url';
+import filmPhoneWebm from '../assets/pictures/m0-v7-phone-web.webm?url';
+import filmPhoneMp4 from '../assets/pictures/m0-v7-phone-web.mp4?url';
 
 export interface Take {
   dusk: ImageMetadata;
@@ -30,7 +34,7 @@ export interface FilmSources {
 }
 
 export const pictures = {
-  /** K01 uses the approved Take 3 composition, 3840 × 1707. The dusk, lit and film plates share one registration. */
+  /** K01 keeps the approved composition. Both stills and the film share one registration. */
   heroDesktop: { dusk: heroDeskDusk, lit: heroDeskLit } satisfies Take,
   /** K02, native 9:16 phone hero. */
   heroPhone: { dusk: heroPhoneDusk, lit: heroPhoneLit } satisfies Take,
@@ -43,7 +47,10 @@ export const pictures = {
   office: officeDusk,
   harbourDesktop,
   harbourPhone,
+  letter: foundingLetter,
+  letterPhone: foundingLetterPhone,
   berth: emptyBerth,
+  berthPhone: emptyBerthPhone,
 };
 
 /** The stern's position in K01 Take 3, as a share of the frame width. */
@@ -52,6 +59,10 @@ export const HERO_STERN = 0.7247;
 /** DESIGN.md (Pictures): the delivery widths. A file is never scaled up past its own width. */
 export const WIDTHS = [640, 960, 1280, 1920, 2560, 3840];
 export const QUALITY = { avif: 55, webp: 70 } as const;
+const detailedSources = new Set([
+  heroDeskDusk, heroDeskLit, heroPhoneDusk, heroPhoneLit,
+  foundingLetter, foundingLetterPhone, emptyBerth, emptyBerthPhone,
+].map(image => image.src));
 
 export interface Sources {
   avif: string; // srcset
@@ -75,14 +86,15 @@ export function sources(img: ImageMetadata, widths: number[] = WIDTHS): Promise<
       const set = async (format: 'avif' | 'webp') => {
         const out = await Promise.all(ws.map((width) => {
           // Keep the full-height container-door plate within 120 KB at its native resolution.
-          const quality = format === 'avif' && img.src === pictures.door.src && width === img.width ? 48 : QUALITY[format];
+          const quality = format === 'avif' && img.src === pictures.door.src && width === img.width ? 48 : qualities[format];
           return getImage({ src: img, width, format, quality });
         }));
         return out.map((o, i) => `${o.src} ${ws[i]}w`).join(', ');
       };
+      const qualities = detailedSources.has(img.src) ? { avif: 62, webp: 82 } : QUALITY;
       const [avif, webp] = await Promise.all([set('avif'), set('webp')]);
       const mid = ws[Math.floor((ws.length - 1) / 2)];
-      const src = (await getImage({ src: img, width: mid, format: 'webp', quality: QUALITY.webp })).src;
+      const src = (await getImage({ src: img, width: mid, format: 'webp', quality: qualities.webp })).src;
       return { avif, webp, src, width: img.width, height: img.height };
     })();
     cache.set(key, hit);
@@ -94,12 +106,12 @@ export function sources(img: ImageMetadata, widths: number[] = WIDTHS): Promise<
 // On an unusually wide desktop, account for the width needed on either side of the stern.
 const heroMeasure = 'min(1184px, 100vw - 2 * clamp(24px, 13.6vw - 67px, 128px))';
 export const HERO = {
-  deskWidths: [1600, 2048, 2560, 3200, 3840],
-  phoneWidths: [640, 960, 1280, 1440],
-  deskSizes: `max(1575px, 243svh, (100vw + ${heroMeasure}) / ${2 * HERO_STERN}, (100vw - ${heroMeasure}) / ${2 * (1 - HERO_STERN)})`,
+  deskWidths: [1600, 2240, 2720, 3520, 4096, 4608, 5376, 6144, 7168, 7680],
+  phoneWidths: [480, 640, 960, 1120, 1280, 1440, 1600, 1800],
+  deskSizes: `max(1575px, 243vh, (100vw + ${heroMeasure}) / ${2 * HERO_STERN}, (100vw - ${heroMeasure}) / ${2 * (1 - HERO_STERN)})`,
   // vh, not svh: Chromium's preload scanner reads svh before the viewport meta applies and fetches
   // a second, wider file on phones (measured: 1440 w and 640 w at 1x). vh gives one fetch.
-  phoneSizes: 'max(100vw, 360px, 61vh)',
+  phoneSizes: 'max(100vw, 302px, 48.4vh)',
   phoneMedia: '(max-width: 760px)',
   deskMedia: '(min-width: 761px)',
   film: {

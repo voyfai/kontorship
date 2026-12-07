@@ -11,14 +11,15 @@ interface Props {
   /** The rendered width, as a sizes attribute, e.g. "(max-width: 760px) calc(100vw - 48px), 482px". */
   sizes: string;
   widths?: number[];
+  phoneWidths?: number[];
   phoneSizes?: string;
   eager?: boolean;
   as?: 'div' | 'figure';
   class?: string;
   [attr: string]: unknown;
 }
-const { src, phone, alt, sizes, phoneSizes = sizes, widths = WIDTHS, eager = false, as: Tag = 'div', class: cls, ...rest } = Astro.props;
-const [s, p] = await Promise.all([sources(src, widths), phone && sources(phone)]);
+const { src, phone, alt, sizes, phoneSizes = sizes, widths = WIDTHS, phoneWidths = WIDTHS, eager = false, as: Tag = 'div', class: cls, ...rest } = Astro.props;
+const [s, p] = await Promise.all([sources(src, widths), phone && sources(phone, phoneWidths)]);
 ---
 <Tag class:list={['pic', cls]} {...rest}>
   <picture>

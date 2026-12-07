@@ -464,6 +464,8 @@ p, .trim, .t-body, .body { --trim-t: 0.485; --trim-b: 0.435; }
   transition: opacity var(--d2) linear;
 }
 .pic.film-ended .lit { transition: none; }
+/* The film leaves over the lit still it ends on (LightPair.astro). */
+.pic.film-ended .film { transition: opacity var(--d3) var(--ease-light); }
 .pic.is-film .film {
   opacity: 1;
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks the password gate on a gated build (scripts/gate.mjs) served at --url.
-//   node scripts/check-gate.mjs --url http://127.0.0.1:4770/ --password kontor [--plain ../gate-plain] [--engines chromium,webkit,firefox]
+//   node scripts/check-gate.mjs --url http://127.0.0.1:4770/ --password "<test password>" [--plain ../gate-plain] [--engines chromium,webkit,firefox]
 // --plain is the same site built without the gate: unlocked pages must equal it byte for byte.
 // Works against https://kontorship.com/ too (then leave out --plain, or point it at a matching build).
 import { chromium, webkit, firefox } from 'playwright';

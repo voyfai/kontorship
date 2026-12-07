@@ -28,7 +28,7 @@ import { site } from '../data/site';
     --gains-title-padding: clamp(24px, 2.4vw, 35px);
     --gains-title-gap: clamp(26px, 4vw, 62px);
   }
-  .gains-heading { background: var(--night-surface); padding-block: var(--gains-title-padding); }
+  .gains-heading { padding-block: var(--gains-title-padding); }
   .gains {
     --plate-ground: var(--night);
     display: flex;
@@ -117,6 +117,9 @@ import { site } from '../data/site';
     .gain { transition: flex-grow var(--d3) var(--ease); }
     .gain-copy { transition: opacity var(--d2) ease-out var(--description-delay, 0ms), visibility 0s var(--description-delay, 0ms); }
   }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .gain-art { translate: 0 var(--gain-drift, 0px); }
+  }
   @media (max-width: 999px) {
     .gains { flex-direction: column; }
     .gain {
@@ -139,7 +142,7 @@ import { site } from '../data/site';
     .gains[data-preview] .gain:not(.is-preview) .gain-copy { display: none; }
   }
   @media (forced-colors: active) {
-    .gains-heading { background: Canvas; }
+    .gains-chapter { background: Canvas; }
     .gains-heading h2, .gain h3, .gain-copy { color: CanvasText; }
     .gains, .gain + .gain { border-color: CanvasText; }
     .gain input { forced-color-adjust: none; color: CanvasText; --indicator-edge: CanvasText; }
@@ -152,7 +155,48 @@ import { site } from '../data/site';
     const panels = [...group.querySelectorAll<HTMLElement>('.gain')];
     const compact = matchMedia('(max-width: 999px)');
     const canHover = matchMedia('(hover: hover)');
+    const allowMotion = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
     let preview: HTMLElement | null = null;
+    let playing: HTMLElement | null = null;
+    let onScreen = false;
+    let frame = 0;
+    let lastDrift = 0;
+
+    function syncDrawing() {
+      const current = preview ?? group.querySelector<HTMLElement>('.gain:has(input:checked)');
+      const next = onScreen && allowMotion.matches ? current : null;
+      if (next === playing) return;
+      playing?.removeAttribute('data-gain-playing');
+      next?.setAttribute('data-gain-playing', '');
+      playing = next;
+    }
+
+    function updateDepth() {
+      frame = 0;
+      const bounds = group.getBoundingClientRect();
+      const centre = (bounds.top + bounds.bottom) / 2;
+      const offset = (centre - innerHeight / 2) / Math.max(1, innerHeight / 2);
+      const drift = Math.round(Math.max(-1, Math.min(1, offset)) * (compact.matches ? 3 : 8) * 10) / 10;
+      if (drift === lastDrift) return;
+      group.style.setProperty('--gain-drift', `${drift}px`);
+      lastDrift = drift;
+    }
+
+    function queueDepth() {
+      if (onScreen && allowMotion.matches && !frame) frame = requestAnimationFrame(updateDepth);
+    }
+
+    function syncMotion() {
+      syncDrawing();
+      if (onScreen && allowMotion.matches) {
+        queueDepth();
+        return;
+      }
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      lastDrift = 0;
+      group.style.removeProperty('--gain-drift');
+    }
 
     function showPreview(panel: HTMLElement | null) {
       if (panel === preview) return;
@@ -160,6 +204,7 @@ import { site } from '../data/site';
       panel?.classList.add('is-preview');
       group.toggleAttribute('data-preview', !!panel);
       preview = panel;
+      syncDrawing();
     }
 
     // Reflow can move the panel boundary under a stationary mouse.
@@ -172,9 +217,18 @@ import { site } from '../data/site';
     const clearPreview = () => showPreview(null);
     group.addEventListener('pointerleave', clearPreview);
     group.addEventListener('keydown', clearPreview);
-    group.addEventListener('change', clearPreview);
-    compact.addEventListener('change', clearPreview);
+    group.addEventListener('change', () => { clearPreview(); syncMotion(); });
+    compact.addEventListener('change', () => { clearPreview(); syncMotion(); });
     canHover.addEventListener('change', clearPreview);
+    allowMotion.addEventListener('change', syncMotion);
+    addEventListener('scroll', queueDepth, { passive: true });
+    addEventListener('resize', queueDepth, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        syncMotion();
+      }, { rootMargin: '-56px 0px -14% 0px' }).observe(group);
+    }
 
     function selectFragment() {
       const panel = panels.find(item => item.id === location.hash.slice(1));
@@ -182,6 +236,7 @@ import { site } from '../data/site';
       if (!panel || !input) return;
       showPreview(null);
       input.checked = true;
+      syncMotion();
     }
     selectFragment();
     addEventListener('hashchange', selectFragment);
