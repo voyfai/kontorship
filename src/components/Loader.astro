@@ -143,6 +143,7 @@ const firstLate = boxes.findIndex((b) => b.late);
     const wait = (ms) => new Promise((done) => setTimeout(done, ms));
     const LIGHT = 'cubic-bezier(.45,0,.25,1)', HOUSE = 'cubic-bezier(.14,.875,.33,.915)';
     const phone = matchMedia('(max-width: 760px)').matches;
+    const folio = word?.closest('.folio-name');
     const timing = phone
       ? {
           loadLimit: 660, firstBox: 50, boxStep: 10, boxLand: 160, lastTier: 150,
@@ -150,7 +151,7 @@ const firstLate = boxes.findIndex((b) => b.late);
         }
       : {
           loadLimit: 3500, firstBox: 80, boxStep: 16, boxLand: 260, lastTier: 200,
-          merge: 300, beforeWipe: 240, wipe: 400, flight: 700, lift: 250, word: 480,
+          merge: 300, beforeWipe: 240, wipe: 400, flight: folio ? 600 : 700, lift: 250, word: folio ? 400 : 480,
         };
     const CLEAR = 8, held = Number(el.dataset.held), late = el.querySelectorAll('.box.late').length;
     el.style.setProperty('--first-box', `${timing.firstBox}ms`);

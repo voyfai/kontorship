@@ -223,4 +223,11 @@ const webAddress = new URL(site.url).hostname;
     .print-sheet-stage { aspect-ratio: .95; }
     .print-flyer-fold, .print-agreement-stack { width: 64%; }
   }
+  @media (max-width: 420px) {
+    .print-parties {
+      grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+      padding-block-end: 3cqw;
+    }
+    .print-parties dt { min-height: 2lh; }
+  }
 </style>
