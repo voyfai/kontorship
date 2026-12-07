@@ -120,7 +120,8 @@ const DuskFrame = trigger === 'view' && !eager ? 'noscript' : Fragment;
   const connection = (navigator as Navigator & {
     connection?: EventTarget & { saveData?: boolean; effectiveType?: string };
   }).connection;
-  const allowHarbourMotion = () => !reduce.matches && !forced.matches && !connection?.saveData
+  const allowWaterMotion = () => !reduce.matches && !forced.matches && !connection?.saveData;
+  const allowHarbourMotion = () => allowWaterMotion()
     && (!connection?.effectiveType || connection.effectiveType === '4g');
   // Run the opening shot as the paper lifts, so its early light cues are visible
   // even when a first visit used the house-mark animation.
@@ -144,14 +145,14 @@ const DuskFrame = trigger === 'view' && !eager ? 'noscript' : Fragment;
     if (!travel || !('IntersectionObserver' in window) || !('ResizeObserver' in window)) return;
     let requested = false;
     const wake = () => {
-      if (requested || !allowHarbourMotion() || document.hidden || scrollY < 1) return;
+      if (requested || !allowWaterMotion() || document.hidden || scrollY < 1) return;
       const frame = el.getBoundingClientRect();
       if (frame.bottom <= 0 || frame.top >= innerHeight) return;
       requested = true;
       observer.disconnect();
       listeners.abort();
-      void import('../scripts/harbour-water').then(({ mountWater }) =>
-        mountWater(el, travel, allowHarbourMotion, [reduce, forced, phone], connection),
+      void Promise.all([import('../scripts/harbour-water'), openingLifts()]).then(([{ mountWater }]) =>
+        mountWater(el, travel, allowWaterMotion, [reduce, forced, phone], connection),
       ).catch(() => { /* The HTML photograph is the complete view. */ });
     };
     const observer = new IntersectionObserver(wake, { threshold: [0, .5, .99, 1] });
@@ -162,6 +163,7 @@ const DuskFrame = trigger === 'view' && !eager ? 'noscript' : Fragment;
     for (const setting of [reduce, forced, connection]) setting?.addEventListener('change', wake, options);
     document.addEventListener('visibilitychange', wake, options);
     window.addEventListener('pageshow', wake, options);
+    window.addEventListener('scroll', wake, { ...options, passive: true });
   }
 
   const playHero = async (el: HTMLElement) => {
@@ -274,10 +276,11 @@ const DuskFrame = trigger === 'view' && !eager ? 'noscript' : Fragment;
     else addEventListener('load', fn, { once: true });
   };
 
+  const hero = document.getElementById('hero-pic');
+  if (hero) watchWater(hero);
   afterLoad(() => {
     const pairs = Array.from(document.querySelectorAll<HTMLElement>('[data-light]'));
     for (const el of pairs.filter((p) => p.dataset.light === 'load')) {
-      if (el.id === 'hero-pic') watchWater(el);
       void playHero(el);
     }
     const onView = pairs.filter((p) => p.dataset.light === 'view');

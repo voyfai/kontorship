@@ -31,12 +31,12 @@ const fragment = `
     float angle = distance*36. + .58*sin(uv.x*9.);
     float slope = sin(angle)+.18*sin(1.86*angle+1.);
     float swell = envelope*packet*smoothstep(0., .135,uv.y);
-    float refraction = min(5.1, size.y*.017)*swell*slope;
+    float refraction = min(8.5, size.y*.032)*swell*slope;
     vec2 shift = camera*vec2(reach*(.07*depth+.93*depth*depth), .118*reach*depth*depth);
     shift += refraction*vec2(.36, 1.);
     vec3 base = texture2D(water, uv).rgb;
     vec3 displaced = texture2D(water, uv + shift*edge*nearEdge/size).rgb;
-    vec3 light = swell*(.014*cos(angle)+.005)*(.58+base*1.45);
+    vec3 light = swell*(.024*cos(angle)+.007)*(.58+base*1.45);
     vec3 delta = (displaced-base+light)*contact*nearEdge;
     // Hard light applies this signed change to the actual exposure underneath.
     // The film, the lamps and the original high-resolution grain remain in the page.
@@ -95,10 +95,10 @@ function createSurface(canvas: HTMLCanvasElement) {
       gl.uniform1f(uniforms.reach, reach);
     },
     draw(camera: number, seconds: number) {
-      const intro = clamp(seconds / .78);
+      const intro = clamp(seconds / .52);
       const outro = clamp((duration-seconds) / 1.06);
       gl.uniform1f(uniforms.envelope, intro*intro*(3-2*intro)*outro*outro*(3-2*outro));
-      gl.uniform1f(uniforms.phase, clamp((seconds-.2)/3.7));
+      gl.uniform1f(uniforms.phase, clamp((seconds-.12)/3.7));
       gl.uniform1f(uniforms.camera, camera);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },

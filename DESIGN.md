@@ -249,7 +249,8 @@ The name section contains one piece of undyed wool on harbour night. In the vers
 - **Hover and press**: the primary button floods amber from its foot in 480 ms with ink text; press is 110 ms. The hero link's ink line draws over its amber thread in 480 ms. Nav links draw a 1 px ink underline in 480 ms. Footer links change underline colour in 260 ms.
 - **Focus**: instant. 2 px ink outline, 3 px offset (4 px on fields), 2 px radius. Never amber.
 - **Reduced motion**: opacity only, 200 ms, no translation; the light shown lit; the cloth as its still; nav transitions instant.
-- Never: parallax, pinning, scroll-scrubbed timelines, smooth-scroll libraries (no Lenis), Ken Burns, marquees, cursor followers, counters, loaders or gates other than the opening, loops other than the cloth.
+- **Hero foreground water.** On the first scroll, one swell travels through the near water for 4.12 s. Travel tapers to zero at the hull. The maximum stays at 20.5 px on desktop and 8 px on phones. Reduced motion, forced colours and Save-Data use the still.
+- Never: parallax outside the hero foreground water, pinning, scroll-scrubbed timelines, smooth-scroll libraries (no Lenis), Ken Burns, marquees, cursor followers, counters, loaders or gates other than the opening, loops other than the cloth.
 
 ## Pictures
 
