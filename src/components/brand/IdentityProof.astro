@@ -16,12 +16,12 @@ const wordHeight = wordWidth * 904 / 4944;
 const halfHeight = wordHeight / 2;
 ---
 <section class="reference-section" id="logo" aria-labelledby="logo-title">
-  <div class="section-head">
+  <div class="section-head" data-brand-beat="intro">
     <h2 id="logo-title">{copy.title}</h2>
     <p class="lead">{copy.lead}</p>
   </div>
   <div class="masters" aria-label={copy.drawing}>
-    <figure class="master">
+    <figure class="master" data-brand-beat="proof">
       <div class="master-art mark-art">
         <svg viewBox="-620 -530 2840 2660" aria-hidden="true">
           <g class="guide-lines">
@@ -40,7 +40,7 @@ const halfHeight = wordHeight / 2;
         <p>{copy.cut}</p><p>{copy.markSpace}</p>
       </figcaption>
     </figure>
-    <figure class="master">
+    <figure class="master" data-brand-beat="proof" data-brand-follow>
       <div class="master-art word-art">
         <svg viewBox="0 0 320 172" aria-hidden="true">
           <g class="guide-lines">
@@ -58,7 +58,7 @@ const halfHeight = wordHeight / 2;
     </figure>
   </div>
   <div class="handling">
-    <div class="handling-rules">
+    <div class="handling-rules" data-brand-beat="proof">
       <div><h3>{copy.actual}</h3>
         <dl class="handling-list">
           <div><dt><Mark class="working-square" /><Wordmark class="working-word" /></dt><dd>{copy.regular}<small>{copy.normal}</small></dd></div>
@@ -72,7 +72,7 @@ const halfHeight = wordHeight / 2;
         </dl>
       </div>
     </div>
-    <figure class="member-example" id="letter" aria-label={letter.specimen}>
+    <figure class="member-example" id="letter" aria-label={letter.specimen} data-brand-beat="proof" data-brand-follow>
       <div class="member-desk">
         <PictureSlot
           class="letter-photo"
@@ -93,14 +93,14 @@ const halfHeight = wordHeight / 2;
   </div>
 </section>
 <section class="reference-section" id="colour" aria-labelledby="colour-title">
-  <div class="section-head"><h2 id="colour-title">{color.title}</h2><p class="lead">{color.lead}</p></div>
+  <div class="section-head" data-brand-beat="intro"><h2 id="colour-title">{color.title}</h2><p class="lead">{color.lead}</p></div>
   <div class="colour-book">
-    <div class="paper-leaf">
+    <div class="paper-leaf" data-brand-beat="proof">
       <div class="print-head"><span>{color.paper}</span><span>{color.paperHex}</span></div>
       <div class="colour-character"><Mark class="ink-sample" /><span>{color.ink}<small>{color.inkHex}</small></span></div>
       <div class="colour-reading" data-contrast="ink-paper"><span>{color.paperPair}</span><span>{color.paperRatio}</span></div>
     </div>
-    <div class="navy-leaf night">
+    <div class="navy-leaf night" data-brand-beat="proof" data-brand-follow>
       <div class="print-head"><span>{color.navy}</span><span>{color.navyHex}</span></div>
       <div class="colour-character"><span class="signal" data-contrast="amber-navy" aria-hidden="true"></span><span>{color.amber}<small>{color.amberHex}</small></span></div>
       <div class="colour-reading" data-contrast="paper-navy"><span>{color.nightPair}</span><span>{color.nightRatio}</span></div>

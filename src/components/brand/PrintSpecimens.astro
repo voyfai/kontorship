@@ -11,7 +11,7 @@ const webAddress = new URL(site.url).hostname;
 ---
 
 <section class="print-chapter reference-section" id="print" data-nav-chapter="print" aria-labelledby="print-title">
-  <div class="section-head">
+  <div class="section-head" data-brand-beat="intro">
     <h2 id="print-title">{print.title}</h2>
     <p class="lead">{print.lead}</p>
   </div>
@@ -26,7 +26,7 @@ const webAddress = new URL(site.url).hostname;
         <span class="print-address">{webAddress}</span>
       </div>
     </div>
-    <figcaption class="print-caption"><h3>{print.card}</h3><p>{print.cardCaption}</p></figcaption>
+    <figcaption class="print-caption" data-brand-beat="note"><h3>{print.card}</h3><p>{print.cardCaption}</p></figcaption>
   </figure>
 
   <div class="print-documents">
@@ -43,11 +43,11 @@ const webAddress = new URL(site.url).hostname;
           </div>
         </div>
       </div>
-      <figcaption class="print-caption"><h3>{print.flyer}</h3><p>{print.flyerCaption}</p></figcaption>
+      <figcaption class="print-caption" data-brand-beat="note"><h3>{print.flyer}</h3><p>{print.flyerCaption}</p></figcaption>
     </figure>
 
     <figure>
-      <div class="print-sheet-stage print-agreement-stage" data-brand-arrival="sheet">
+      <div class="print-sheet-stage print-agreement-stage" data-brand-arrival="sheet" data-brand-follow>
         <div class="print-agreement-stack">
           <div class="print-agreement">
             <header><Mark class="agreement-mark" /><span>{print.specimen}</span></header>
@@ -60,7 +60,7 @@ const webAddress = new URL(site.url).hostname;
           </div>
         </div>
       </div>
-      <figcaption class="print-caption"><h3>{print.agreement}</h3><p>{print.agreementCaption}</p></figcaption>
+      <figcaption class="print-caption" data-brand-beat="note" data-brand-follow><h3>{print.agreement}</h3><p>{print.agreementCaption}</p></figcaption>
     </figure>
   </div>
 </section>
@@ -201,17 +201,18 @@ const webAddress = new URL(site.url).hostname;
   .print-agreement-footer { margin-top: auto; border-top: 1px solid var(--line); padding-top: 4cqw; }
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .brand-arrived .print-card-front { --from: -.55rem .32rem; }
-    .brand-arrived .print-card-back { --from: .55rem -.24rem; animation-delay: 120ms; }
+    .brand-arrived .print-card-back { --from: .55rem -.24rem; --brand-delay: var(--stagger); }
     .brand-arrived :is(.print-flyer-fold, .print-agreement-stack) { --from: 0 .45rem; }
     .brand-arrived :is(.print-card-front, .print-card-back, .print-flyer-fold, .print-agreement-stack) {
       animation-name: register-stock;
       animation-duration: var(--d4);
+      animation-delay: var(--brand-delay, 0ms);
       animation-timing-function: var(--ease);
       animation-fill-mode: backwards;
     }
     @keyframes register-stock {
-      from { translate: var(--from); }
-      to { translate: 0 0; }
+      from { opacity: .46; translate: var(--from); }
+      to { opacity: 1; translate: 0 0; }
     }
   }
   @media (max-width: 760px) {

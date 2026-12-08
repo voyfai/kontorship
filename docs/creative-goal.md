@@ -188,3 +188,7 @@ Later on 7 December, after the site went live behind the password page, the owne
 The business cards, founding-seat flyer and membership agreement sit at the end of Design reference, before the founding-seat conclusion. The yearly meeting sits between the wool and Design reference. The selected conference retouch resolves the three faces behind the lectern while keeping the photograph's aperture and light. The lectern wordmark and the programme k-square use the original vectors. The programme projection follows the retouched cover. The image is captioned as a concept.
 
 The page uses one entrance for each selected artwork. The enlarged marks align, the conference image opens at its top edge, and the print pieces settle on their mountboard and sheets. The captions and examples hold their reading position. The cover and the requested A17 interaction keep their own pacing.
+
+## Brand reading sequence
+
+The owner asked for the content to appear progressively and direct the eye as the page unfolds. The cover establishes the two sides of A17 in one view. As the reader continues, a title introduces each spread before the examples and their captions come into view. The arrow shows the move from loose initial to the k-square. The colour spread gives the dock photograph the first look, then lets the receipt's amber point resolve. The conference uses the approved photograph with both exact marks printed into the image. Its frame opens once. Printed matter ends Design reference in the order the pieces are read. The page comes to rest between these moments.

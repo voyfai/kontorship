@@ -7,7 +7,7 @@ const {clip,number} = Astro.props;
 const {play,pause,again} = site.brand.motion;
 ---
 <figure data-motion-clip>
-  <div class="motion-frame">
+  <div class="motion-frame" data-brand-beat="proof" data-brand-follow={number>1 || undefined}>
   <video id={`motion-clip-${number}`} controls muted playsinline preload="none" poster={`/brand-motion/${number}.webp`} aria-label={clip.title} aria-describedby={`clip-note-${number}`}>
     <source src={`/brand-motion/${number}.mp4`} type="video/mp4"/>
   </video>

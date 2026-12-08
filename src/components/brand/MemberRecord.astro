@@ -6,7 +6,7 @@ const copy = site.brand.type;
 const bookingSlip = copy.views[0].rows;
 const fields = ['reference', 'lane', 'load'] as const;
 ---
-<div class="portal-specimen" id="records">
+<div class="portal-specimen" id="records" data-brand-beat="proof" data-brand-follow>
   <div class="print-head"><span class="issuer"><Mark />{copy.portal}</span><span>{copy.specimen}</span></div>
   <fieldset class="record-views"><legend class="vh">{copy.portal}</legend>
     {copy.views.map((view, i) => <label><input type="radio" name="brand-view" value={i} aria-label={view.label} checked={i === 1} aria-controls={`record-view-${i}`}/><span>{view.label}</span></label>)}

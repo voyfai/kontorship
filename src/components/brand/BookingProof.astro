@@ -31,7 +31,7 @@ const slotRoof = outline([[0,0,height],[length,0,height],[length,width,height],[
   data-announcement={copy.announcement} data-reset-announcement={copy.resetAnnouncement}
   data-before={copy.before} data-after={copy.after} data-pooling={copy.pooling} data-returning={copy.returning}>
   <div class="booking-spread">
-    <div class="carrier-copy night">
+    <div class="carrier-copy night" data-brand-beat="proof">
       <div class="print-head"><span>{copy.carrier}</span><span>{copy.label}</span></div>
       <h3>{copy.carrierTitle}</h3>
       <svg class="booking-engraving" viewBox="0 0 714 255" aria-hidden="true" focusable="false">
@@ -54,7 +54,7 @@ const slotRoof = outline([[0,0,height],[length,0,height],[length,width,height],[
         <span class="pool-destination"><FourPosts inline size={12} state="held" /><span data-slot-start>{copy.destination}</span><span data-slot-end hidden>{copy.receipt}</span></span>
       </div>
     </div>
-    <div class="member-copy">
+    <div class="member-copy" data-brand-beat="proof" data-brand-follow>
       <PictureSlot class="office-window" src={pictures.office} widths={[384,640,960]} sizes="(max-width:760px) 100vw, 35vw" alt="" />
       <div class="ledger-slip">
         <div class="print-head"><span>{copy.member}</span><span>{copy.label}</span></div>

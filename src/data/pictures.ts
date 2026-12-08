@@ -16,7 +16,7 @@ import foundingLetter from '../assets/pictures/n2-letter-take4.png';
 import foundingLetterPhone from '../assets/pictures/n2-m-letter-take1.png';
 import emptyBerth from '../assets/pictures/k12-empty-berth-take6.png';
 import emptyBerthPhone from '../assets/pictures/k12-m-empty-berth-take1.png';
-import brandConference from '../assets/brand/annual-conference-take9.png';
+import brandConference from '../assets/brand/annual-conference-take10.png';
 
 // Browser encodes of the new registered lamp film, with BT.709 primaries and the sRGB transfer.
 import filmDesktopWebm from '../assets/pictures/m0-v7-desktop-web.webm?url';

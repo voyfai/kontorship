@@ -45,7 +45,9 @@ Apply these checks when designing, implementing or reviewing the site, including
 ## Founder’s brand page
 
 - Close Design reference with Printed matter. Use one amber point beside the founding-seat line on the flyer. Keep the conference caption explicit that the scene is a concept, inspect faces at native size, and fit the original artwork to both photographed surfaces.
-- Let the enlarged trading-post marks, conference aperture and print pieces settle once on scroll. Keep type and the photographic artwork in register, with the finished state immediately available on linked arrival and with reduced motion.
+- Treat the conference lettering as matte ink on the lectern and programme. Keep the approved faces and crop, and check the printed mark against the four corners of each surface.
+- Fill the booking reset square in the same ink as the play triangle. Check the centre pixel on the dark panel and with forced colours.
+- Give each Brand spread a clear reading order. Lead with the chapter title, bring in its example and leave the caption time to be read. Let the enlarged trading-post marks, conference aperture and print pieces settle once. Show the finished state immediately on direct links, fast scrolls, keyboard focus and with reduced motion.
 
 - Show the opening screen to a reader who has had no briefing. Ask what members pool, what stays theirs, what decision a founder is considering, then which visible evidence supports that reading. Check the same commercial distinction at phone width before the first gesture.
 - Check logo construction against the original paths at actual working sizes. Identify proposed minimum sizes and clear space for owner review. Keep a member’s customer record visible while its booking joins the carrier volume.

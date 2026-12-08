@@ -542,45 +542,70 @@
 .meeting-copy .lead { max-width: 28ch; margin-block-start: var(--title-copy-space); }
 .meeting-visual { position: relative; }
 .meeting-chapter .meeting-photo { aspect-ratio: 3 / 2; background: var(--surface); }
-.meeting-stage-wordmark, .meeting-program-mark {
-  position: absolute;
-  height: auto;
-  color: var(--paper);
-  opacity: .88;
-  pointer-events: none;
-}
-/* Register the artwork to the lectern inset and programme in the full 3:2 photograph. */
-.meeting-stage-wordmark {
-  top: 70.21%;
-  left: 24.45%;
-  width: 11.72%;
-  transform: skewY(-4.65deg);
-  transform-origin: top left;
-}
-.meeting-program-mark {
-  /* A centred 22 mm square on an A5 landscape cover, registered to the retouched plate. */
-  top: 87.3453%;
-  left: 79.8117%;
-  width: 1.0204%;
-  opacity: .82;
-  transform: matrix(1, .15393, -.50670, .51149, 0, 0);
-  transform-origin: top left;
-}
 .meeting-chapter figcaption { margin-block-start: 14px; color: var(--ink-2); font-size: 14px; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .brand-arrived[data-brand-beat="intro"] > h2,
+  .brand-arrived[data-brand-beat="heading"] {
+    animation: folio-heading var(--d4) var(--ease) backwards;
+  }
+  .brand-arrived[data-brand-beat="intro"] > p {
+    animation: folio-note var(--d3) var(--ease) var(--stagger) backwards;
+  }
+  .brand-arrived[data-brand-beat="proof"] {
+    animation: folio-proof var(--d4) var(--ease) var(--brand-delay, 0ms) backwards;
+  }
+  .brand-arrived[data-brand-beat="note"] {
+    animation: folio-note var(--d3) var(--ease) var(--brand-delay, 0ms) backwards;
+  }
+  .brand-arrived[data-brand-beat="image"] {
+    --aperture-edge: 12%;
+    animation: open-aperture var(--d4) var(--ease) backwards;
+  }
+  .form-proof.brand-arrived .impression-arrow {
+    animation: draw-impression var(--d3) var(--ease) var(--stagger) backwards;
+  }
+  .colour-records.brand-arrived .receipt-history li:last-child::before {
+    animation: receipt-lamp var(--d3) var(--ease-light) var(--d2) backwards;
+  }
   .post-registration path { --post-x: -4px; --post-y: -4px; }
   .post-registration path:nth-child(even) { --post-x: 4px; }
   .post-registration path:nth-child(n+3) { --post-y: 4px; }
   .brand-arrived .post-registration path { animation: register-post var(--d3) var(--ease); }
-  .meeting-visual.brand-arrived { animation: open-aperture var(--d4) var(--ease); }
+  .meeting-visual.brand-arrived {
+    --aperture-edge: 16%;
+    animation: open-aperture var(--d4) var(--ease) var(--stagger) backwards;
+  }
+  @keyframes folio-heading {
+    from { opacity: .14; clip-path: inset(-12px -12px 24%); translate: 0 10px; }
+    to { opacity: 1; clip-path: inset(-12px); translate: 0 0; }
+  }
+  @keyframes folio-proof {
+    from { opacity: .24; translate: 0 10px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes folio-note {
+    from { opacity: .32; translate: 0 5px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes draw-impression {
+    from { clip-path: inset(-2px 100% -2px -2px); }
+    to { clip-path: inset(-2px); }
+  }
+  @keyframes receipt-lamp {
+    from { background-color: transparent; border-color: var(--field); }
+    to { background-color: var(--amber); border-color: var(--amber); }
+  }
   @keyframes register-post {
     from { translate: var(--post-x) var(--post-y); }
     to { translate: 0 0; }
   }
   @keyframes open-aperture {
-    from { clip-path: inset(clamp(7px, 1.4vw, 20px) 0 0); }
-    to { clip-path: inset(0); }
+    from { opacity: .72; clip-path: inset(var(--aperture-edge) 0 0); }
+    to { opacity: 1; clip-path: inset(0); }
   }
+}
+@media (min-width: 761px) {
+  [data-brand-follow] { --brand-delay: var(--stagger); }
 }
 @media (max-width: 760px) {
   .meeting-chapter { grid-template-columns: 1fr; gap: 24px; }
