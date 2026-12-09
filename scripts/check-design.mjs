@@ -303,7 +303,7 @@ if (run('G3') || run('G4')) {
       const photoInterval = parseFloat(spacingTokens.getPropertyValue('--s-melt'));
       for (const [from, to, spacing = interval] of [
         ['#top', '#problem > .head', photoInterval],
-        ['#problem .scale-statement', '.how > .band-ground', interval * .75],
+        ['#problem .scale-statement', '.how > .band-ground', interval / 2], // owner, 2026-12-08: less paper before the harbour
         ['.pool-spread', '#portal-h'],
         ['#member-portal > .wrap', '#member-gains .gains-heading'],
         ['#member-gains .gains', '#not > .wrap'],

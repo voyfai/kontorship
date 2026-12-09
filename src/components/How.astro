@@ -42,7 +42,10 @@ const nightFrom = 0.5;
 <style>
   .how {
     --product-gap: clamp(40px, 5.5vw, 80px);
-    padding-block-start: calc(var(--s-sec) * .75);
+    /* Half the chapter interval from the scale statement to the photograph, whose open sky melts
+       into the paper and adds to the gap (owner, 2026-12-08: "reduce a bit the empty paper space
+       without touching the gradient"; it was three quarters). The melt itself is unchanged. */
+    padding-block-start: var(--s-section-half);
   }
   .stack .lead { max-width: 37ch; margin-block-start: 22px; }
   .stack .lead + .lead { margin-block-start: 12px; text-wrap: balance; }
