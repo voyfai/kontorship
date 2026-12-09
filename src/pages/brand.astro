@@ -9,17 +9,19 @@ import { pictures } from '../data/pictures';
 import ClothStage from '../components/ClothStage.astro';
 import BrandMast from '../components/brand/BrandMast.astro';
 import CaseCover from '../components/brand/CaseCover.astro';
-import CoverOrigin from '../components/brand/CoverOrigin.astro';
+import FactsStory from '../components/brand/FactsStory.astro';
+import Gallery from '../components/brand/Gallery.astro';
 import MotionClip from '../components/brand/MotionClip.astro';
 import BookingProof from '../components/brand/BookingProof.astro';
 import IdentityProof from '../components/brand/IdentityProof.astro';
 import MemberRecord from '../components/brand/MemberRecord.astro';
 import BookedVolume from '../components/brand/BookedVolume.astro';
 import PrintSpecimens from '../components/brand/PrintSpecimens.astro';
-import { applicationOpen, applicationCta, site } from '../data/site';
+import { applicationOpen, site } from '../data/site';
 import { drawFourPosts } from '../assets/marks/four-posts';
 import socialImage from '../assets/brand/founder-proof.jpg';
 import '../styles/brand.css';
+import '../styles/brand-case.css';
 const b = site.brand;
 const bookingFields = b.type.views[0].rows;
 const initialPath = kInitial.match(/\sd="([^"]+)"/)?.[1];
@@ -27,18 +29,20 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
 ---
 <Base title={b.title} description={b.description} noindex socialImage={socialImage} socialAlt={b.socialAlt} footerGround="water" opening>
   <BrandMast slot="navigation"/>
+  {/* The proof's square-corner variant, for the owner's choice on the page: /brand/?corners=square.
+       Inline, so the corners are right from the first paint. */}
+  <script is:inline>if (new URLSearchParams(location.search).get('corners') === 'square') document.body.dataset.corners = 'square';</script>
   <article class="brand-folio case-study">
-    <section class="cover wrap" aria-labelledby="cover-title">
-      <div class="cover-head">
-        <h1 id="cover-title">{b.hero.headline}</h1>
-        <div class="cover-intro">
-          <p class="brief-opening">{b.hero.lead}</p>
-          <CoverOrigin/>
+    <section class="cover" aria-labelledby="cover-title">
+      <div class="cover-head wrap">
+        <p class="cover-label" data-rise>{b.label}</p>
+        <div class="cover-title-group">
+          <h1 id="cover-title" data-rise>{b.hero.headline}</h1>
+          <div class="cover-intro" data-rise style="--rise-delay:70ms"><p class="brief-opening">{b.hero.lead}</p></div>
         </div>
       </div>
       <CaseCover/>
-      {/* Short phones use this placement so the story follows the booking in reading and tab order. */}
-      <CoverOrigin/>
+      <FactsStory/>
     </section>
 
     <section class="logo-chapter visual-chapter wrap" id="identity" data-nav-chapter="identity" aria-labelledby="identity-title">
@@ -157,7 +161,7 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
       </div>
     </section>
 
-    <section class="booking-chapter" id="membership" data-nav-chapter="booking" aria-labelledby="membership-title">
+    <section class="booking-chapter" id="membership" data-nav-chapter="membership" aria-labelledby="membership-title">
       <div class="wrap">
         <h2 class="night" id="membership-title" data-brand-beat="heading">{b.booking.title}</h2>
         <BookingProof/>
@@ -225,12 +229,16 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
       <div class="case-verdict">
         <p class="brief-opening" data-brand-beat="note" data-brand-follow>{b.founding.text}</p>
         <p class="body">{applicationOpen ? b.founding.live : b.founding.preview}</p>
-        <a class="btn" href="/#apply"><span>{applicationCta}</span></a>
+        <a class="btn" href="/"><span>{b.founding.website}</span></a>
       </div>
     </section>
   </article>
+  <Gallery/>
 </Base>
 
 <script>
   import '../scripts/brand-arrival';
+  import '../scripts/brand/mast';
+  import '../scripts/brand/strip';
+  import '../scripts/brand/sheets';
 </script>

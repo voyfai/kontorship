@@ -1,0 +1,382 @@
+/* Brand on the Collins mechanism, proof A: the case head, the cover strip and its gallery sheet,
+   the contents and the ink-filled story, and the stepping-aside mast. Each chapter keeps its own
+   painted ground (owner, 2026-12-08: a page-wide ground easing between paper and navy flashed the
+   whole screen at every chapter and was taken out).
+   Brand only (owner, 2026-12-08: the contract rules a Collins mechanism breaks are lifted here
+   and nowhere else). Values marked "Collins" are measured on wearecollins.com
+   (.shots/collins-study/findings). Identity stays Kontorship's: grid, type scale, palette. */
+
+body {
+  --r-card: 16px;       /* Collins: cards, media, panels */
+  --r-sheet: 24px;      /* Collins: the sheet's top corners and the page behind it */
+  --r-phone-card: 28px; /* Collins: the phone card, 16 + its 12 px padding */
+  --ease-expo: cubic-bezier(.19, 1, .22, 1);
+  --ease-sheet: cubic-bezier(.5, .3, 0, 1);
+  --ease-mast: cubic-bezier(.215, .61, .355, 1);
+}
+/* The proof's square-corner variant, for the owner's choice on the page: /brand/?corners=square */
+body[data-corners='square'] { --r-card: 0px; --r-sheet: 0px; --r-phone-card: 0px; }
+
+/* ---- 1. Case head: the page's label in columns 1 to 4, the title and its deck from column 5 ---- */
+.cover-head {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut);
+  align-items: start; padding-block-start: clamp(34px, 3.8vw, 56px);
+}
+.cover-label {
+  grid-column: 1 / 5; margin: 0; padding-block-start: var(--label-drop, .52em);
+  font: 400 var(--t-lead) / 1.2 var(--f-sans); letter-spacing: var(--tr-ui); color: var(--mute);
+}
+.cover-title-group { grid-column: 5 / -1; min-width: 0; }
+.cover-head h1 { font-size: clamp(46px, 5.75vw, 80px); margin-left: -.04em; padding-block-end: var(--newsreader-tail); text-wrap: balance; }
+.cover-intro { margin-top: clamp(28px, 2.7vw, 40px); }
+.cover-intro .brief-opening { max-width: 40em; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.42; }
+
+/* ---- 2. The strip ---- */
+.case-cover { margin: 0; padding-block-start: clamp(32px, 3vw, 44px); }
+.cover-example { position: relative; z-index: 1; padding-block-end: 12px; font: 400 14px / 1.45 var(--f-sans); color: var(--ink-2); }
+.cover-example a { min-height: 24px; gap: .45em; }
+.cover-example .down-arrow { line-height: 1; }
+
+.media-strip {
+  /* Measured before paint by CaseCover's inline script; this is the estimate without it. */
+  --strip-h: clamp(240px, 100svh - 600px, 547px);
+  --strip-edge: max(var(--m), (100% - var(--max)) / 2);
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--strip-edge);
+  /* Room for the hover shadow, given back by the margins (Collins). */
+  padding: 24px var(--strip-edge); margin-block: -24px;
+  scrollbar-width: none;
+}
+.media-strip::-webkit-scrollbar { display: none; }
+.strip-track { position: relative; display: flex; gap: 16px; width: max-content; }
+.strip-item {
+  position: relative; flex: none; height: var(--strip-h);
+  scroll-snap-align: center; scroll-snap-stop: always; border-radius: var(--r-card);
+}
+.strip-photo {
+  width: calc(var(--strip-h) * var(--ratio)); padding: 0; border: 0;
+  background: var(--surface); color: inherit; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .8s var(--ease-expo);
+}
+.strip-photo::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  box-shadow: 0 18px 44px -14px rgb(29 26 22 / .5); opacity: 0;
+  transition: opacity .8s var(--ease-expo);
+}
+.strip-photo .pic { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.strip-photo :is(picture, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.strip-photo.office img { object-position: 50% 45%; }
+.strip-photo:focus-visible { outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .media-strip { cursor: grab; }
+  .strip-photo:hover { transform: scale(1.01); }
+  .strip-photo:hover::before { opacity: 1; }
+  .media-strip.is-dragging, .media-strip.is-dragging * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+  .media-strip.is-dragging .strip-photo { transform: none; }
+}
+
+/* The two copies of booking A17, as the first piece of the strip. When the strip is low (short
+   laptop windows) the card keeps 540 px, so "Customer account  Booking A17" (208 px) stays on one
+   line and the navy wordmark stays whole inside each half's padding. */
+.strip-records { width: min(max(calc(var(--strip-h) * 1.75), 540px), calc(100vw - 2 * var(--m))); }
+.strip-records .cover-entries {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: 100%; border-radius: var(--r-card); overflow: hidden;
+}
+.cover-entries > div {
+  grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; min-width: 0;
+  padding: clamp(18px, 1.9vw, 28px);
+}
+.cover-account { background: var(--surface); color: var(--ink); }
+.document-line {
+  grid-row: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  font: 400 14px / 1.35 var(--f-sans); color: var(--ink-2);
+}
+.cover-plate { grid-row: 2; display: grid; align-items: center; min-height: 0; }
+.cover-imprint { display: grid; }
+.cover-mark { width: clamp(44px, calc(var(--strip-h) * .26), 132px); height: auto; }
+.cover-word { grid-row: 3; align-self: end; width: min(clamp(140px, 14vw, 200px), 100%); height: auto; margin-block: 12px 10px; }
+.cover-account strong { grid-row: 3; align-self: end; font: 500 clamp(20px, 2vw, 29px) / 1.16 var(--f-sans); letter-spacing: -.025em; margin-block: 12px 9px; }
+.cover-entries p { grid-row: 4; margin: 0; font: 400 15px / 1.35 var(--f-sans); }
+.strip-explore { display: none; }
+
+/* ---- 3. Contents and the name's story ---- */
+.cover-story {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut);
+  align-items: baseline; padding-block-start: clamp(64px, 6.7vw, 96px);
+}
+.cover-contents { grid-column: 1 / 5; }
+.cover-contents ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.cover-contents a {
+  display: inline-flex; align-items: center; min-height: 40px;
+  font: 400 16px / 1.3 var(--f-sans); color: var(--ink-2); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left calc(100% - 5px) / 0 1px no-repeat;
+  transition: background-size var(--d3) var(--ease), color var(--d2);
+}
+.cover-contents a:is(:hover, :focus-visible) { color: var(--ink); background-size: 100% 1px; }
+.cover-story .cover-origin {
+  grid-column: 5 / 12; margin: 0; max-width: 30em;
+  font: 400 var(--t-st) / var(--lh-st) var(--f-deck); letter-spacing: var(--tr-st);
+}
+/* Collins' fill: grey ink until it is read. The span's top travels from 80 % to 20 % of the screen
+   while the ink runs through it in reading order; scrolling back takes it away. Longhands only:
+   the build folds the shorthand into a form browsers reject. */
+@keyframes ink-fill { to { background-size: 200% 100%; } }
+@supports (animation-timeline: view()) {
+  @media screen and (min-width: 768px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    [data-ink-fill] { view-timeline-name: --origin; }
+    [data-ink-fill] .ink-fill {
+      color: transparent;
+      -webkit-background-clip: text; background-clip: text;
+      background-color: var(--mute);
+      background-image: linear-gradient(90deg, var(--ink) 50%, var(--mute) 60%);
+      background-repeat: no-repeat; background-position: 0 0; background-size: 0 100%;
+      animation-name: ink-fill;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --origin;
+      animation-range-start: cover 20vh;
+      animation-range-end: cover 80vh;
+    }
+    /* Firefox draws no underline through clipped text; give the link its own. */
+    [data-ink-fill] .origin-source { text-decoration-color: var(--ink-2); }
+  }
+}
+
+/* ---- The entrance (Collins case head): the cover rises 112 px as the opening's paper lifts.
+   Keyed to the loader's loader-out (or to loading going, if the opening ends another way).
+   Without an opening it is simply there. ---- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Chrome puts a reload back by an element near the top, measured where it is drawn: a cover piece
+     still waiting 112 px low put the reader 112 px down, the headline under the mast (owner,
+     2026-12-08: "when landing on the page first the header is cut"). The cover's own wrappers grow
+     with those pieces, so a reload further down walked the page up a little more each time. Nothing
+     in the cover is that guide. */
+  .cover { overflow-anchor: none; }
+  .cover [data-rise] {
+    transition: opacity .8s ease var(--rise-delay, 0ms), translate 1.8s var(--ease-expo) var(--rise-delay, 0ms);
+  }
+  /* A link to the headline scrolls to it while it waits low; the margin cancels the wait, so it
+     rises to where the link meant, below the mast. */
+  html.loading:not(.loader-out) .cover [data-rise] { opacity: 0; translate: 0 112px; transition: none; scroll-margin-top: 112px; }
+}
+
+/* ---- The mast steps aside while you read down and returns on any upward scroll (Collins). Its
+   paper fades in once you leave the top. ---- */
+.folio-mast { transition: transform .45s var(--ease-mast); }
+.folio-mast[data-hidden] { transform: translateY(-100%); }
+.folio-mast::before { transition: opacity .4s linear .2s; }
+.folio-mast[data-top]::before { opacity: 0; transition-delay: 0s; }
+
+/* ---- Sheets (scripts/brand/sheets.ts): native modal dialogs rising from the foot. ---- */
+.brand-sheet, .gallery-zoom {
+  /* 100vw: the locked page keeps a scrollbar's gutter, and the overlays cover it too. */
+  position: fixed; inset: 0; width: 100vw; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: 0; background: transparent; color: var(--ink); overflow: hidden;
+}
+.brand-sheet { padding: max(20px, env(safe-area-inset-top)) 0 0; }
+.brand-sheet::backdrop { background: rgb(31 42 54 / 0); transition: background-color .45s cubic-bezier(.5, .3, 0, 1); }
+.brand-sheet[data-state='open']::backdrop { background: rgb(31 42 54 / .6); }
+.sheet-panel {
+  position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  translate: 0 calc(100% + 40px); transition: translate .45s var(--ease-sheet);
+}
+.brand-sheet[data-state='open'] .sheet-panel { translate: 0 0; }
+.sheet-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The page behind an open sheet steps back: 95 %, 10 px down, rounded at the screen's corners.
+   The sheet script measures where the page stands (--sheet-*) and locks its scroll. Brand's root is
+   already harbour navy (the water footer), so the corners open onto navy. */
+html:has(> body[data-page-back]) { overflow: hidden; scrollbar-gutter: stable; }
+body[data-page-back] {
+  transform-origin: 50% var(--sheet-origin, 50vh);
+  clip-path: inset(var(--sheet-top, 0px) 0 var(--sheet-bottom, 0px) round 0px);
+  transition: transform .6s var(--ease-sheet), clip-path .6s var(--ease-sheet);
+}
+body[data-page-back='open'] {
+  transform: translateY(10px) scale(.95);
+  clip-path: inset(var(--sheet-top, 0px) 0 var(--sheet-bottom, 0px) round calc(var(--r-sheet) / .95));
+}
+.sheet-bar {
+  position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end;
+  height: 0; overflow: visible; pointer-events: none;
+}
+.sheet-close {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 52px; height: 52px; margin: 16px 16px 0 0; padding: 0;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--ink);
+  cursor: pointer; pointer-events: auto; transition: background-color var(--d2), color var(--d2), transform .8s var(--ease-expo);
+}
+.sheet-close::before, .sheet-close::after { content: ''; position: absolute; width: 16px; height: 1.5px; background: currentColor; rotate: 45deg; }
+.sheet-close::after { rotate: -45deg; }
+.sheet-close:is(:hover, :focus-visible) { background: var(--ink); color: var(--paper); }
+.sheet-close:focus-visible { box-shadow: 0 0 0 3px var(--paper); }
+.sheet-close:active { transform: scale(.96); }
+.sheet-handle { display: none; }
+.gallery-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gut);
+  width: min(1268px, 100% - 2 * var(--m)); margin: 0 auto; padding-block: 86px;
+}
+.gallery-item {
+  position: relative; grid-column: span 2; aspect-ratio: var(--ratio); padding: 0; border: 0;
+  border-radius: var(--r-card); overflow: hidden; background: var(--surface); cursor: zoom-in;
+}
+.gallery-item, .sheet-close, .strip-explore { -webkit-tap-highlight-color: transparent; }
+.gallery-item.portrait { justify-self: center; width: min(100%, calc(90svh * var(--ratio))); }
+.gallery-item.portrait + .gallery-item.portrait { grid-column: span 1; }
+.gallery-item :is(.pic, picture, img) { display: block; width: 100%; height: 100%; }
+.gallery-item img { object-fit: cover; }
+.gallery-item:focus-visible { outline-offset: 4px; }
+.gallery-zoom { padding: 0; cursor: zoom-out; }
+.gallery-zoom::backdrop { background: rgb(31 42 54 / 0); transition: background-color .8s cubic-bezier(.19, 1, .22, 1); }
+.gallery-zoom[data-state='open']::backdrop { background: rgb(31 42 54 / .8); }
+.zoom-figure {
+  position: fixed; margin: 0; overflow: hidden; border-radius: var(--r-card); transform-origin: 0 0;
+  transition: transform .8s var(--ease-expo), opacity .2s linear;
+}
+.zoom-close { opacity: 0; transition: opacity .2s linear; }
+.gallery-zoom[data-state='open'] .zoom-close { opacity: 1; transition-delay: .3s; }
+.zoom-figure img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.zoom-close { position: fixed; top: 0; right: 0; }
+
+/* ---- Phones (Collins): the strip is one card, the contents live in the mast's menu, the sheet
+   gets a handle. ---- */
+@media (max-width: 760px) {
+  .cover-head { display: block; padding-block-start: 22px; }
+  .cover-label { padding-block-start: 0; margin-block-end: 14px; font-size: 15px; }
+  .cover-head h1 { font-size: clamp(34px, 10.9vw, 46px); line-height: .99; margin-left: 0; }
+  .cover-intro { margin-top: 24px; }
+  .cover-intro .brief-opening { max-width: 42ch; font-size: clamp(20px, 3.5vw, 24px); }
+  .case-cover { padding-block-start: 26px; }
+  .cover-example { padding-block-end: 10px; }
+  .media-strip {
+    width: var(--wrap); margin: 0 auto; padding: 12px; overflow: visible; scroll-snap-type: none;
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-phone-card);
+    box-shadow: 0 12px 31px rgb(29 26 22 / .12);
+  }
+  .strip-track { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: auto; }
+  .strip-item { height: auto; border-radius: calc(var(--r-phone-card) - 12px); }
+  .strip-records { width: auto; }
+  .strip-records .cover-entries { grid-template-rows: auto auto auto auto; border-radius: inherit; }
+  .cover-entries > div { padding: 14px 14px 16px; }
+  .cover-entries .document-line { flex-direction: column; align-items: start; gap: 1px; font-size: 12px; }
+  .cover-mark { width: 34px; margin-block-start: 12px; }
+  .cover-word { width: min(135px, 100%); margin-block: 14px 10px; }
+  .cover-account strong { font-size: clamp(17px, 3.9vw, 22px); line-height: 1.14; margin-block: 14px 8px; }
+  .cover-entries p { font-size: 13px; }
+  .strip-photo { width: auto; aspect-ratio: 4 / 3; }
+  .strip-photo:not(.quay) { display: none; }
+  .strip-explore {
+    display: flex; align-items: center; justify-content: space-between; min-height: 44px;
+    padding: 0 4px; border: 0; background: none; color: var(--ink); cursor: pointer;
+    font: 500 14px / 1 var(--f-sans); letter-spacing: var(--tr-ui);
+  }
+  .explore-icon { position: relative; width: 14px; height: 14px; }
+  .explore-icon::before, .explore-icon::after { content: ''; position: absolute; inset: 6.25px 0 auto; height: 1.5px; background: currentColor; }
+  .explore-icon::after { rotate: 90deg; }
+  .cover-story { display: block; padding-block-start: 48px; }
+  .cover-contents { display: none; }
+  .cover-story .cover-origin { max-width: 24em; font-size: clamp(22px, 6vw, 26px); }
+  .brand-sheet { padding-top: max(20px, env(safe-area-inset-top)); }
+  .gallery-grid { gap: 8px; width: calc(100% - 32px); padding-block: 72px 32px; }
+  .sheet-close { width: 44px; height: 44px; margin: 12px 12px 0 0; }
+}
+@media (pointer: coarse) {
+  .sheet-handle {
+    display: block; position: sticky; top: 0; z-index: 1; height: 28px; margin-bottom: -28px;
+    touch-action: none; cursor: grab;
+  }
+  .sheet-handle::before { content: ''; position: absolute; left: 50%; top: 11px; width: 42px; height: 5px; translate: -50% 0; border-radius: 3px; background: var(--field); }
+}
+@media (max-width: 420px) and (max-height: 700px) {
+  /* The mast already names the page; short phones give the room to the booking, so both copies
+     are on the first screen (owner: both parties to the booking before the first gesture). */
+  .cover-label { display: none; }
+  .cover-head { padding-block-start: 14px; }
+  .cover-head h1 { font-size: 32px; }
+  .cover-intro { margin-top: 14px; }
+  .cover-intro .brief-opening { font-size: 18px; line-height: 1.36; }
+  .case-cover { padding-block-start: 14px; }
+  .cover-example { padding-block-end: 8px; font-size: 13px; }
+  .media-strip { padding: 10px; }
+  .cover-entries > div { padding: 11px 12px 13px; }
+  .cover-mark { width: 28px; margin-block-start: 8px; }
+  .cover-word { width: min(116px, 100%); margin-block: 10px 7px; }
+  .cover-account strong { font-size: 17px; margin-block: 10px 6px; }
+  .cover-entries p { font-size: 12.5px; }
+}
+/* Short laptop windows (1366 × 657 is a 768 px screen less the browser's bars): the strip is
+   already at its floor, so the head gives up its air and some title size instead, keeping both
+   parties to the booking on the first screen. */
+@media (min-width: 761px) and (max-height: 720px) {
+  .cover-head { padding-block-start: 28px; }
+  .cover-head h1 { font-size: clamp(46px, min(5.75vw, 10.6svh), 80px); }
+  .cover-intro { margin-top: 24px; }
+  .case-cover { padding-block-start: 28px; }
+}
+@media (min-width: 761px) and (max-height: 640px) {
+  /* 1024 × 600 and 800 × 600 windows: the last 20 px. From 1280 px wide, 580-600 px tall windows
+     also cut the customer line with the strip at its floor (the 2026-12-08 sweep): a smaller
+     headline, which fits one line there, gives the strip back its room. */
+  .cover-head, .case-cover { padding-block-start: 18px; }
+  .cover-head h1 { font-size: clamp(46px, min(5.75vw, 9.2svh), 80px); }
+  .cover-intro { margin-top: 14px; }
+}
+/* Between phone and laptop the eight chapter links do not fit beside the wordmark: the mast keeps
+   the phone's contents menu, which lists them all, and its last link. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .folio-name > span { display: none; }
+  .folio-contents { display: block; position: relative; }
+  .folio-contents summary { display: flex; align-items: center; gap: 5px; font-size: 14px; min-height: 44px; cursor: pointer; list-style: none; }
+  .folio-contents summary::-webkit-details-marker { display: none; }
+  .folio-contents summary::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg); }
+  .folio-contents[open] summary::after { transform: translateY(1px) rotate(225deg); }
+  .folio-contents > div { position: absolute; top: 100%; left: -16px; min-width: 200px; background: var(--paper); border: 1px solid var(--field); padding: 6px 16px; }
+  .folio-contents a { display: flex; width: 100%; }
+  .folio-contents summary:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+  .folio-mast nav a:not(:last-child) { display: none; }
+}
+/* Wider windows keep the links on one line each. When the reader's text is large enough that they
+   no longer fit, the mast script sets data-crowded and the mast takes the same menu (the
+   2026-12-08 sweep: a 24 px minimum font size broke two links over two lines into the folio name). */
+@media (min-width: 1101px) {
+  .folio-mast nav a { white-space: nowrap; }
+  .folio-mast[data-crowded] .folio-name > span { display: none; }
+  .folio-mast[data-crowded] .folio-contents { display: block; position: relative; }
+  .folio-mast[data-crowded] .folio-contents summary { display: flex; align-items: center; gap: 5px; font-size: 14px; min-height: 44px; cursor: pointer; list-style: none; white-space: nowrap; }
+  .folio-mast[data-crowded] .folio-contents summary::-webkit-details-marker { display: none; }
+  .folio-mast[data-crowded] .folio-contents summary::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg); }
+  .folio-mast[data-crowded] .folio-contents[open] summary::after { transform: translateY(1px) rotate(225deg); }
+  .folio-mast[data-crowded] .folio-contents > div { position: absolute; top: 100%; left: -16px; min-width: 200px; background: var(--paper); border: 1px solid var(--field); padding: 6px 16px; }
+  .folio-mast[data-crowded] .folio-contents a { display: flex; width: 100%; white-space: nowrap; }
+  .folio-mast[data-crowded] .folio-contents summary:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+  .folio-mast[data-crowded] nav a:not(:last-child) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, .folio-mast, .folio-mast::before, .strip-photo, .strip-photo::before { transition: none !important; }
+  .strip-photo:hover { transform: none; }
+  /* Overlays fade in 200 ms with no movement; the page behind stays where it is. */
+  .sheet-panel { translate: none; opacity: 0; transition: opacity .2s linear; }
+  .brand-sheet[data-state='open'] .sheet-panel { opacity: 1; }
+  .brand-sheet::backdrop, .gallery-zoom::backdrop { transition-duration: .2s; transition-timing-function: linear; }
+  body[data-page-back='open'] { transform: none; clip-path: none; }
+  .zoom-figure { transition: opacity .2s linear; }
+}
+@media (forced-colors: active) {
+  /* Not the desktop strip: its box reaches 24 px up for the hover shadow, so a border there ran
+     through the caption above it. Its items carry their own. */
+  .strip-item, .gallery-item, .sheet-panel { border: 1px solid CanvasText; }
+  .sheet-close { border-color: ButtonText; }
+  .sheet-close::before, .sheet-close::after, .explore-icon::before, .explore-icon::after { background: ButtonText; }
+}
+@media (forced-colors: active) and (max-width: 760px) {
+  .media-strip { border: 1px solid CanvasText; } /* the phone strip is a card */
+}
+@media print {
+  .media-strip { overflow: visible; }
+  .strip-track { flex-wrap: wrap; width: auto; }
+  .brand-sheet, .gallery-zoom { display: none; }
+}

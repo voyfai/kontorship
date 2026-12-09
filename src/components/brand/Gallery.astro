@@ -1,0 +1,33 @@
+---
+// The gallery sheet (Collins): the photographs of the cover strip at full width, in a modal sheet
+// that rises from the foot of the screen, opened at the picture that was chosen. Each picture zooms
+// to the screen in a second dialog of its own (scripts/brand/sheets.ts). Only photographs: the
+// live documents stay in their chapters, so nothing on the page is cloned here.
+import PictureSlot from '../PictureSlot.astro';
+import { site } from '../../data/site';
+import { galleryPhotos } from './gallery-items';
+const { strip } = site.brand;
+const sizesFor = (ratio: number) => ratio < 1
+  ? `(max-width: 760px) calc(100vw - 32px), ${Math.round(90 * ratio)}vh`
+  : '(max-width: 760px) calc(100vw - 32px), min(1268px, 100vw - 48px)';
+---
+<dialog class="brand-sheet" data-sheet="gallery" aria-labelledby="gallery-title">
+  <div class="sheet-panel" data-sheet-panel>
+    <div class="sheet-handle" data-sheet-handle aria-hidden="true"></div>
+    <div class="sheet-bar"><button class="sheet-close" type="button" data-sheet-close aria-label={strip.close}></button></div>
+    <h2 class="sheet-title" id="gallery-title">{strip.gallery}</h2>
+    <div class="gallery-grid">
+      {galleryPhotos.map((photo) => (
+        <button class:list={['gallery-item', photo.key, { portrait: photo.ratio < 1 }]} type="button"
+          data-gallery-item={photo.item} aria-haspopup="dialog" style={`--ratio:${photo.ratio}`}>
+          <PictureSlot src={photo.src} phone={photo.phone} alt={photo.alt} widths={photo.widths}
+            sizes={sizesFor(photo.ratio)} phoneSizes="calc(100vw - 32px)" />
+        </button>
+      ))}
+    </div>
+  </div>
+</dialog>
+<dialog class="gallery-zoom" data-zoom-dialog aria-label={strip.gallery}>
+  <figure class="zoom-figure" data-zoom-figure><img alt="" decoding="async" /></figure>
+  <button class="sheet-close zoom-close" type="button" aria-label={strip.close}></button>
+</dialog>

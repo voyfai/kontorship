@@ -52,11 +52,6 @@
 .section-head > h2, .case-outcome > h2 { max-width: 17ch; }
 .decision > h2 { grid-column: 1/7; max-width: 17ch; }
 .decision > div { grid-column: 8/13; }
-.cover-head { padding-block: clamp(34px,3.8vw,56px) clamp(32px,3.2vw,48px); }
-.cover-head h1 { font-size: clamp(46px,5.75vw,80px); margin-left: -.04em; padding-block-end: var(--newsreader-tail); }
-.cover-intro { display: grid; grid-template-columns: var(--spread-columns); margin-top: clamp(28px,2.7vw,40px); }
-.cover .brief-opening { max-width: min(40ch,86%); font-size: clamp(20px,1.8vw,26px); line-height: 1.42; }
-.cover > .cover-origin { display: none; }
 .origin-source { padding-block: 3px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; transition: text-underline-offset var(--d2); }
 .origin-source:is(:hover,:focus-visible) { text-decoration-thickness: 2px; text-underline-offset: .22em; }
 .booking-proof { width: 100%; }
@@ -263,10 +258,6 @@
   .folio-mast nav a { font-size: 13px; }
   .folio-mast nav a:not(:last-child) { display: none; }
   .section-head, .agreement, .history-grid, .conduct, .record-layout, .decision { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
-  .cover-head { padding-block: 28px 32px; }
-  .cover-head h1 { font-size: clamp(34px,10.9vw,46px); line-height: .99; margin-left: 0; }
-  .cover-intro { grid-template-columns: 1fr; row-gap: 28px; margin-top: 24px; }
-  .cover .brief-opening { max-width: 42ch; font-size: clamp(20px,3.5vw,24px); }
   .booking-proof { display: grid; }
   .booking-spread { display: contents; }
   .carrier-copy { grid-area: 1 / 1; }
@@ -331,12 +322,10 @@
   .carrier-copy, .ledger-slip { padding-inline: var(--m); }
   .proof-foot { padding-inline: var(--m); }
   .carrier-copy .booking-engraving { margin-block: -3px; }
-  .cover-head { padding-top: 22px; }
   .ledger-slip { padding-block: 12px; }
   .receipt { min-height: 20px; }
 }
 @media (max-width: 359px) {
-  .cover-head { padding-top: 18px; }
   .carrier-copy .booking-engraving { margin-top: 6px; }
   .carrier-copy { padding-block: 12px; }
   .carrier-copy h3 { margin-top: 11px; }
@@ -371,27 +360,7 @@
   .booking-spread, .masters, .colour-book { break-inside: avoid; }
 }
 
-/* A quay print and two entries from the same booking open the Brand page. */
-.cover-plate { display: grid; grid-template-columns: 26% 1fr; height: clamp(160px,min(17.8vw,26svh),270px); }
-.cover-imprint { display: grid; place-items: center; }
-.cover-mark { width: min(57%, 158px); height: auto; }
-.cover-quay { min-width: 0; overflow: hidden; }
-.cover-quay :is(picture,img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 63%; }
-.cover-entries { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
-.cover-entries > div { display: grid; grid-template-rows: auto 1fr auto; align-items: end; min-width: 0; padding: 17px clamp(22px,2.4vw,36px) 20px; }
-.cover-carrier { border-top: 1px solid var(--night-line); }
-.cover-account { background: var(--surface); color: var(--ink); }
-.document-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.document-line { font: 400 14px/1.35 var(--f-sans); color: var(--ink-2); }
-.cover-word { width: clamp(140px,14vw,200px); height: auto; margin-block: 16px 10px; }
-.cover-account strong { font: 500 clamp(20px,2vw,29px)/1.16 var(--f-sans); letter-spacing: -.025em; margin-block: 12px 9px; }
-.cover-entries p { font: 400 15px/1.35 var(--f-sans); }
-.case-cover figcaption, .wool-specimen figcaption { font: 400 14px/1.45 var(--f-sans); color: var(--ink-2); }
-
-.case-cover .cover-example { padding-bottom: 12px; }
-.cover-example a { min-height: 24px; margin-inline-start: .45em; gap: .45em; }
-.cover-example .down-arrow { line-height: 1; }
-.wool-specimen figcaption { margin-top: 15px; }
+.wool-specimen figcaption { margin-top: 15px; font: 400 14px/1.45 var(--f-sans); color: var(--ink-2); }
 
 /* Primary reading, in order from the mark to the receipt to the invoice. */
 .visual-chapter { padding-block: var(--s-section-half); }
@@ -422,8 +391,10 @@
 .voice-label { color: var(--ink-2); }
 .member-voice { margin-block: auto; padding-block: 25px; max-width: 18ch; font: 400 clamp(29px,3.55vw,52px)/1.16 var(--f-sans); letter-spacing: -.025em; }
 .voice-credit { white-space: nowrap; }
-/* Match Switzer's x-height. The master's baseline is at y=714, its p ends at 904. */
-.voice-word { display: inline-block; height: .945em; width: auto; vertical-align: -.199em; }
+/* Match Switzer's x-height. The master's baseline is at y=714, its p ends at 904. The frame it is
+   drawn in starts 16 units above the outline (src/data/wordmark.ts), so the box is .945em × 920 / 904
+   tall for the same ink; the baseline stays .199em above the box's foot. */
+.voice-word { display: inline-block; height: .962em; width: auto; vertical-align: -.199em; }
 .logo-example-link { margin-top: 21px; }
 .handling-rules { display: grid; align-content: start; gap: 28px; }
 .handling .member-example { display: grid; grid-template-rows: 1fr auto; gap: 8px; }
@@ -614,7 +585,9 @@
 .case-outcome { align-items: baseline; padding-block: var(--s-section-half) clamp(44px,6.6vw,96px); }
 .brief-opening { font: 400 clamp(23px,2.15vw,31px)/1.28 var(--f-deck); letter-spacing: -.013em; text-wrap: pretty; }
 .case-verdict .body { max-width: 59ch; margin-top: clamp(24px,2.2vw,28px); }
-.case-verdict .btn { margin-top: 24px; }
+/* The label may wrap rather than push past a phone's edge when the reader's text is large. At the
+   normal size it stays one line, centred in 44 px as every button is. */
+.case-verdict .btn { margin-top: 24px; max-width: 100%; height: auto; min-height: 44px; padding-block: 12px; white-space: normal; line-height: 1.25; text-align: center; }
 .case-fold { border-block: 1px solid var(--line); }
 .case-reference { margin-block-start: var(--s-section-half); }
 .case-fold > summary { cursor: pointer; list-style: none; min-height: 64px; display: flex; gap: 16px; align-items: center; color: var(--ink); font-size: 16px; font-weight: 500; }
@@ -650,15 +623,6 @@
   .type-reference-row { grid-template-columns: minmax(0,1fr); row-gap: 28px; }
   .section-head h2, .case-outcome > h2 { padding-block-end: var(--newsreader-tail); }
   #colour-title { padding-block-end: 0; }
-  .cover-plate { height: clamp(132px,31vw,220px); grid-template-columns: 28% 1fr; }
-  .cover-quay img { object-position: 50% 57%; }
-  .cover-entries { grid-template-rows: repeat(3,auto); }
-  .cover-entries > div { grid-row: 1 / -1; grid-template-rows: subgrid; align-items: start; padding: 14px 16px 16px; }
-  .cover-account { border-top: 1px solid transparent; }
-  .cover-entries .document-line { gap: 4px; font-size: 12px; }
-  .cover-word { width: min(135px,100%); margin-block: 15px 12px; }
-  .cover-account strong { font-size: clamp(17px,3.9vw,22px); line-height: 1.14; margin-block: 11px 8px; }
-  .cover-entries p { font-size: 13px; }
   .logo-reasons, .type-edition, .type-notes { grid-template-columns: 1fr; }
   .logo-reasons { row-gap: 36px; }
   .form-proof { display: block; }
@@ -704,33 +668,14 @@
   .case-reference > summary::after { grid-column: 2; grid-row: 1 / 3; }
 }
 @media (max-width:420px) {
-  .cover-plate, .cover-entries { margin-inline: calc(-1 * var(--m)); }
-  .cover-entries > div { padding-inline: var(--m) 12px; }
-  .cover-entries > .cover-account { padding-inline: 12px var(--m); }
-  .cover-entries .document-line { display: grid; gap: 2px; }
   .booking-chapter .booking-spread { border-inline: 0; }
   .folio-mast, .folio-name { gap: 8px; }
   .folio-mast :is(summary,nav a) { white-space: nowrap; }
 }
 @media (max-width:359px) {
-  .cover-plate { height: 110px; }
-  .cover-entries > div { padding-block: 8px 12px; }
-  .cover-entries > .cover-account { padding-inline-end: 15px; }
-  .cover-account strong { margin-block: 8px 7px; }
-  .cover-word { margin-block: 12px 7px; }
-  .case-cover .cover-example { padding-bottom: 6px; }
   .folio-name .wordmark { width: 98px; }
   .folio-mast nav a { font-size: 12.5px; }
-  .cover-entries p { font-size: 12px; }
   .folio-mast, .folio-name { gap: 6px; }
-}
-/* Short phones read the two records first. The origin follows the quay, in reading and tab order. */
-@media (max-width:420px) and (max-height:820px) {
-  .cover-intro .cover-origin { display: none; }
-  .cover > .cover-origin { display: block; margin-top: 32px; }
-  .case-cover { display: grid; }
-  .case-cover .cover-entries { grid-row: 2; }
-  .case-cover .cover-plate { grid-row: 3; }
 }
 /* The last lines “small marks”, “two fonts” and “and amber” end on the
    baseline. The first also wraps beside its specimen on narrow laptops. */
@@ -739,7 +684,7 @@
 @media (width < 341px) { #colours-title { padding-block-end: 0; } }
 @media (forced-colors:active) {
   .post-pair, .post-study + .post-study, .volume-sheet { border-color: CanvasText; }
-  .case-fold, .initial-plate, .voice-plate, .cover-imprint, .cover-entries > div { border: 1px solid CanvasText; }
+  .case-fold, .initial-plate, .voice-plate, .cover-entries > div { border: 1px solid CanvasText; }
   .case-fold > summary::after { border-color: ButtonText; }
   .receipt-history li::before { border: 1px solid CanvasText; }
   .receipt-history li:last-child::before { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }

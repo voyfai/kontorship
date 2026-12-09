@@ -43,7 +43,12 @@ function measureColumnEdges() {
   compare('Motion caption', '#motion figure:last-child figcaption', '#motion figure:last-child .motion-frame');
   compare('Colour caption', '.colour-notes .design-caption:last-child', '.colour-records');
   compare('Invoice caption', '.type-notes .design-caption:last-child', '#typefaces .portal-specimen');
-  compare('Cover introduction', '.cover-intro p + p', stacked ? '.cover-intro p' : '.cover-account');
+  // The Collins cover: the name story shares the introduction's edge (column 5, or the margin on
+  // phones), the contents share the page label's, and the A17 sentence starts on the outside edge
+  // of its example (the strip's first piece, or the phone card).
+  compare('Cover story', '.cover-story .cover-origin', '.cover-intro p');
+  if (!stacked) compare('Cover contents', '.cover-contents', '.cover-label');
+  compare('Cover example', '.cover-example', stacked ? '.media-strip' : '.strip-records');
   compare('Founding seat', '.case-verdict', stacked ? '#founding h2' : '.voice-plate');
   compare('Founding invitation', '#founding .body', '#founding .brief-opening');
   compare('Founding link', '#founding .btn', '#founding .brief-opening');

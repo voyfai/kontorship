@@ -4,6 +4,7 @@ import Mark from '../Mark.astro';
 import Wordmark from '../Wordmark.astro';
 import PictureSlot from '../PictureSlot.astro';
 import { pictures } from '../../data/pictures';
+import { wordmarkOutline, wordmarkFrame } from '../../data/wordmark';
 
 const copy = site.brand.identity;
 const color = site.brand.colour;
@@ -11,9 +12,18 @@ const letter = site.brand.letter;
 // The k-only master bounds were measured with SVGGraphicsElement.getBBox.
 // Position its optical guides in the square master's 1,600-unit coordinates.
 const opening = { x: 392.12, y: 264.04, width: 816.72, height: 1072.96 };
+// The plate's guides run along the outline's own box (224 units wide here); the wordmark inside is
+// drawn in its slightly larger frame, so that frame is placed to put the outline on the guides.
 const wordWidth = 224;
-const wordHeight = wordWidth * 904 / 4944;
+const wordScale = wordWidth / wordmarkOutline.width;
+const wordHeight = wordmarkOutline.height * wordScale;
 const halfHeight = wordHeight / 2;
+const wordFrame = {
+  x: 48 + wordmarkFrame.x * wordScale,
+  y: 86 - halfHeight + wordmarkFrame.y * wordScale,
+  width: wordmarkFrame.width * wordScale,
+  height: wordmarkFrame.height * wordScale,
+};
 ---
 <section class="reference-section" id="logo" aria-labelledby="logo-title">
   <div class="section-head" data-brand-beat="intro">
@@ -47,7 +57,7 @@ const halfHeight = wordHeight / 2;
             <rect x={48-halfHeight} y={86-wordHeight} width={wordWidth+wordHeight} height={2*wordHeight} stroke-dasharray="4 4"/>
             <path d={`M16 ${86-halfHeight}H304 M16 ${86+halfHeight}H304 M48 28V144 M272 28V144`}/>
           </g>
-          <svg x="48" y={86-halfHeight} width={wordWidth} height={wordHeight}><Wordmark /></svg>
+          <svg x={wordFrame.x} y={wordFrame.y} width={wordFrame.width} height={wordFrame.height}><Wordmark /></svg>
           <g class="measuring-line"><path d={`M160 ${86+halfHeight}v${halfHeight}m-3 0h6M157 ${86+halfHeight}h6`}/></g>
         </svg>
       </div>

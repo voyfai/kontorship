@@ -288,9 +288,13 @@ export const site = {
       { label: 'Colours', href: '#colours' },
       { label: 'Type', href: '#typefaces' },
       { label: 'Marks', href: '#marks' },
-      { label: 'Print', href: '#print' },
+      { label: 'Booking', href: '#membership' },
+      { label: 'Name', href: '#history' },
+      { label: 'Design reference', href: '#reference' },
       { label: 'Founding seats', href: '#founding' },
     ],
+    // The cover strip and its gallery sheet (Collins' case-study strip).
+    strip: { explore: 'Explore the gallery', gallery: 'Gallery', close: 'Close' },
     hero: {
       headline: 'One name for the buying desk.',
       lead: 'Kontorship is a buying alliance for freight forwarders, the firms that book space on ships. They pool bookings so we can negotiate rates. Each stays independent and keeps its name and customers.',
@@ -480,6 +484,8 @@ export const site = {
       text: 'Your customer chose you to handle their freight, so we put your name first on the booking. The smaller Kontorship mark beside the booking number shows them you have the buying power of a whole group. If the sailing changes, they still call you.',
       preview: 'Founding seats for early 2027 are limited on each lane. The application is still in preview.',
       live: 'Founding seats for early 2027 are limited on each lane. An application opens the conversation.',
+      // The last button on Brand (owner, 2026-12-08: "should be open kontorship website").
+      website: 'Open the Kontorship website',
     },
     meeting: {
       title: 'The yearly meeting',

@@ -1,30 +1,60 @@
 ---
+// The cover strip, on Collins' case-study strip: one row of equal-height pieces that runs off the
+// right edge, dragged with a mouse or swiped natively, each picture opening the gallery sheet at
+// itself. The two copies of booking A17 come first, so both parties are on the first screen.
+// On phones the row becomes one card: the two copies, the quay, and a way into the gallery.
 import Mark from '../Mark.astro';
 import Wordmark from '../Wordmark.astro';
 import PictureSlot from '../PictureSlot.astro';
-import { pictures } from '../../data/pictures';
 import { site } from '../../data/site';
-const { hero, booking } = site.brand;
+import { stripPhotos } from './gallery-items';
+const { hero, booking, strip } = site.brand;
 ---
-<figure class="case-cover" aria-label={hero.plate}>
-  <figcaption class="cover-example">
+<figure class="case-cover">
+  <figcaption class="cover-example wrap" data-rise style="--rise-delay:140ms">
     {hero.sample}{' '}
     <a class="source-link folio-link" href="#booking">{hero.caption}<span class="down-arrow" aria-hidden="true">↓</span></a>
   </figcaption>
-  <div class="cover-plate">
-    <div class="cover-imprint night"><Mark class="cover-mark" label={hero.markAlt}/></div>
-    <PictureSlot class="cover-quay" src={pictures.quayDesktop.lit} phone={pictures.quayPhone.lit} sizes="(max-width:760px) 72vw, min(70vw, 910px)" alt={hero.quayAlt} eager/>
-  </div>
-  <div class="cover-entries">
-    <div class="cover-carrier night">
-      <div class="document-line"><span>{hero.carrier}</span><span>{booking.label}</span></div>
-      <Wordmark class="cover-word" label={site.name}/>
-      <p>{hero.carrierRole}</p>
-    </div>
-    <div class="cover-account">
-      <div class="document-line"><span>{hero.member}</span><span>{booking.label}</span></div>
-      <strong>{hero.memberName}</strong>
-      <p>{hero.memberRole}</p>
+  <div class="media-strip" data-strip data-rise style="--rise-delay:140ms">
+    <div class="strip-track" data-strip-track>
+      <div class="strip-item strip-records" role="group" aria-label={hero.plate}>
+        <div class="cover-entries">
+          <div class="cover-carrier night">
+            <div class="document-line"><span>{hero.carrier}</span><span>{booking.label}</span></div>
+            <div class="cover-plate"><div class="cover-imprint"><Mark class="cover-mark" label={hero.markAlt}/></div></div>
+            <Wordmark class="cover-word" label={site.name}/>
+            <p>{hero.carrierRole}</p>
+          </div>
+          <div class="cover-account">
+            <div class="document-line"><span>{hero.member}</span><span>{booking.label}</span></div>
+            <strong>{hero.memberName}</strong>
+            <p>{hero.memberRole}</p>
+          </div>
+        </div>
+      </div>
+      {stripPhotos.map((photo) => (
+        <button class:list={['strip-item', 'strip-photo', photo.key]} type="button" data-gallery-open={photo.item}
+          aria-haspopup="dialog" style={`--ratio:${photo.ratio}`}>
+          <PictureSlot src={photo.src} phone={photo.phone} alt={photo.alt} widths={photo.widths}
+            sizes={photo.sizes} phoneSizes="calc(100vw - 72px)" eager={photo.key === 'quay'} />
+        </button>
+      ))}
+      <button class="strip-explore" type="button" data-gallery-open="1" aria-haspopup="dialog">
+        <span>{strip.explore}</span><span class="explore-icon" aria-hidden="true"></span>
+      </button>
     </div>
   </div>
 </figure>
+<script is:inline>
+  // Fit the cover strip to the first screen before it paints, so the customer's copy of the booking
+  // is never under the fold. The script in brand/strip.ts keeps it fitted on resize.
+  (() => {
+    const strip = document.querySelector('[data-strip]');
+    const track = strip && strip.querySelector('[data-strip-track]');
+    if (!track || !matchMedia('(min-width: 761px)').matches) return;
+    let top = 0;
+    for (let el = track; el; el = el.offsetParent) top += el.offsetTop;
+    const room = document.documentElement.clientHeight - top - 24;
+    strip.style.setProperty('--strip-h', Math.round(Math.max(240, Math.min(547, room))) + 'px');
+  })();
+</script>

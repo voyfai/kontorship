@@ -19,6 +19,7 @@
 // head, and stores nothing in the browser.
 import kRaw from '../../brand/kontorship-k.svg?raw';
 import wordRaw from '../../brand/kontorship-wordmark.svg?raw';
+import { wordmarkOutline, wordmarkFrame } from '../data/wordmark';
 
 const path = (raw: string) => raw.match(/\sd="([^"]+)"/)?.[1] ?? '';
 // The outline's true box. The brand paths use absolute M, L and C only; a curve's handles lie outside
@@ -56,8 +57,14 @@ const bounds = (d: string) => {
 const k = path(kRaw);
 const kBox = bounds(k); // in the mark's 1600-unit square
 // The wordmark's own k: its outlines are the ones that end left of the o.
-const [, , WORD_W, WORD_H] = (wordRaw.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 4944 904').split(/\s+/).map(Number);
-const wordK = bounds(path(wordRaw).split(/(?=M)/).filter((s) => bounds(s).x + bounds(s).w < WORD_W * 0.105).join(' '));
+const wordK = bounds(path(wordRaw).split(/(?=M)/).filter((s) => bounds(s).x + bounds(s).w < wordmarkOutline.width * 0.105).join(' '));
+// Where that k sits in the wordmark's box: the frame it is drawn in, not the outline's own box.
+const inFrame = {
+  x: (wordK.x - wordmarkFrame.x) / wordmarkFrame.width,
+  y: (wordK.y - wordmarkFrame.y) / wordmarkFrame.height,
+  w: wordK.w / wordmarkFrame.width,
+  h: wordK.h / wordmarkFrame.height,
+};
 const pct = (v: number) => `${(v * 100).toFixed(4)}%`;
 
 const SIDE = 1600, BAYS = 4, TIERS = 8, GAP = 14;
@@ -83,10 +90,10 @@ const firstLate = boxes.findIndex((b) => b.late);
   class="loader"
   id="loader"
   aria-hidden="true"
-  data-kx={(wordK.x / WORD_W).toFixed(5)}
-  data-ky={(wordK.y / WORD_H).toFixed(5)}
-  data-kw={(wordK.w / WORD_W).toFixed(5)}
-  data-kh={(wordK.h / WORD_H).toFixed(5)}
+  data-kx={inFrame.x.toFixed(5)}
+  data-ky={inFrame.y.toFixed(5)}
+  data-kw={inFrame.w.toFixed(5)}
+  data-kh={inFrame.h.toFixed(5)}
   data-held={firstLate}
   data-top={(kBox.y / SIDE).toFixed(5)}
   data-tall={(kBox.h / SIDE).toFixed(5)}

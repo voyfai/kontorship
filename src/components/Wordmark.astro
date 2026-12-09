@@ -6,7 +6,11 @@
 // The path is 21 KB (10 KB gzipped) and a page shows the wordmark twice (nav and footer), so the
 // first copy on a page carries the path and any later copy draws it again with <use>. The clone
 // inherits the later copy's colour, so a paper wordmark on the footer's water still works.
+//
+// It is drawn in a frame a little larger than the outline on the right and at the top
+// (src/data/wordmark.ts), so the p's bowl and the dot of the i keep their round edges.
 import raw from '../../brand/kontorship-wordmark.svg?raw';
+import { wordmarkViewBox } from '../data/wordmark';
 interface Props {
   class?: string;
   label?: string;
@@ -20,7 +24,7 @@ locals.kWordmark = true;
 <svg
   class={cls}
   xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 4944 904"
+  viewBox={wordmarkViewBox}
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}

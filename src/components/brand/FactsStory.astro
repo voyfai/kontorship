@@ -1,0 +1,23 @@
+---
+// Collins' facts column and story paragraph. The facts are the page's contents: each row is a
+// chapter's own title, so no mast label appears twice on one screen. The story is the name's
+// origin (163 characters: under Collins' 180, so there is no "Read the full story" pill), and it
+// fills with ink as it is read (brand-case.css, a CSS view timeline; no script).
+import CoverOrigin from './CoverOrigin.astro';
+import { site } from '../../data/site';
+const b = site.brand;
+const contents = [
+  { href: '#identity', title: b.logoStory.title },
+  { href: '#colours', title: b.paletteStory.title },
+  { href: '#typefaces', title: b.typeStory.title },
+  { href: '#marks', title: b.marksStory.title },
+  { href: '#membership', title: b.booking.title },
+  { href: '#history', title: b.name.title },
+];
+---
+<div class="cover-story wrap" data-rise style="--rise-delay:210ms">
+  <nav class="cover-contents" aria-label={b.contents}>
+    <ul>{contents.map((row) => <li><a href={row.href}>{row.title}</a></li>)}</ul>
+  </nav>
+  <CoverOrigin fill />
+</div>
