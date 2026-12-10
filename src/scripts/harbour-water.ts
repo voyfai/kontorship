@@ -43,12 +43,17 @@ const fragment = `
     vec3 range = mix(max(base,vec3(.01)), max(1.-base,vec3(.01)),step(vec3(0.),delta));
     vec3 gain = .5+.5*delta/range;
     float alpha = smoothstep(0., .004, max(max(abs(delta.r),abs(delta.g)),abs(delta.b)));
-    gl_FragColor = vec4(clamp(gain,0.,1.),alpha);
+    // Premultiplied, with premultipliedAlpha: true below. Safari composited the old unpremultiplied
+    // output as if it were premultiplied: wherever the change was nearly transparent (alpha a few
+    // levels) but its gain far from neutral, the colour exceeded its alpha and the hard-light blend
+    // drew white specks across the whole water (owner's Safari screenshots, 10 Dec 2026). Chrome
+    // composites both forms the same, so its picture does not change.
+    gl_FragColor = vec4(clamp(gain,0.,1.)*alpha,alpha);
   }`;
 
 function createSurface(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl', {
-    antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power',
+    antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'low-power',
   });
   if (!gl) return;
   const program = gl.createProgram();

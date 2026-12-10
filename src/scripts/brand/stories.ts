@@ -44,7 +44,7 @@ if (section && stage && nav) {
   const segments = [...nav.querySelectorAll<HTMLButtonElement>('[data-story-city]')];
   const radios = segments.map(segment => stage.querySelector<HTMLInputElement>(`input[data-post="${segment.dataset.storyCity}"]`)!);
   const toggle = nav.querySelector<HTMLButtonElement>('[data-story-toggle]')!;
-  const label = toggle.querySelector('span')!;
+  const label = toggle.querySelector('[data-toggle-label]')!;
   const auto = section.hasAttribute('data-story-auto');
   const manualOnly = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   const phone = matchMedia('(max-width: 760px)');

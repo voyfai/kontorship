@@ -157,41 +157,54 @@ async function settleOpening(page) {
 // Chromium the panel stood at rest from the first frame, in WebKit it rose 794 px past its rest,
 // uncovering the page, then dropped back (brand-case.css, Sheets: overflow clip). Read from the frame
 // the dialog opens: the panel starts below the screen, its top only ever falls, it never passes its
-// rest and ends on it, and the dialog itself never scrolls. Start watching before the click.
+// rest and ends on it, and the dialog itself never scrolls. Start watching before the click. Only
+// the frames while the sheet says open count, so a sheet closed mid-rise is judged on its rise so
+// far (`partial`), and its fall by checkFall. With reduced motion the sheet fades in where it rests,
+// in about 200 ms, with no movement.
 const watchRise = (page, key) => page.evaluate(key => {
   const dialog = document.querySelector(`dialog[data-sheet="${key}"]`), panel = dialog.querySelector('[data-sheet-panel]');
   const frames = window.__brandRise = [];
   let start = null;
   const read = now => {
     if (dialog.open && start === null) start = now;
-    if (start !== null) frames.push([panel.getBoundingClientRect().top, dialog.scrollTop]);
+    if (start !== null && dialog.dataset.state === 'open') frames.push([panel.getBoundingClientRect().top, dialog.scrollTop, Number(getComputedStyle(panel).opacity), now - start]);
     if (start === null || now - start < 650) requestAnimationFrame(read);
   };
   requestAnimationFrame(read);
 }, key);
-async function checkRise(page, name) {
+async function checkRise(page, name, { partial = false, reduced = false } = {}) {
   const { frames, rest, height } = await page.evaluate(() => ({ frames: window.__brandRise,
-    rest: document.querySelector('dialog[open] [data-sheet-panel]').getBoundingClientRect().top, height: innerHeight }));
-  const tops = frames.map(([top]) => Math.round(top * 10) / 10);
-  assert.ok(tops.length >= 10, `${name}: the rise was read (${tops.length} frames)`);
+    rest: document.querySelector('dialog[open] [data-sheet-panel]')?.getBoundingClientRect().top, height: innerHeight }));
+  const tops = frames.map(([top]) => Math.round(top * 10) / 10), inks = frames.map(([, , ink]) => ink);
+  assert.ok(tops.length >= (partial ? 2 : 10), `${name}: the rise was read (${tops.length} frames)`);
+  assert.deepEqual(frames.filter(([, scroll]) => scroll !== 0).map(([, scroll]) => scroll), [], `${name}: the dialog never scrolls`);
+  if (reduced) {
+    assert.ok(new Set(tops).size === 1, `${name}: the sheet fades in where it rests ${JSON.stringify(tops)}`);
+    assert.ok(inks.every((ink, i) => !i || ink >= inks[i - 1] - .001) && inks.at(-1) === 1, `${name}: the sheet only fades in ${JSON.stringify(inks)}`);
+    const full = frames.find(([, , ink]) => ink === 1);
+    assert.ok(full && full[3] <= 320, `${name}: the fade is about 200 ms (${full && Math.round(full[3])} ms)`);
+    return;
+  }
   assert.ok(tops[0] >= height - 1, `${name}: the sheet starts below the screen (${tops[0]} of ${height})`);
   assert.ok(tops.every((top, i) => !i || top <= tops[i - 1] + .5), `${name}: the sheet rises in one movement ${JSON.stringify(tops.map(Math.round))}`);
+  if (partial) return;
   assert.ok(Math.min(...tops) >= rest - .5 && Math.abs(tops.at(-1) - rest) <= .5, `${name}: the sheet comes to rest at ${Math.round(rest)} without passing it ${JSON.stringify(tops.map(Math.round))}`);
-  assert.deepEqual(frames.filter(([, scroll]) => scroll !== 0).map(([, scroll]) => scroll), [], `${name}: the dialog never scrolls`);
 }
-// The fall, frame by frame, from just before the sheet is closed until the dialog has gone. WebKit
-// ended the CSS fall with the whole sheet back up for one frame (round 3 review, 10 Dec 2026: tops
-// ...806.7, 807.4, 807.9, 384.6, then closed; 1 closing in 40, more at 470 ms), because the dialog
-// closed on a timer after the transition had been taken down (sheets.ts, move()). Start watching
-// before the close: the panel top only ever grows (opacity only ever falls with reduced motion),
-// and the last frame drawn open is the fall's end, below the screen.
+// The fall, frame by frame, from the close until the dialog has gone. WebKit ended the CSS fall
+// with the whole sheet back up for one frame (round 3 review, 10 Dec 2026: tops ...806.7, 807.4,
+// 807.9, 384.6, then closed; 1 closing in 40, more at 470 ms), because the dialog closed on a timer
+// after the transition had been taken down (sheets.ts, move()). Start watching before the close;
+// the frames count from the first that no longer says open, so a sheet closed mid-rise falls from
+// where it stood: the panel top only ever grows (opacity only ever falls with reduced motion), and
+// the last frame drawn open is the fall's end, below the screen. The fall takes 0.45 s, the fade
+// 200 ms.
 const watchFall = (page, key) => page.evaluate(key => {
   const dialog = document.querySelector(`dialog[data-sheet="${key}"]`), panel = dialog.querySelector('[data-sheet-panel]');
   const frames = window.__brandFall = [];
   window.__brandFallDone = false;
-  const read = () => {
+  const read = now => {
     if (!dialog.open) { window.__brandFallDone = true; return; }
-    frames.push([panel.getBoundingClientRect().top, Number(getComputedStyle(panel).opacity)]);
+    if (dialog.dataset.state !== 'open') frames.push([panel.getBoundingClientRect().top, Number(getComputedStyle(panel).opacity), now]);
     requestAnimationFrame(read);
   };
   requestAnimationFrame(read);
@@ -200,62 +213,81 @@ async function checkFall(page, name, reduced = false) {
   await page.waitForFunction(() => window.__brandFallDone, null, { timeout: 5000 });
   const { frames, height } = await page.evaluate(() => ({ frames: window.__brandFall, height: innerHeight }));
   const tops = frames.map(([top]) => Math.round(top * 10) / 10), inks = frames.map(([, ink]) => ink);
-  assert.ok(tops.length >= 10, `${name}: the fall was read (${tops.length} frames)`);
+  assert.ok(tops.length >= (reduced ? 5 : 10), `${name}: the fall was read (${tops.length} frames)`);
   assert.ok(tops.every((top, i) => !i || top >= tops[i - 1] - .5), `${name}: the sheet falls in one movement ${JSON.stringify(tops.map(Math.round))}`);
   assert.ok(inks.every((ink, i) => !i || ink <= inks[i - 1] + .001), `${name}: the sheet only fades out ${JSON.stringify(inks)}`);
+  const span = frames.at(-1)[2] - frames[0][2];
+  assert.ok(span <= (reduced ? 320 : 640), `${name}: the ${reduced ? 'fade' : 'fall'} ends in ${Math.round(span)} ms`);
   if (reduced) assert.ok(new Set(tops).size === 1 && inks.at(-1) < .2, `${name}: the sheet fades where it stands ${JSON.stringify(tops)} ${JSON.stringify(inks)}`);
   else assert.ok(tops.at(-1) >= height, `${name}: the last frame drawn open is below the screen (${tops.at(-1)} of ${height})`);
 }
 
+const sheetOpener = (page, key, phone) => page.locator(key === 'gallery' ? (phone ? '[data-strip] .strip-explore' : '[data-strip] button.strip-photo') : '#history [data-story-open]').first();
+// The reader's place: the opener's block (the strip, or the Name chapter) where it stands on the
+// screen, not scrollY alone: the Name chapter can change height while the sheet is open, and scroll
+// anchoring then moves scrollY to keep what is in view where it was (WebKit, story 6: 6167 to
+// 6150). The block, not the opener: a picture under the pointer is lifted by its hover.
+const sheetPlace = opener => opener.evaluate(el => ({ y: Math.round(scrollY), top: Math.round(el.closest('[data-strip], #history').getBoundingClientRect().top) }));
+// Clicked or tapped where it stands: Playwright's own click scrolls the opener into view first, and
+// in WebKit, with the strip still easing back to the picture that has focus, that moved the page (to
+// 0 or 404 from 191) before the sheet opened. Phones have no such easing.
+async function pressOpener(page, opener, phone) {
+  const box = await opener.boundingBox();
+  if (phone) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+// Escape, the close button or Back. Mid-rise the button is still moving, so it is pressed where it
+// is through the element itself.
+async function closeSheetBy(page, key, how, phone, moving = false) {
+  const button = page.locator(`dialog[data-sheet="${key}"] .sheet-close`);
+  if (how === 'Escape') await page.keyboard.press('Escape');
+  else if (how === 'Back') await page.goBack();
+  else if (moving) await button.evaluate(el => el.click());
+  else if (phone) await button.tap();
+  else await button.click();
+}
+
 // Both sheets, opened and closed again and again (round 3 review, 10 Dec 2026). The WebKit faults
 // in the rise and the fall each came in one opening or closing in 3 to 40, so a single pass let them
-// through: ten of each sheet in WebKit, three in Chromium, at 1440, closed in turn by Escape, the
-// close button and Back, and with reduced motion twice each at 390.
+// through: ten of each sheet in WebKit and three in Chromium at 1440, four and two at 1024, 390 and
+// 320, closed in turn by Escape, the close button and Back, a quarter of them after the full rise
+// and the rest mid-rise or at its end (120, 250 and 470 ms after the opening), and with reduced
+// motion twice each at 390.
 async function checkSheetMotion(browser, engine) {
-  for (const [width, height, reduced] of [[1440, 900, false], [390, 844, true]]) {
+  const runs = [[1440, 900, false, engine === 'webkit' ? 10 : 3], [1024, 768, false, engine === 'webkit' ? 4 : 2],
+    [390, 844, false, engine === 'webkit' ? 4 : 2], [320, 568, false, engine === 'webkit' ? 4 : 2], [390, 844, true, 2]];
+  for (const [width, height, reduced, times] of runs) {
     const phone = width < 500;
     const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone, reducedMotion: reduced ? 'reduce' : 'no-preference' });
     const page = await context.newPage();
     await page.goto(url);
     await settleOpening(page);
     for (const key of ['gallery', 'story']) {
-      const opener = page.locator(key === 'gallery' ? (phone ? '[data-strip] .strip-explore' : '[data-strip] button.strip-photo') : '#history [data-story-open]').first();
-      const times = reduced ? 2 : engine === 'webkit' ? 10 : 3;
+      const opener = sheetOpener(page, key, phone);
       for (let time = 1; time <= times; time++) {
+        const delay = reduced ? 700 : [700, 470, 250, 120][time % 4];
         const name = `${engine} ${width}x${height}${reduced ? ' reduced motion' : ''} ${key} ${time}`;
         await opener.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
         await page.waitForTimeout(600);
-        // The reader's place: the opener's block (the strip, or the Name chapter) where it stands on the
-        // screen, not scrollY alone: the Name chapter can change height while the sheet is open, and
-        // scroll anchoring then moves scrollY to keep what is in view where it was (WebKit, story 6:
-        // 6167 to 6150). The block, not the opener: a picture under the pointer is lifted by its hover.
-        const placeOf = () => opener.evaluate(el => ({ y: Math.round(scrollY), top: Math.round(el.closest('[data-strip], #history').getBoundingClientRect().top) }));
-        const before = await placeOf();
-        if (!reduced) await watchRise(page, key);
-        // Clicked where it stands: Playwright's own click scrolls the opener into view first, and in
-        // WebKit, with the strip still easing back to the picture that has focus, that moved the
-        // page (to 0 or 404 from 191) before the sheet opened. Phones have no such easing.
-        const box = await opener.boundingBox();
-        if (phone) await opener.tap();
-        else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        const before = await sheetPlace(opener);
+        await watchRise(page, key);
+        await pressOpener(page, opener, phone);
         await page.waitForFunction(k => document.querySelector(`dialog[data-sheet="${k}"]`).open, key);
-        await page.waitForTimeout(700);
-        if (!reduced) await checkRise(page, name);
+        await page.waitForTimeout(delay);
+        // After the full rise its rest is read from the open sheet; a rise cut short is read after.
+        if (delay >= 700) await checkRise(page, name, { reduced });
         await watchFall(page, key);
-        await page.waitForTimeout(50);
         const how = ['Escape', 'close button', 'Back'][time % 3];
-        if (how === 'Escape') await page.keyboard.press('Escape');
-        else if (how === 'Back') await page.goBack();
-        else if (phone) await page.locator(`dialog[data-sheet="${key}"] .sheet-close`).tap();
-        else await page.locator(`dialog[data-sheet="${key}"] .sheet-close`).click();
-        await checkFall(page, `${name}, closed by ${how}`, reduced);
+        await closeSheetBy(page, key, how, phone, delay < 470);
+        await checkFall(page, `${name}, closed by ${how} ${delay} ms after opening`, reduced);
+        if (delay < 700) await checkRise(page, `${name}, closed ${delay} ms after opening`, { partial: true });
         await page.waitForFunction(() => !document.body.dataset.pageBack, null, { timeout: 3000 });
-        const at = await placeOf();
+        const at = await sheetPlace(opener);
         assert.equal(await page.evaluate(() => location.search), '', `${name}: closing by ${how} returns to Brand`);
         assert.ok(Math.abs(at.top - before.top) <= 1, `${name}: closing by ${how} keeps the place (opener at ${before.top}, page at ${before.y}; now ${at.top}, ${at.y})`);
-        report.push({ engine, width, height, sheetMotion: key, time, closedBy: how, reduced });
-        // Past the place's 500 ms hold after Back (sheets.ts, keepPlace()), which undoes a scroll the
-        // page did not make; with reduced motion the page is back 200 ms after Back.
+        report.push({ engine, width, height, sheetMotion: key, time, closedBy: how, delay, reduced });
+        // Past the place's hold after Back (sheets.ts, keepPlace()), which undoes a scroll the page did
+        // not make; with reduced motion the page is back 200 ms after Back.
         await page.waitForTimeout(400);
       }
     }
@@ -263,38 +295,112 @@ async function checkSheetMotion(browser, engine) {
   }
 }
 
-// A reload with a sheet open keeps the reader's place behind it, and Back then closes the sheet
-// there (round 3 review, 10 Dec 2026). WebKit came back at the top: 193 and 6166 at 1440, 443 at
-// 390, while a plain reload, or Chromium, kept the place. sheets.ts keeps it across the reload.
-async function checkSheetReload(browser, engine) {
-  for (const [width, height, key] of [[1440, 900, 'gallery'], [1440, 900, 'story'], [390, 844, 'gallery']]) {
+// The first closing on a fresh page keeps the reader's place. WebKit puts back its own saved place
+// for Brand a frame after the dialog closes; the dialog closed just before the 500 ms hold on the
+// place ended, the hold let go with no frame to spare, and the page stepped from 193 to 155 under
+// the strip in 7 first closings of 8 (Safari fix round, 10 Dec 2026; sheets.ts, keepPlace()). Later
+// closings on the same page held, so each try is a new page: three per sheet at 1440 in WebKit, one
+// in Chromium, closed by Escape after the full rise, and one per sheet at 390.
+async function checkSheetPlace(browser, engine) {
+  const runs = [[1440, 900, engine === 'webkit' ? 3 : 1], [390, 844, 1]];
+  for (const [width, height, times] of runs) for (const key of ['gallery', 'story']) for (let time = 1; time <= times; time++) {
     const phone = width < 500;
-    const name = `${engine} ${width}x${height} ${key} reloaded open`;
+    const name = `${engine} ${width}x${height} ${key} first closing ${time}`;
     const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone });
     const page = await context.newPage();
     await page.goto(url);
     await settleOpening(page);
-    const opener = page.locator(key === 'gallery' ? (phone ? '[data-strip] .strip-explore' : '[data-strip] button.strip-photo') : '#history [data-story-open]').first();
-    await opener.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest' }));
-    await page.waitForTimeout(400);
-    const was = await page.evaluate(() => Math.round(scrollY));
-    assert.ok(was > 100, `${name}: the opener is down the page (${was})`);
-    if (phone) await opener.tap(); else await opener.click();
+    const opener = sheetOpener(page, key, phone);
+    await opener.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+    await page.waitForTimeout(600);
+    const before = await sheetPlace(opener);
+    await pressOpener(page, opener, phone);
+    await page.waitForFunction(k => document.querySelector(`dialog[data-sheet="${k}"]`).open, key);
     await page.waitForTimeout(900);
-    for (let time = 1; time <= 2; time++) {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog[open]') && !document.body.dataset.pageBack, null, { timeout: 5000 });
+    await page.waitForTimeout(600);
+    const at = await sheetPlace(opener);
+    assert.ok(Math.abs(at.top - before.top) <= 1 && Math.abs(at.y - before.y) <= 1, `${name}: the page is where it was (opener at ${before.top}, page at ${before.y}; now ${at.top}, ${at.y})`);
+    report.push({ engine, width, height, sheetPlace: key, from: before.y, to: at.y });
+    await context.close();
+  }
+}
+
+// A double click on a strip photo, or a double tap on the phone's gallery link or the story pill,
+// opens the sheet and leaves it open. The second click landed on the dialog's own box above the
+// rising panel and closed the sheet at once (round 3 review, 10 Dec 2026: 12 of 12 in WebKit, 8 of
+// 8 in Chromium; sheets.ts, wire()). A single click above the sheet still closes it.
+async function checkDoubleOpen(browser, engine) {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const phone = width < 500;
+    const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone });
+    const page = await context.newPage();
+    await page.goto(url);
+    await settleOpening(page);
+    for (const key of ['gallery', 'story']) {
+      const name = `${engine} ${width}x${height} ${key} double ${phone ? 'tap' : 'click'}`;
+      const opener = sheetOpener(page, key, phone);
+      await opener.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+      await page.waitForTimeout(600);
+      const box = await opener.boundingBox();
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      if (phone) { await page.touchscreen.tap(x, y); await page.waitForTimeout(80); await page.touchscreen.tap(x, y); }
+      else await page.mouse.dblclick(x, y);
+      await page.waitForTimeout(900);
+      const state = await page.evaluate(k => ({ open: document.querySelector(`dialog[data-sheet="${k}"]`).open, search: location.search }), key);
+      assert.ok(state.open && state.search !== '', `${name}: the sheet stays open with its address ${JSON.stringify(state)}`);
+      // Above the sheet, once it has risen: the dialog's own box closes it.
+      if (state.open) {
+        const panel = await page.locator(`dialog[data-sheet="${key}"] [data-sheet-panel]`).boundingBox();
+        assert.ok(panel.y > 8, `${name}: there is room above the sheet (${panel.y})`);
+        if (phone) await page.touchscreen.tap(width / 2, panel.y / 2); else await page.mouse.click(width / 2, panel.y / 2);
+        await page.waitForFunction(() => !document.querySelector('dialog[open]') && !document.body.dataset.pageBack, null, { timeout: 5000 });
+        assert.equal(await page.evaluate(() => location.search), '', `${name}: a click above the sheet closes it`);
+      }
+      report.push({ engine, width, height, doubleOpen: key });
+      await page.waitForTimeout(600);
+    }
+    await context.close();
+  }
+}
+
+// A reload with a sheet open keeps the reader's place behind it, and closing the sheet then leaves
+// the page there (round 3 review, 10 Dec 2026). WebKit came back at the top: 193 and 6166 at 1440,
+// 443 at 390, while a plain reload, or Chromium, kept the place. sheets.ts keeps it across the
+// reload, and once, and three times in a row (owner: "also after several reloads in a row"), for
+// both sheets at 1440 and 390, closed by Back or by Escape. A closing by Back after one reload once
+// left the story 69 px off (6487 to 6418, the hold race in checkSheetPlace).
+async function checkSheetReload(browser, engine) {
+  for (const [width, height] of [[1440, 900], [390, 844]]) for (const key of ['gallery', 'story']) for (const [reloads, how] of [[1, 'Back'], [3, 'Escape']]) {
+    const phone = width < 500;
+    const name = `${engine} ${width}x${height} ${key} reloaded open ${reloads} time${reloads > 1 ? 's' : ''}, closed by ${how}`;
+    const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone });
+    const page = await context.newPage();
+    await page.goto(url);
+    await settleOpening(page);
+    const opener = sheetOpener(page, key, phone);
+    await opener.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+    await page.waitForTimeout(600);
+    const was = await sheetPlace(opener);
+    assert.ok(was.y > 100, `${name}: the opener is down the page (${was.y})`);
+    await pressOpener(page, opener, phone);
+    await page.waitForTimeout(900);
+    for (let time = 1; time <= reloads; time++) {
       await page.reload();
       await settleOpening(page);
       await page.waitForFunction(k => document.querySelector('dialog[open]')?.dataset.sheet === k, key, { timeout: 5000 });
       await page.waitForTimeout(900);
       const y = await page.evaluate(() => Math.round(scrollY));
-      assert.ok(Math.abs(y - was) <= 2, `${name} ${time}: the page behind is at ${y}, the reader was at ${was}`);
+      assert.ok(Math.abs(y - was.y) <= 2, `${name}, reload ${time}: the page behind is at ${y}, the reader was at ${was.y}`);
     }
-    await page.goBack();
+    await closeSheetBy(page, key, how, phone);
     await page.waitForFunction(() => !document.querySelector('dialog[open]') && !document.body.dataset.pageBack, null, { timeout: 5000 });
-    const after = await page.evaluate(() => ({ y: Math.round(scrollY), search: location.search }));
-    assert.equal(after.search, '', `${name}: Back returns to Brand`);
-    assert.ok(Math.abs(after.y - was) <= 2, `${name}: after Back the page is at ${after.y}, the reader was at ${was}`);
-    report.push({ engine, width, height, sheetReload: key, from: was, to: after.y });
+    await page.waitForTimeout(600);
+    const after = await sheetPlace(opener);
+    assert.equal(await page.evaluate(() => location.search), '', `${name}: closing returns to Brand`);
+    assert.ok(Math.abs(after.top - was.top) <= 1 && Math.abs(after.y - was.y) <= 2, `${name}: after closing the page is at ${after.y} (opener ${after.top}), the reader was at ${was.y} (opener ${was.top})`);
+    report.push({ engine, width, height, sheetReload: key, reloads, closedBy: how, from: was.y, to: after.y });
     await context.close();
   }
 }
@@ -670,7 +776,7 @@ async function checkStories(browser, engine) {
     checked: document.querySelector('.cloth__stage input:checked').value,
     current: document.querySelector('.story-segment[aria-current="true"]')?.dataset.storyCity,
     fills: [...document.querySelectorAll('.story-segment')].map(s => Number(s.style.getPropertyValue('--fill') || 0)),
-    toggle: document.querySelector('[data-story-toggle] span').textContent,
+    toggle: document.querySelector('[data-story-toggle] [data-toggle-label]').textContent,
   }));
   for (const [width, height] of [[1440,900], [390,844]]) {
     const phone = width < 500;
@@ -758,8 +864,11 @@ async function checkStories(browser, engine) {
     assert.equal(sheet.search, '?story=name', name + ' the sheet has its address');
     assert.deepEqual(sheet.state, { brandSheet: 'story', story: 'name' });
     assert.ok(sheet.close, name + ' focus is on the close button');
-    assert.match(sheet.text, /Kontor was a Hanseatic trading post\..*Guildhall/s);
-    assert.equal(sheet.de, 'Kontor');
+    // The full story (owner, 10 Dec 2026): the League, the four great Kontore, Bryggen and Bruges,
+    // then the name, every paragraph from site.brand.name.full, and its three sources.
+    assert.match(sheet.text, /Hanseatic League.*Peterhof.*Steelyard.*Guildhall.*Bryggen.*1754.*Bruges.*innkeepers.*plus ship, as in partnership/s);
+    assert.equal(sheet.de, 'Kontore');
+    assert.equal(await page.locator('dialog[data-sheet="story"] .story-sources a').count(), site.brand.name.sources.length);
     assert.equal(sheet.href, site.brand.name.url);
     assert.equal(sheet.named, site.brand.name.title, name + ' the sheet is named by the chapter heading');
     assert.ok(sheet.tall >= .45 && sheet.radius === '24px', name + ' a bottom sheet at least half the screen ' + JSON.stringify(sheet));
@@ -816,7 +925,7 @@ async function checkStories(browser, engine) {
       const row = document.querySelector('#history .story-cities').getBoundingClientRect(), box = toggle.getBoundingClientRect();
       return { foot: nav.bottom - wool.bottom, gutter: wool.left - nav.right,
         names: names - baseline(document.querySelector('#history .wool-specimen figcaption')),
-        toggle: toggle.hidden ? 'hidden' : box.bottom <= row.top + .5 ? 'above' : box.top >= row.bottom - .5 ? 'under' : baseline(toggle.querySelector('span')) - names };
+        toggle: toggle.hidden ? 'hidden' : box.bottom <= row.top + .5 ? 'above' : box.top >= row.bottom - .5 ? 'under' : baseline(toggle.querySelector('[data-toggle-label]')) - names };
     });
     assert.ok(Math.abs(foot.foot) <= 1 && Math.abs(foot.gutter - 20) <= 1, `${engine} ${width}: the Name segments sit on the wool's foot, one gutter from it ${JSON.stringify(foot)}`);
     assert.ok(Math.abs(foot.names) <= 1, `${engine} ${width}: the city names sit on the wool caption's last baseline ${JSON.stringify(foot)}`);
@@ -1656,9 +1765,9 @@ async function modes(browser, engine) {
 
 for (const [engine, type] of [['chromium',chromium],['webkit',webkit]]) {
   const browser = await type.launch();
-  try { await checkPages(browser, engine); await checkLogoWidths(browser, engine); await checkBookingWidths(browser, engine); await checkFirstScreens(browser, engine); await checkReload(browser, engine); await checkArrivals(browser, engine); await checkCoverPaint(browser, engine); await checkStories(browser, engine); await checkSheetMotion(browser, engine); await checkSheetReload(browser, engine); await checkReaderSettings(browser, engine); await modes(browser, engine); }
+  try { await checkPages(browser, engine); await checkLogoWidths(browser, engine); await checkBookingWidths(browser, engine); await checkFirstScreens(browser, engine); await checkReload(browser, engine); await checkArrivals(browser, engine); await checkCoverPaint(browser, engine); await checkStories(browser, engine); await checkSheetMotion(browser, engine); await checkSheetPlace(browser, engine); await checkDoubleOpen(browser, engine); await checkSheetReload(browser, engine); await checkReaderSettings(browser, engine); await modes(browser, engine); }
   finally { await browser.close(); }
 }
 await writeFile(join(out,'browser-checks.json'),JSON.stringify(report,null,2)+'\n');
 const count = key => report.filter(r => key in r).length;
-console.log(`Eight viewport checks, ${count('logoRow')} Logo row checks, ${count('bookingWidth')} booking-width checks, ${count('firstScreen')} first-screen checks, ${count('reloadFrom')} reload checks, ${count('arrival')} arrival checks, ${count('coverPaint')} cover-paint checks,${count('stories')} Name checks, ${count('sheetMotion')} sheet rise-and-fall checks, ${count('sheetReload')} sheet reload checks, ${count('readerSetting')} reader-setting checks and five reading-mode checks passed.`);
+console.log(`Eight viewport checks, ${count('logoRow')} Logo row checks, ${count('bookingWidth')} booking-width checks, ${count('firstScreen')} first-screen checks, ${count('reloadFrom')} reload checks, ${count('arrival')} arrival checks, ${count('coverPaint')} cover-paint checks,${count('stories')} Name checks, ${count('sheetMotion')} sheet rise-and-fall checks, ${count('sheetPlace')} first-closing place checks, ${count('doubleOpen')} double-open checks, ${count('sheetReload')} sheet reload checks, ${count('readerSetting')} reader-setting checks and five reading-mode checks passed.`);

@@ -11,7 +11,7 @@ const fields = ['reference', 'lane', 'load'] as const;
 <div class="portal-specimen" id="records" data-brand-beat="proof" data-brand-follow>
   <div class="print-head"><span class="issuer"><Mark />{copy.portal}</span><span>{copy.specimen}</span></div>
   <fieldset class="record-views"><legend class="vh">{copy.portal}</legend>
-    {copy.views.map((view, i) => <label><input type="radio" name="brand-view" value={i} aria-label={view.label} checked={i === 1} aria-controls={`record-view-${i}`}/><span>{view.label}</span></label>)}
+    {copy.views.map((view, i) => <label><input type="radio" name="brand-view" value={i} aria-label={view.label} checked={i === 1} aria-controls={`record-view-${i}`}/><span data-bold={view.label}>{view.label}</span></label>)}
   </fieldset>
   <div class="record-body">
     {copy.views.map((view, i) => <div class={`record-view view-${i}`} id={`record-view-${i}`}>

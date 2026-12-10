@@ -28,6 +28,7 @@
 // - Without JavaScript the segments stay hidden (the wool's posts choose a city through their
 //   radios), and the pill still opens the story sheet through an HTML invoker command.
 import ClothStage from '../ClothStage.astro';
+import ToggleWords from './ToggleWords.astro';
 import { drawInterface } from '../../assets/marks/interface';
 import { site } from '../../data/site';
 const b = site.brand;
@@ -65,7 +66,7 @@ const AUTO = 'pass';
         data-play={play} data-pause={pause} data-replay={again}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
           <path data-play-icon d={drawInterface('play', 16).lines}/><path data-pause-icon d={drawInterface('pause', 16).lines}/>
-        </svg><span>{pause}</span>
+        </svg><ToggleWords current={pause} words={[play, pause, again]}/>
       </button>
     </div>
     <figure class="wool-specimen" data-brand-beat="proof" data-brand-follow><ClothStage printedOnly/><figcaption>{b.name.wool}</figcaption></figure>

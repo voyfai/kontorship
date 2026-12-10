@@ -186,6 +186,7 @@ const text = [
     grid-column: 8 / 13;
   }
   .field {
+    position: relative;
     margin-top: 32px;
   }
   /* The label row: the name left, Required or Optional right, sharing a cap line and a baseline.
@@ -296,7 +297,14 @@ const text = [
     -webkit-box-shadow: inset 0 -1px 0 var(--ink), inset 0 0 0 48px var(--paper);
     box-shadow: inset 0 -1px 0 var(--ink), inset 0 0 0 48px var(--paper);
   }
+  /* The reason stands in the 32 px that already separates the fields, 12 px under the underline, out of
+     the flow: in it, a failed send pushed the button 86 px out from under the pointer and each corrected
+     field pulled everything below back up 21.5 px (owner, 10 Dec 2026: nothing may jump when its state
+     changes). Every field with a reason has another field under it. */
   .field__err {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
     margin-top: 12px;
     color: var(--ink);
   }

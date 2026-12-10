@@ -1,10 +1,11 @@
 ---
 // The story sheet (Collins' "Read the full story", plan section 4), opened by the Name chapter's
-// pill at /brand/?story=name (scripts/brand/sheets.ts). A bottom sheet as tall as its two sentences
-// and source, and at least half the screen, with the sheet's 24 px top corners (Proof B rulings,
-// 9 Dec 2026). It holds name.history and its source only: the wool keeps the four cities' lines.
-// Its name is the chapter heading itself, "Why Kontorship?" (aria-labelledby), so a screen reader
-// hears the same title the sighted reader just read beside the pill.
+// pill at /brand/?story=name (scripts/brand/sheets.ts). A bottom sheet as tall as its story and at
+// least half the screen, with the sheet's 24 px top corners (Proof B rulings, 9 Dec 2026); a long
+// story scrolls inside the panel. It tells the full story (owner, 10 Dec 2026: one sentence "is too
+// short"): the League, the four great Kontore, the name and what members sign up to, each claim
+// sourced in copy.md, then its sources. It carries the chapter's own title, "Why Kontorship?",
+// visibly and as its accessible name.
 // It sits outside the article, on the page's paper tokens (inside the navy chapter it would get
 // paper type on a paper panel), and outside .brand-folio, so the chapter checks never count it.
 // Without JavaScript it still opens and closes: the pill and the close button are HTML invoker
@@ -12,13 +13,18 @@
 import { site } from '../../data/site';
 const b = site.brand;
 ---
-<dialog class="brand-sheet story-sheet" id="story-sheet" data-sheet="story" aria-labelledby="history-title">
+<dialog class="brand-sheet story-sheet" id="story-sheet" data-sheet="story" aria-labelledby="story-title">
   <div class="sheet-panel" data-sheet-panel>
     <div class="sheet-handle" data-sheet-handle aria-hidden="true"></div>
     <div class="sheet-bar"><button class="sheet-close" type="button" data-sheet-close aria-label={b.strip.close} commandfor="story-sheet" command="close"></button></div>
     <div class="story-body">
-      <p class="story-lead"><span lang="de">{b.name.term}</span>{b.name.history}</p>
-      <a class="source-link" href={b.name.url}>{b.name.source}</a>
+      <h2 class="story-title" id="story-title">{b.name.title}</h2>
+      {b.name.full.map(([before, term, after], i) => (
+        <p class={i === 0 ? 'story-lead' : 'story-text'}>{before}{term && <span lang="de">{term}</span>}{after}</p>
+      ))}
+      <ul class="story-sources">
+        {b.name.sources.map((s) => <li><a class="source-link" href={s.url}>{s.label}</a></li>)}
+      </ul>
     </div>
   </div>
 </dialog>

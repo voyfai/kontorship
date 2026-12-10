@@ -217,9 +217,15 @@ const local = (href: string) => Astro.url.pathname === '/' ? href.replace(/^\/#/
     visibility: hidden;
     transition: opacity var(--d2) var(--ease), visibility 0s linear var(--d2);
   }
+  /* The application button steps out where the page already offers it, keeping its slot as the hero
+     handoff above does: taken out of layout, it slid the links 214 px (the Sections button 186 px on
+     phones) under the reader's pointer (owner, 10 Dec 2026: nothing may jump when its state changes). */
   :global(.js) .nav.at-form .nav__cta,
   :global(.js) .nav:is(.at-joining-action,.at-buying-action) .nav__cta:not(:focus) {
-    display: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--d2) var(--ease), visibility 0s linear var(--d2);
   }
   /* Without JavaScript the nav cannot hand over from the hero's actions (and it scrolls away with the
      page), so on a page that has them it keeps the wordmark only: one primary and no label twice on

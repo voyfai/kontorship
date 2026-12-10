@@ -59,7 +59,7 @@ const g = site.gate;
           aria-describedby="k-gate-err"
         />
         <p class="gate__err" id="k-gate-err" role="alert" hidden data-wrong={g.wrong} data-missing={g.missing} data-unsupported={g.unsupported}></p>
-        <button class="gate__btn" type="submit" data-opening={g.opening}><span>{g.submit}</span></button>
+        <button class="gate__btn" type="submit" data-opening={g.opening}><span data-wide={g.opening}>{g.submit}</span></button>
       </form>
       <noscript><p class="gate__line">{g.noScript}</p></noscript>
     </main>
@@ -82,7 +82,7 @@ const g = site.gate;
           err.hidden = true;
           err.textContent = err.dataset[kind];
           input.setAttribute('aria-invalid', 'true');
-          requestAnimationFrame(() => { err.hidden = false; });
+          requestAnimationFrame(() => { err.hidden = false; err.style.visibility = ''; });
         };
         const capable = !!(window.crypto && crypto.subtle) && typeof DecompressionStream === 'function';
         // Never leave a blank page: if anything below stalls, the form appears.
@@ -184,7 +184,10 @@ const g = site.gate;
           if (!password) { fail('missing'); input.focus(); return; }
           btn.disabled = true;
           label.textContent = btn.dataset.opening;
-          err.hidden = true;
+          // The old message goes, but its line stays while the password is checked, so the button
+          // does not rise under the pointer and fall back on a second wrong try (owner, 10 Dec 2026:
+          // nothing may jump when its state changes).
+          err.style.visibility = 'hidden';
           input.removeAttribute('aria-invalid');
           let html = null;
           let raw = null;
@@ -312,6 +315,11 @@ const g = site.gate;
     letter-spacing: var(--tr-ui);
     cursor: pointer;
   }
+  /* "Opening" replaces "Enter" while the password is checked: the label keeps the room of the wider
+     word, so the button does not grow under the pointer (owner, 10 Dec 2026: nothing may jump when its
+     state changes). */
+  .gate__btn > span { display: flex; flex-direction: column; align-items: center; }
+  .gate__btn > span::after { content: attr(data-wide); height: 0; overflow: hidden; visibility: hidden; }
   /* As the site's buttons: the amber floods up from the foot on hover and the text turns ink. */
   .gate__btn::before {
     content: '';

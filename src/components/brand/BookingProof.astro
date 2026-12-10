@@ -56,7 +56,7 @@ const slotRoof = outline([[0,0,height],[length,0,height],[length,width,height],[
       </svg>
       <div class="art-captions">
         <span><FourPosts inline size={12} state="member" />{copy.source}</span>
-        <span class="pool-destination"><FourPosts inline size={12} state="held" /><span data-slot-start>{copy.destination}</span><span data-slot-end hidden>{copy.receipt}</span></span>
+        <span class="pool-destination"><FourPosts inline size={12} state="held" /><span class="toggle-words"><span data-slot-start>{copy.destination}</span><span data-slot-end hidden>{copy.receipt}</span></span></span>
       </div>
     </div>
     <div class="member-copy" data-brand-beat="proof" data-brand-follow>
@@ -75,7 +75,7 @@ const slotRoof = outline([[0,0,height],[length,0,height],[length,width,height],[
     <div class="proof-controls" data-proof-controls hidden>
       <button class="play-booking" type="button" aria-controls="booking" data-proof-toggle>
         <span class="play-glyph" aria-hidden="true"></span>
-        <span data-label-start>{copy.pool}</span><span data-label-end hidden>{copy.reset}</span>
+        <span class="toggle-words"><span data-label-start>{copy.pool}</span><span data-label-end hidden>{copy.reset}</span></span>
       </button>
       <span class="receipt" aria-hidden="true"><i></i><span data-receipt-label>{copy.before}</span></span>
     </div>

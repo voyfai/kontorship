@@ -655,7 +655,13 @@ body {
   padding-block: clamp(56px, 25.39px + 8.163vw, 96px);
   padding-inline: max(24px, (100% - 490px) / 2);
 }
+/* The title in the chapter's own heading style, the first paragraph in the serif deck, the rest in
+   body text at the reading measure, then the sources as a quiet list (owner, 10 Dec 2026). */
+.story-title { font: 400 var(--t-h2) / var(--lh-h2) var(--f-display); color: var(--ink); text-wrap: balance; }
 .story-lead { font: 400 var(--t-deck) / var(--lh-deck) var(--f-deck); letter-spacing: var(--tr-deck); color: var(--ink); }
+.story-text { font: 400 var(--t-body) / var(--lh-body) var(--f-sans); color: var(--ink); text-wrap: pretty; }
+.story-body .story-lead + .story-text, .story-body .story-text + .story-text { margin-top: -8px; }
+.story-sources { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .story-body .source-link { display: inline-flex; align-items: center; min-height: 24px; color: var(--ink-2); }
 @media (max-width: 760px) {
   /* Clear of the 44 px close button in its corner. */
@@ -860,7 +866,12 @@ body {
 /* The page behind an open sheet steps back: 95 %, 10 px down, rounded at the screen's corners.
    The sheet script measures where the page stands (--sheet-*) and locks its scroll. Brand's root is
    already harbour navy (the water footer), so the corners open onto navy. */
-html:has(> body[data-page-back]) { overflow: hidden; scrollbar-gutter: stable; }
+/* A scrollbar that takes room (html.has-bar, Base.astro) keeps it at all times on Brand, not only
+   while a sheet is open: turning the gutter on with the sheet took 15 px off 100vw, so every vw size
+   reflowed behind the sheet and stepped back again when it closed, 7 to 31 px (owner, 10 Dec 2026:
+   nothing may jump when its state changes). Overlay scrollbars take no room and get no gutter. */
+html.has-bar { scrollbar-gutter: stable; }
+html:has(> body[data-page-back]) { overflow: hidden; }
 body[data-page-back] {
   transform-origin: 50% var(--sheet-origin, 50vh);
   clip-path: inset(var(--sheet-top, 0px) 0 var(--sheet-bottom, 0px) round 0px);

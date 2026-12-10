@@ -167,13 +167,22 @@
 .record-views label { position: relative; display: inline-flex; align-items: center; min-height: 48px; font-size: 14px; color: var(--ink-2); cursor: pointer; text-box: normal; }
 .record-views input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; appearance: none; -webkit-appearance: none; background: transparent; border: 0; cursor: pointer; }
 .record-views label:has(input:checked) { color: var(--ink); font-weight: 500; }
+/* Each tab keeps the width of its bold, chosen state, so choosing one does not nudge the others
+   (owner, 10 Dec 2026: nothing may jump when its state changes). */
+.record-views label > span { display: inline-flex; flex-direction: column; }
+.record-views label > span::after { content: attr(data-bold); height: 0; overflow: hidden; visibility: hidden; font-weight: 500; }
 .record-views label::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--d2) var(--ease); }
 .record-views label:has(input:checked)::after, .record-views label:is(:hover,:focus-within)::after { transform: scaleX(1); }
 .record-views input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .record-body { padding-block: 34px; }
-.record-view { display: none; font-size: 16px; }
+/* The three views share one cell, so the record is as tall as its tallest view (Invoice, the default)
+   whichever is chosen, and the caption and the chapter under it never move when the reader switches
+   (owner, 10 Dec 2026: nothing may jump when its state changes; it moved up to 73 px on phones).
+   Hidden views are unseen and out of the accessibility tree, as display: none left them. */
+.record-body { display: grid; }
+.record-view { grid-area: 1 / 1; visibility: hidden; font-size: 16px; }
 .portal-specimen:has(input[value='0']:checked) .view-0, .portal-specimen:has(input[value='1']:checked) .view-1,
-.portal-specimen:has(input[value='2']:checked) .view-2 { display: block; }
+.portal-specimen:has(input[value='2']:checked) .view-2 { visibility: visible; }
 .record-view dl { margin-top: 22px; border-bottom: 1px solid var(--line); }
 .record-view dl > div { display: grid; grid-template-columns: 1fr 1.15fr; align-items: baseline; gap: 12px; padding-block: 10px; border-top: 1px solid var(--line); }
 .record-view dt { color: var(--ink-2); }
@@ -199,6 +208,17 @@
 .clip-button [data-pause-icon], .clip-button[data-playing] [data-play-icon] { display: none; }
 .clip-button[data-playing] [data-pause-icon] { display: inline; }
 .clip-button:active { color: var(--night-ink-2); }
+/* Words that swap in place share one cell, the widest holding the room, so the box keeps its width in
+   every state and nothing beside it moves (owner, 10 Dec 2026: the Name tour "jumps while clicking
+   play ... make sure it doesn't happen anywhere else"). A script writes the current word into
+   [data-toggle-label] (ToggleWords.astro: Play, Pause, Replay; the film's receipt), or toggles
+   `hidden` on the spans (the booking's Pool / Reset and Pooled volume / Booking received): a hidden
+   word stays laid out here, unseen and out of the accessible name, instead of base.css's
+   display: none. */
+.toggle-words { display: inline-grid; justify-items: start; }
+.toggle-words > * { grid-area: 1 / 1; }
+.toggle-words > [aria-hidden='true'] { visibility: hidden; }
+.toggle-words > [hidden] { display: block !important; visibility: hidden; }
 .motion-samples p { grid-column: 1; max-width: 40ch; margin-top: var(--title-copy-space); font-size: 16px; color: var(--ink-2); }
 .motion-chapter .folio-link { margin-top: 24px; }
 .letter-photo { min-height: 100%; --pos: 50% 76%; position: relative; }

@@ -1,0 +1,12 @@
+---
+// A toggle's label changes with its state (Play, Pause, Replay); its width must not. The owner saw the
+// Name tour's four segments jump each time the toggle swapped Pause for Play (10 Dec 2026: "this jumps
+// while clicking play ... make sure it doesn't happen anywhere else"): the toggle was as wide as its
+// word, and the row gave the difference to the segments beside it. Every word the toggle can show
+// shares one grid cell; only the current one is visible, so the widest holds the room in every state,
+// at every text size. The others are aria-hidden and hidden, so the button's name is its current word.
+// Scripts write the current word into [data-toggle-label].
+interface Props { current: string; words: string[] }
+const { current, words } = Astro.props;
+---
+<span class="toggle-words"><span data-toggle-label>{current}</span>{[...new Set(words)].map(word => <span aria-hidden="true">{word}</span>)}</span>

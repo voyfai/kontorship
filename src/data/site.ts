@@ -344,11 +344,27 @@ export const site = {
     name: {
       title: 'Why Kontorship?',
       term: 'Kontor',
-      history: ' was a Hanseatic trading post. In London, merchants slept, stored their goods and met to do business under one roof at the Guildhall.',
       source: 'The Hansa, Trading posts',
       url: 'https://www.hanse.org/en/the-medieval-hanseatic-league/die-kontore',
       today: 'The “ship” in our name comes from partnership. We vet every forwarder who joins. Members follow the same trading standards. Each puts its volume commitment in writing, so the buying desk can speak for them all when it sits down with a shipping line.',
       wool: 'The wool hangs from four pins, one for each of the historic trading posts.',
+      // The story sheet's full story (owner, 10 Dec 2026: the sheet "is too short"). Every claim is
+      // already sourced in copy.md's check table: the League and its Kontore, the four great ones
+      // (never "the only four"), the Peterhof first and early 13th century, the Steelyard on the
+      // Thames, Bryggen's grain and dried cod and its closing in 1754, Bruges lodging with
+      // innkeepers who were also brokers. The last paragraph is the cleared name and today's
+      // standards. Each paragraph is [before, German term, after]; the term goes in lang="de".
+      full: [
+        ['Seven hundred years ago, merchants in Northern Europe could not compete alone against the ones with the most ships. So they traded together, in the Hanseatic League. Abroad they had the ', 'Kontore', ', trading posts where members did business under the protection of the alliance.'],
+        ['Four were the great ones. The Peterhof in Novgorod was the first, founded early in the 13th century. In London, at the Steelyard on the north bank of the Thames, merchants slept, stored their goods and met to do business under one roof at the Guildhall.', '', ''],
+        ['At Bryggen in Bergen, merchants imported grain and exported dried cod. That ', 'Kontor', ' closed in 1754. Bruges was the exception. It had no enclave: its merchants lodged with local innkeepers, who also acted as their brokers.'],
+        ['Our name is ', 'Kontor', ' plus ship, as in partnership. We vet every forwarder who joins. Members follow the same trading standards. Each puts its volume commitment in writing, so the buying desk can speak for them all when it sits down with a shipping line.'],
+      ],
+      sources: [
+        { label: 'The Hansa, Trading posts', url: 'https://www.hanse.org/en/the-medieval-hanseatic-league/die-kontore' },
+        { label: 'Wikipedia, Kontor', url: 'https://en.wikipedia.org/wiki/Kontor' },
+        { label: 'Riksantikvaren, The context for Bryggen', url: 'https://riksantikvaren.no/content/uploads/2024/12/Application-of-the-CVI-to-Bryggen_final.pdf#page=28' },
+      ],
       // The Name chapter's pill, opening the story sheet (Collins' "Read the full story"; plan
       // section 7: the one new interface label Proof B adds).
       more: 'Read the full story',

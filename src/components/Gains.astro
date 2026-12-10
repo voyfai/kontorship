@@ -137,10 +137,10 @@ import { site } from '../data/site';
   @media (scripting: none) {
     .gain, .gain-copy { transition: none; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .gains:not([data-preview]) .gain:not(:has(input:checked)) .gain-copy,
-    .gains[data-preview] .gain:not(.is-preview) .gain-copy { display: none; }
-  }
+  /* With reduced motion, too, a closed panel's copy stays laid out and hidden (--description,
+     --expanded), so the row keeps the tallest copy's height: taken out of layout, "Time to pay" and its
+     credit line made the row a line taller from 1000 to 1267 px when chosen or previewed (owner,
+     10 Dec 2026: nothing may jump when its state changes). */
   @media (forced-colors: active) {
     .gains-chapter { background: Canvas; }
     .gains-heading h2, .gain h3, .gain-copy { color: CanvasText; }

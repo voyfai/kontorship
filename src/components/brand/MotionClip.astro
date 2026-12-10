@@ -2,6 +2,7 @@
 import timing from '../../assets/brand/booking-motion.json';
 import { site } from '../../data/site';
 import { drawInterface } from '../../assets/marks/interface';
+import ToggleWords from './ToggleWords.astro';
 interface Props { clip: { title: string; text: string }; number: number }
 const {clip,number} = Astro.props;
 const {play,pause,again} = site.brand.motion;
@@ -14,7 +15,7 @@ const {play,pause,again} = site.brand.motion;
   <div class="clip-legend">
     <span>{site.brand.booking.label}</span>
     {number===1 ? <span>{site.brand.booking.destination}</span> :
-      <span data-clip-receipt data-cue={timing.receiptAt} data-travel={site.brand.booking.pooling} data-arrival={site.brand.booking.receipt}>{site.brand.motion.receipt}</span>}
+      <span data-clip-receipt data-cue={timing.receiptAt} data-travel={site.brand.booking.pooling} data-arrival={site.brand.booking.receipt}><ToggleWords current={site.brand.motion.receipt} words={[site.brand.motion.receipt, site.brand.booking.pooling, site.brand.booking.receipt]}/></span>}
   </div>
   </div>
   <figcaption>
@@ -22,7 +23,7 @@ const {play,pause,again} = site.brand.motion;
       <button class="clip-button" type="button" aria-controls={`motion-clip-${number}`} hidden data-play={play} data-pause={pause} data-replay={again}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
           <path data-play-icon d={drawInterface('play',16).lines}/><path data-pause-icon d={drawInterface('pause',16).lines}/>
-        </svg><span>{play}</span><span class="vh">{clip.title}</span>
+        </svg><ToggleWords current={play} words={[play, pause, again]}/><span class="vh">{clip.title}</span>
       </button>
     <p id={`clip-note-${number}`}>{clip.text}</p>
   </figcaption>
@@ -32,16 +33,17 @@ const {play,pause,again} = site.brand.motion;
     const video = figure.querySelector('video')!;
     const control = figure.querySelector('button')!;
     if (!video.canPlayType('video/mp4')) return;
-    const label = control.querySelector('span')!;
+    const label = control.querySelector('[data-toggle-label]')!;
     const receipt = figure.querySelector<HTMLElement>('[data-clip-receipt]');
-    if (receipt) {
+    const receiptWord = receipt?.querySelector('[data-toggle-label]');
+    if (receipt && receiptWord) {
       // The silent film's own timed cue drives a readable HTML receipt at every viewport.
       const arrives = Number(receipt.dataset.cue);
       const track = video.addTextTrack('metadata');
       track.mode = 'hidden';
       track.addCue(new VTTCue(arrives, 24 * 60 * 60, 'received'));
       const print = (landed: boolean) => {
-        receipt.textContent = (landed ? receipt.dataset.arrival : receipt.dataset.travel)!;
+        receiptWord.textContent = (landed ? receipt.dataset.arrival : receipt.dataset.travel)!;
         receipt.classList.toggle('received', landed);
       };
       const followFilm = () => print(video.currentTime >= arrives);

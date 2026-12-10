@@ -105,8 +105,11 @@ const jsonLd = {
         <script is:inline set:html={openingScript} />
       </Fragment>
     )}
-    <!-- Before first paint: flag JavaScript. Without it nothing is hidden and nothing waits. -->
-    <script is:inline>document.documentElement.classList.add('js');document.addEventListener('touchstart',function(){},{passive:true});</script>
+    <!-- Before first paint: flag JavaScript. Without it nothing is hidden and nothing waits. Flag a
+         scrollbar that takes room (Windows, or a Mac set to show scroll bars), measured on a small
+         scrolling box: Brand keeps that room at all times (brand-case.css), so opening a sheet never
+         reflows the page behind it. Overlay scrollbars take none and leave the page as it is. -->
+    <script is:inline>(function(d){d.classList.add('js');var p=document.createElement('div');p.style.cssText='position:absolute;top:-200px;width:100px;height:100px;overflow:scroll';d.appendChild(p);if(p.offsetWidth-p.clientWidth>0)d.classList.add('has-bar');d.removeChild(p);})(document.documentElement);document.addEventListener('touchstart',function(){},{passive:true});</script>
     <!-- The empty touchstart listener lets iOS Safari apply :active on touch, so a pressed button answers. -->
   </head>
   <body>

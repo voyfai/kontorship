@@ -47,11 +47,15 @@ const SHEET_MS = 450;
 const PAGE_MS = 600;
 const ZOOM_OUT_MS = 480; // the zoom's expo curve is all but home by 60 % of its 0.8 s
 const FADE_MS = 200;
+// A click on the dialog's own box this soon after the opening is the second half of the double click
+// or double tap that opened it, not a click above the sheet (see wire()).
+const DOUBLE_MS = 500;
 
 // In order of precedence: the story registers first, so when one address asks for both, it opens.
 const sheets: Sheet[] = [];
 
 let pageTimer = 0;
+let openedAt = -Infinity; // performance.now() when the sheet last began to rise
 // What opened the sheet. Safari does not focus a button on click, so the dialog's own focus
 // return would land on the page; the sheet hands focus back itself.
 let openedBy: HTMLElement | null = null;
@@ -98,9 +102,16 @@ function stepBack() {
 // Only one hold at a time, and every later step in history ends it, so a quick second Back gets
 // the place the browser restores for it (pre-merge review, 2026-12-08).
 // WebKit puts its saved place back only once the dialog has closed, a frame after the close (6166 to
-// 6113 under the story, 10 Dec 2026). The dialog now closes on the fall's own finish, a frame or two
-// after 0.45 s and so at times after the 500 ms, so the hold lasts until three frames after the
-// close (afterClose, from closeSheet). Not longer: a page that has stepped forward is the reader's.
+// 6113 under the story, 10 Dec 2026), or once the page behind can scroll again, a few frames after
+// stepForward unlocks it (story after a reload: 6487 to 6418, 42 ms after the unlock). The dialog
+// closes on the fall's own finish, a frame or two after 0.45 s, so the hold lasts until 500 ms after
+// Back and until the page has stood unlocked after the close for UNLOCKED_MS and three frames
+// (afterClose, from closeSheet), whichever comes later. Not on the 500 ms alone: the close lands
+// either side of it, and when it came just before (495 ms) the hold let go with the close one frame
+// old: the first closing on a fresh page took the strip from 193 to 155 in 7 openings of 8, and 20
+// WebKit closings in 320 moved the page (Safari fix round, 10 Dec 2026). Not longer: a page that has
+// stepped forward is the reader's, and a wheel, touch or key ends the hold at once.
+const UNLOCKED_MS = 200;
 let place: number | null = null;
 let stopHold: (() => void) | null = null;
 let afterClose: (() => void) | null = null;
@@ -109,22 +120,43 @@ function keepPlace() {
   if (place === null) return;
   const y = place;
   const hold = () => { if (Math.abs(scrollY - y) > 1) scrollTo(scrollX, y); };
+  let waited = false;                                  // 500 ms since Back
+  let closing: 'open' | 'closed' | 'settled' = 'open'; // three frames since the dialog closed
   const stop = () => {
     if (stopHold === stop) stopHold = afterClose = null;
     removeEventListener('scroll', hold);
     for (const type of ['wheel', 'touchstart', 'keydown'] as const) removeEventListener(type, stop, true);
   };
+  // A sheet that went some other way (the browser closed it, or the page is going) never calls
+  // afterClose: once nothing is open, the 500 ms end it.
+  const end = () => {
+    if (stopHold !== stop || !waited) return;
+    if (closing === 'settled' || (closing === 'open' && !sheets.some(sheet => sheet.dialog.open))) stop();
+  };
   stopHold = stop;
+  // Settled once the page is unlocked (stepForward) and has stood unlocked for UNLOCKED_MS and three
+  // frames: WebKit can also put its place back when the page can scroll again, 42 ms after the unlock
+  // in the trace, 125 ms after the close (story after a reload, 6487 to 6418 in 3 of 16 runs).
+  afterClose = () => {
+    afterClose = null;
+    closing = 'closed';
+    let frames = 0;
+    let since = 0;
+    const count = (now: number) => {
+      if (stopHold !== stop) return;
+      if (body.dataset.pageBack) frames = since = 0;
+      else if (!since) since = now;
+      if (!since || ++frames < 3 || now - since < UNLOCKED_MS) return void requestAnimationFrame(count);
+      closing = 'settled';
+      end();
+    };
+    requestAnimationFrame(count);
+  };
   addEventListener('scroll', hold);
   for (const type of ['wheel', 'touchstart', 'keydown'] as const) addEventListener(type, stop, { capture: true, passive: true });
   setTimeout(() => {
-    if (stopHold !== stop) return;
-    if (!sheets.some(sheet => sheet.dialog.open)) return stop();
-    afterClose = () => {
-      let frames = 3;
-      const count = () => { if (stopHold === stop && --frames > 0) requestAnimationFrame(count); else stop(); };
-      requestAnimationFrame(count);
-    };
+    waited = true;
+    end();
   }, 500);
   hold();
 }
@@ -234,6 +266,7 @@ function openSheet(sheet: Sheet, state: SheetState, push: boolean) {
   for (const other of sheets) if (other !== sheet) dropSheet(other);
   clearTimeout(sheet.closeTimer);
   if (push) history.pushState(state, '', addressFor(sheet, state));
+  if (sheet.dialog.dataset.state !== 'open') openedAt = performance.now();
   if (!sheet.dialog.open) {
     sheet.panel.style.translate = '';
     // The dialog gives focus back to what had it when it opened, and WebKit scrolls the page to show
@@ -343,7 +376,13 @@ function wire(sheet: Sheet) {
     event.preventDefault();
     requestClose(sheet);
   });
-  dialog.addEventListener('click', event => { if (event.target === dialog) requestClose(sheet); });
+  // A click on the dialog's own box, above the panel, closes the sheet. Not the second click of a
+  // double click or double tap on a strip photo or the story pill: it lands on that box over the
+  // panel still rising from the foot, and the sheet opened and closed at once, the veil and the page
+  // behind blinking (round 3 review, 10 Dec 2026: 12 of 12 in WebKit, 8 of 8 in Chromium).
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog && performance.now() - openedAt >= DOUBLE_MS) requestClose(sheet);
+  });
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     requestClose(sheet);
