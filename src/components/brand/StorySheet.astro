@@ -1,0 +1,24 @@
+---
+// The story sheet (Collins' "Read the full story", plan section 4), opened by the Name chapter's
+// pill at /brand/?story=name (scripts/brand/sheets.ts). A bottom sheet as tall as its two sentences
+// and source, and at least half the screen, with the sheet's 24 px top corners (Proof B rulings,
+// 9 Dec 2026). It holds name.history and its source only: the wool keeps the four cities' lines.
+// Its name is the chapter heading itself, "Why Kontorship?" (aria-labelledby), so a screen reader
+// hears the same title the sighted reader just read beside the pill.
+// It sits outside the article, on the page's paper tokens (inside the navy chapter it would get
+// paper type on a paper panel), and outside .brand-folio, so the chapter checks never count it.
+// Without JavaScript it still opens and closes: the pill and the close button are HTML invoker
+// commands (commandfor, command="show-modal" / "close"), and Escape closes the dialog natively.
+import { site } from '../../data/site';
+const b = site.brand;
+---
+<dialog class="brand-sheet story-sheet" id="story-sheet" data-sheet="story" aria-labelledby="history-title">
+  <div class="sheet-panel" data-sheet-panel>
+    <div class="sheet-handle" data-sheet-handle aria-hidden="true"></div>
+    <div class="sheet-bar"><button class="sheet-close" type="button" data-sheet-close aria-label={b.strip.close} commandfor="story-sheet" command="close"></button></div>
+    <div class="story-body">
+      <p class="story-lead"><span lang="de">{b.name.term}</span>{b.name.history}</p>
+      <a class="source-link" href={b.name.url}>{b.name.source}</a>
+    </div>
+  </div>
+</dialog>

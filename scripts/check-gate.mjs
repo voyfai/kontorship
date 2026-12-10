@@ -13,6 +13,9 @@ const password = arg('password', '');
 const plain = arg('plain', '');
 const engines = arg('engines', 'chromium,webkit,firefox').split(',');
 const PAGES = ['/', '/brand/', '/legal/'];
+// Links straight to a Brand sheet (plan section 8; the gallery's is owed from Proof A). Kept out of
+// PAGES: its --plain mapping would look for brand/?story=nameindex.html.
+const DEEP = [['/brand/?story=name', 'story'], ['/brand/?view=gallery&item=2', 'gallery']];
 let compared = 0;
 // The same decryption the browser makes (scripts/gate.mjs), for pages the browser wrote in place.
 import crypto from 'node:crypto';
@@ -33,7 +36,7 @@ const say = (ok, name, detail) => { if (!ok) failed++; console.log(`${ok ? 'PASS
 if (!password) { console.error('--password is required'); process.exit(2); }
 
 // 1. Locked, from outside: every page and an unknown address answer with the gate, and nothing else.
-for (const p of [...PAGES, '/no-such-page']) {
+for (const p of [...PAGES, '/no-such-page', ...DEEP.map(([deep]) => deep)]) {
   const res = await fetch(new URL(p, base));
   const html = await res.text();
   const gated = html.includes('id="k-gate"') && !/You do the hard work|buying alliance for independent/.test(html);
@@ -128,6 +131,83 @@ for (const name of engines) {
       say(false, `${tag}: run`, e.message.split('\n')[0]);
     }
     await browser.close();
+  }
+}
+
+// A link straight to a Brand sheet, from outside: the password is entered on that page, which keeps
+// its address through the service worker's reload or the write in place. The opening plays first
+// (owner, 2026-12-07: "always show the loader"), the sheet never opens while it covers the page,
+// and once it has ended the sheet opens at that address. The arrival is a landing entry, so Escape
+// closes the sheet in place, on Brand. A fresh browser for each, so no key is kept.
+for (const name of engines) {
+  for (const sw of ['allow', 'block']) {
+    if (name === 'firefox' && sw === 'block') continue;
+    for (const [deep, sheet] of DEEP) {
+      const tag = `${name}${sw === 'block' ? ', no service worker' : ''}, ${deep}`;
+      const selector = `dialog[data-sheet="${sheet}"]`;
+      // The story sheet arrives with the Name chapter (Proof B build order). Until a build has its
+      // dialog, its case is skipped and said so, and wakes up on its own once the dialog is there.
+      if (plain && !fs.readFileSync(path.join(plain, 'brand', 'index.html'), 'utf8').includes(`data-sheet="${sheet}"`)) {
+        console.log(`SKIP  ${tag}: this build has no ${selector} (--plain brand/index.html)`);
+        continue;
+      }
+      let browser;
+      try { browser = await launchers[name].launch({ headless: true }); } catch (e) { say(false, `${tag}: launch`, e.message.split('\n')[0]); continue; }
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: sw });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.text()} at ${m.location()?.url || '?'}`); });
+      // What the browser received for each navigation: the password page, then (with the worker)
+      // the page itself after the reload.
+      const received = [];
+      page.on('response', (r) => { if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) received.push(r); });
+      try {
+        await page.goto(new URL(deep, base).href, { waitUntil: 'load' });
+        await page.waitForFunction(() => !document.documentElement.classList.contains('k-checking'), null, { timeout: 5000 });
+        const query = deep.slice(deep.indexOf('?'));
+        const asked = await page.evaluate(() => location.search);
+        say(await page.isVisible('#k-gate-pw') && asked === query, `${tag}: the password page asks, at the same address`, asked);
+        await page.fill('#k-gate-pw', password);
+        await page.press('#k-gate-pw', 'Enter');
+        let played = false, early = false;
+        for (const until = Date.now() + 15000; Date.now() < until;) {
+          const s = await page.evaluate((sel) => ({ gate: !!document.getElementById('k-gate'), loading: document.documentElement.classList.contains('loading'), open: !!document.querySelector(sel)?.open }), selector).catch(() => null);
+          if (s && !s.gate && s.loading) played = true;
+          if (s && s.open && s.loading) early = true;
+          if (played && s && !s.loading) break;
+          await sleep(30);
+        }
+        say(played, `${tag}: the opening plays on the page the password opens`);
+        say(!early, `${tag}: the sheet waits for the opening to end`);
+        await page.waitForFunction(() => !document.getElementById('k-gate') && document.querySelector('main') && !document.documentElement.classList.contains('loading'), null, { timeout: 15000 });
+        if (!await page.evaluate((sel) => !!document.querySelector(sel), selector)) {
+          console.log(`SKIP  ${tag}: the unlocked page has no ${selector}`);
+          say(errors.length === 0, `${tag}: no page or console errors`, errors.slice(0, 3).join(' | '));
+          await browser.close();
+          continue;
+        }
+        const opened = await page.waitForFunction((sel) => document.querySelector(sel)?.open, selector, { timeout: 3000 }).then(() => true).catch(() => false);
+        const at = await page.evaluate(() => ({ address: location.pathname + location.search, state: history.state?.brandSheet ?? null, sw: !!navigator.serviceWorker?.controller }));
+        say(opened && at.address === deep && at.state === sheet, `${tag}: the ${sheet} sheet opens once the opening ends, at the same address`, `${at.address}, state ${at.state}, ${at.sw ? 'served by the service worker' : 'written in place'}`);
+        if (plain) {
+          const resp = received.at(-1);
+          const got = resp ? await resp.body().catch(() => null) : null;
+          const html = got ? got.toString('utf8') : '';
+          const body = !got ? null : html.includes('id="k-gate"') ? decrypt(html) : got;
+          compared++;
+          say(!!body && body.equals(fs.readFileSync(path.join(plain, 'brand', 'index.html'))), `${tag}: byte for byte the Brand page without the gate`, html.includes('id="k-gate"') ? 'written in place' : 'from the worker');
+        }
+        await page.keyboard.press('Escape');
+        const closed = await page.waitForFunction((sel) => !document.querySelector(sel)?.open && !document.body.dataset.pageBack, selector, { timeout: 3000 }).then(() => true).catch(() => false);
+        const after = await page.evaluate(() => ({ path: location.pathname, search: location.search, main: !!document.querySelector('main'), gate: !!document.getElementById('k-gate') }));
+        say(closed && after.path === '/brand/' && after.search === '' && after.main && !after.gate, `${tag}: Escape closes it in place, on Brand`, JSON.stringify(after));
+        say(errors.length === 0, `${tag}: no page or console errors`, errors.slice(0, 3).join(' | '));
+      } catch (e) {
+        say(false, `${tag}: run`, e.message.split('\n')[0]);
+      }
+      await browser.close();
+    }
   }
 }
 

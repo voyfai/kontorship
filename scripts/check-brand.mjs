@@ -6,6 +6,7 @@ import { resolve, join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import axe from 'axe-core';
 import { drawFourPosts } from '../src/assets/marks/four-posts.ts';
+import { site } from '../src/data/site.ts';
 
 const url = process.argv[2] || 'http://127.0.0.1:4400/brand/';
 const out = resolve(process.argv[3] || '.shots/brand-posts');
@@ -151,6 +152,153 @@ async function settleOpening(page) {
     .map(a => a.finished.catch(() => {}))), new Promise(done => setTimeout(done, 6000))]));
 }
 
+// The sheets' rise, frame by frame (QA motion pass, 9 Dec 2026). showModal() focused the close
+// button while the panel still waited below the screen, and the dialog scrolled to show it: in
+// Chromium the panel stood at rest from the first frame, in WebKit it rose 794 px past its rest,
+// uncovering the page, then dropped back (brand-case.css, Sheets: overflow clip). Read from the frame
+// the dialog opens: the panel starts below the screen, its top only ever falls, it never passes its
+// rest and ends on it, and the dialog itself never scrolls. Start watching before the click.
+const watchRise = (page, key) => page.evaluate(key => {
+  const dialog = document.querySelector(`dialog[data-sheet="${key}"]`), panel = dialog.querySelector('[data-sheet-panel]');
+  const frames = window.__brandRise = [];
+  let start = null;
+  const read = now => {
+    if (dialog.open && start === null) start = now;
+    if (start !== null) frames.push([panel.getBoundingClientRect().top, dialog.scrollTop]);
+    if (start === null || now - start < 650) requestAnimationFrame(read);
+  };
+  requestAnimationFrame(read);
+}, key);
+async function checkRise(page, name) {
+  const { frames, rest, height } = await page.evaluate(() => ({ frames: window.__brandRise,
+    rest: document.querySelector('dialog[open] [data-sheet-panel]').getBoundingClientRect().top, height: innerHeight }));
+  const tops = frames.map(([top]) => Math.round(top * 10) / 10);
+  assert.ok(tops.length >= 10, `${name}: the rise was read (${tops.length} frames)`);
+  assert.ok(tops[0] >= height - 1, `${name}: the sheet starts below the screen (${tops[0]} of ${height})`);
+  assert.ok(tops.every((top, i) => !i || top <= tops[i - 1] + .5), `${name}: the sheet rises in one movement ${JSON.stringify(tops.map(Math.round))}`);
+  assert.ok(Math.min(...tops) >= rest - .5 && Math.abs(tops.at(-1) - rest) <= .5, `${name}: the sheet comes to rest at ${Math.round(rest)} without passing it ${JSON.stringify(tops.map(Math.round))}`);
+  assert.deepEqual(frames.filter(([, scroll]) => scroll !== 0).map(([, scroll]) => scroll), [], `${name}: the dialog never scrolls`);
+}
+// The fall, frame by frame, from just before the sheet is closed until the dialog has gone. WebKit
+// ended the CSS fall with the whole sheet back up for one frame (round 3 review, 10 Dec 2026: tops
+// ...806.7, 807.4, 807.9, 384.6, then closed; 1 closing in 40, more at 470 ms), because the dialog
+// closed on a timer after the transition had been taken down (sheets.ts, move()). Start watching
+// before the close: the panel top only ever grows (opacity only ever falls with reduced motion),
+// and the last frame drawn open is the fall's end, below the screen.
+const watchFall = (page, key) => page.evaluate(key => {
+  const dialog = document.querySelector(`dialog[data-sheet="${key}"]`), panel = dialog.querySelector('[data-sheet-panel]');
+  const frames = window.__brandFall = [];
+  window.__brandFallDone = false;
+  const read = () => {
+    if (!dialog.open) { window.__brandFallDone = true; return; }
+    frames.push([panel.getBoundingClientRect().top, Number(getComputedStyle(panel).opacity)]);
+    requestAnimationFrame(read);
+  };
+  requestAnimationFrame(read);
+}, key);
+async function checkFall(page, name, reduced = false) {
+  await page.waitForFunction(() => window.__brandFallDone, null, { timeout: 5000 });
+  const { frames, height } = await page.evaluate(() => ({ frames: window.__brandFall, height: innerHeight }));
+  const tops = frames.map(([top]) => Math.round(top * 10) / 10), inks = frames.map(([, ink]) => ink);
+  assert.ok(tops.length >= 10, `${name}: the fall was read (${tops.length} frames)`);
+  assert.ok(tops.every((top, i) => !i || top >= tops[i - 1] - .5), `${name}: the sheet falls in one movement ${JSON.stringify(tops.map(Math.round))}`);
+  assert.ok(inks.every((ink, i) => !i || ink <= inks[i - 1] + .001), `${name}: the sheet only fades out ${JSON.stringify(inks)}`);
+  if (reduced) assert.ok(new Set(tops).size === 1 && inks.at(-1) < .2, `${name}: the sheet fades where it stands ${JSON.stringify(tops)} ${JSON.stringify(inks)}`);
+  else assert.ok(tops.at(-1) >= height, `${name}: the last frame drawn open is below the screen (${tops.at(-1)} of ${height})`);
+}
+
+// Both sheets, opened and closed again and again (round 3 review, 10 Dec 2026). The WebKit faults
+// in the rise and the fall each came in one opening or closing in 3 to 40, so a single pass let them
+// through: ten of each sheet in WebKit, three in Chromium, at 1440, closed in turn by Escape, the
+// close button and Back, and with reduced motion twice each at 390.
+async function checkSheetMotion(browser, engine) {
+  for (const [width, height, reduced] of [[1440, 900, false], [390, 844, true]]) {
+    const phone = width < 500;
+    const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    const page = await context.newPage();
+    await page.goto(url);
+    await settleOpening(page);
+    for (const key of ['gallery', 'story']) {
+      const opener = page.locator(key === 'gallery' ? (phone ? '[data-strip] .strip-explore' : '[data-strip] button.strip-photo') : '#history [data-story-open]').first();
+      const times = reduced ? 2 : engine === 'webkit' ? 10 : 3;
+      for (let time = 1; time <= times; time++) {
+        const name = `${engine} ${width}x${height}${reduced ? ' reduced motion' : ''} ${key} ${time}`;
+        await opener.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+        await page.waitForTimeout(600);
+        // The reader's place: the opener's block (the strip, or the Name chapter) where it stands on the
+        // screen, not scrollY alone: the Name chapter can change height while the sheet is open, and
+        // scroll anchoring then moves scrollY to keep what is in view where it was (WebKit, story 6:
+        // 6167 to 6150). The block, not the opener: a picture under the pointer is lifted by its hover.
+        const placeOf = () => opener.evaluate(el => ({ y: Math.round(scrollY), top: Math.round(el.closest('[data-strip], #history').getBoundingClientRect().top) }));
+        const before = await placeOf();
+        if (!reduced) await watchRise(page, key);
+        // Clicked where it stands: Playwright's own click scrolls the opener into view first, and in
+        // WebKit, with the strip still easing back to the picture that has focus, that moved the
+        // page (to 0 or 404 from 191) before the sheet opened. Phones have no such easing.
+        const box = await opener.boundingBox();
+        if (phone) await opener.tap();
+        else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await page.waitForFunction(k => document.querySelector(`dialog[data-sheet="${k}"]`).open, key);
+        await page.waitForTimeout(700);
+        if (!reduced) await checkRise(page, name);
+        await watchFall(page, key);
+        await page.waitForTimeout(50);
+        const how = ['Escape', 'close button', 'Back'][time % 3];
+        if (how === 'Escape') await page.keyboard.press('Escape');
+        else if (how === 'Back') await page.goBack();
+        else if (phone) await page.locator(`dialog[data-sheet="${key}"] .sheet-close`).tap();
+        else await page.locator(`dialog[data-sheet="${key}"] .sheet-close`).click();
+        await checkFall(page, `${name}, closed by ${how}`, reduced);
+        await page.waitForFunction(() => !document.body.dataset.pageBack, null, { timeout: 3000 });
+        const at = await placeOf();
+        assert.equal(await page.evaluate(() => location.search), '', `${name}: closing by ${how} returns to Brand`);
+        assert.ok(Math.abs(at.top - before.top) <= 1, `${name}: closing by ${how} keeps the place (opener at ${before.top}, page at ${before.y}; now ${at.top}, ${at.y})`);
+        report.push({ engine, width, height, sheetMotion: key, time, closedBy: how, reduced });
+        // Past the place's 500 ms hold after Back (sheets.ts, keepPlace()), which undoes a scroll the
+        // page did not make; with reduced motion the page is back 200 ms after Back.
+        await page.waitForTimeout(400);
+      }
+    }
+    await context.close();
+  }
+}
+
+// A reload with a sheet open keeps the reader's place behind it, and Back then closes the sheet
+// there (round 3 review, 10 Dec 2026). WebKit came back at the top: 193 and 6166 at 1440, 443 at
+// 390, while a plain reload, or Chromium, kept the place. sheets.ts keeps it across the reload.
+async function checkSheetReload(browser, engine) {
+  for (const [width, height, key] of [[1440, 900, 'gallery'], [1440, 900, 'story'], [390, 844, 'gallery']]) {
+    const phone = width < 500;
+    const name = `${engine} ${width}x${height} ${key} reloaded open`;
+    const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone });
+    const page = await context.newPage();
+    await page.goto(url);
+    await settleOpening(page);
+    const opener = page.locator(key === 'gallery' ? (phone ? '[data-strip] .strip-explore' : '[data-strip] button.strip-photo') : '#history [data-story-open]').first();
+    await opener.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest' }));
+    await page.waitForTimeout(400);
+    const was = await page.evaluate(() => Math.round(scrollY));
+    assert.ok(was > 100, `${name}: the opener is down the page (${was})`);
+    if (phone) await opener.tap(); else await opener.click();
+    await page.waitForTimeout(900);
+    for (let time = 1; time <= 2; time++) {
+      await page.reload();
+      await settleOpening(page);
+      await page.waitForFunction(k => document.querySelector('dialog[open]')?.dataset.sheet === k, key, { timeout: 5000 });
+      await page.waitForTimeout(900);
+      const y = await page.evaluate(() => Math.round(scrollY));
+      assert.ok(Math.abs(y - was) <= 2, `${name} ${time}: the page behind is at ${y}, the reader was at ${was}`);
+    }
+    await page.goBack();
+    await page.waitForFunction(() => !document.querySelector('dialog[open]') && !document.body.dataset.pageBack, null, { timeout: 5000 });
+    const after = await page.evaluate(() => ({ y: Math.round(scrollY), search: location.search }));
+    assert.equal(after.search, '', `${name}: Back returns to Brand`);
+    assert.ok(Math.abs(after.y - was) <= 2, `${name}: after Back the page is at ${after.y}, the reader was at ${was}`);
+    report.push({ engine, width, height, sheetReload: key, from: was, to: after.y });
+    await context.close();
+  }
+}
+
 // The cover strip and its gallery sheet (Collins' case-study strip): what a reader can do with them.
 async function checkStrip(page, phone, name) {
   const strip = page.locator('[data-strip]');
@@ -166,15 +314,122 @@ async function checkStrip(page, phone, name) {
     assert.equal(await strip.locator('.strip-explore').isVisible(), false);
   }
   const opener = phone ? strip.locator('.strip-explore') : photos.first();
+  await watchRise(page, 'gallery');
   if (phone) await opener.tap(); else await opener.click();
   const sheet = page.locator('dialog[data-sheet="gallery"]');
   await page.waitForFunction(() => document.querySelector('dialog[data-sheet="gallery"]').open);
   assert.match(page.url(), phone ? /\?view=gallery&item=1$/ : /\?view=gallery&item=2$/);
   assert.equal(await sheet.locator('[data-gallery-item]').count(), 4);
   await page.waitForTimeout(700);
+  await checkRise(page, name + ' gallery');
+  await watchFall(page, 'gallery');
   await page.keyboard.press('Escape');
+  await checkFall(page, name + ' gallery');
   await page.waitForFunction(() => !document.querySelector('dialog[data-sheet="gallery"]').open && !document.body.dataset.pageBack);
   assert.equal(new URL(page.url()).search, '', name + ': closing the sheet returns to Brand');
+  // Again, twice more, each fall watched too. WebKit ended the CSS rise with one frame back at its
+  // first step (tops ...21, 20, 876, 20) in about one opening in three to ten, so a single rise let it
+  // through (round 3, 10 Dec 2026; sheets.ts, move()). checkSheetMotion repeats both sheets. The
+  // page holds the reader's place for 500 ms after Back.
+  for (const time of [2, 3]) {
+    await page.waitForTimeout(600);
+    await watchRise(page, 'gallery');
+    if (phone) await opener.tap(); else await opener.click();
+    await page.waitForFunction(() => document.querySelector('dialog[data-sheet="gallery"]').open);
+    await page.waitForTimeout(700);
+    await checkRise(page, `${name} gallery, opening ${time}`);
+    await watchFall(page, 'gallery');
+    await page.keyboard.press('Escape');
+    await checkFall(page, `${name} gallery, closing ${time}`);
+    await page.waitForFunction(() => !document.querySelector('dialog[data-sheet="gallery"]').open && !document.body.dataset.pageBack);
+  }
+}
+
+// The Colours reel and row (plan section 5; Proof B rulings, 9 Dec 2026): the home page's six-second
+// lamp film in a rounded window that opens with the scroll, playing once when half in view and
+// holding its lit last frame. Decision 8 went to the K11 still on 9 Dec 2026 and back to the film on
+// 10 Dec (owner: "i liked more the old version with animations"), so parts 1 to 5 are restored as
+// first written for Proof B, values unchanged; the K11 window's crop assertions retired with it.
+// The home hero's own alt, read from site.ts so the two cannot drift apart.
+const heroAlt = site.hero.alt;
+async function checkReel(page, phone, name) {
+  const near = (a, b, tolerance = 1) => Math.abs(a - b) <= tolerance;
+  // 1. The window is the wrap's width on the chapter title's edge, at the film's own shape: 2560:1138
+  //    on desktop, the phone cut's 9:16 on phones.
+  const g = await page.evaluate(() => {
+    const w = document.querySelector('#colours .reel-window'), wrap = document.querySelector('#colours .wrap'), cs = getComputedStyle(wrap);
+    return { width: w.offsetWidth, left: w.getBoundingClientRect().left,
+      inner: wrap.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      title: document.getElementById('colours-title').getBoundingClientRect().left };
+  });
+  const tall = await page.locator('#colours .reel-window').evaluate(el => el.offsetHeight);
+  assert.ok(near(g.width, g.inner), `${name}: the reel spans the wrap (${g.width} of ${g.inner})`);
+  assert.ok(near(tall, phone ? g.width * 16 / 9 : g.width * 1138 / 2560), `${name}: the reel's shape (${g.width} x ${tall})`);
+  assert.ok(near(g.left, g.title), `${name}: the reel stands on the chapter title's edge`);
+  // 2. Never the hero picture: the loader waits for #hero-pic img, and the reel's still is lazy.
+  assert.equal(await page.locator('#hero-pic').count(), 0);
+  // 3. The window opens with the scroll: clip, drift and scale follow the reel's place on the screen
+  //    (Collins: inset(0 10% 15%) to the full frame, 10svh, 0.9 to 1, from the reel's top at 90 % of
+  //    the screen to the screen's top). Both engines scrubbed in the 9 Dec probe.
+  const at = async fraction => {
+    await page.evaluate(f => { const reel = document.querySelector('[data-reel]'); scrollTo(0, reel.getBoundingClientRect().top + scrollY - innerHeight * f); }, fraction);
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    return page.evaluate(() => {
+      const w = document.querySelector('.reel-window'), ws = getComputedStyle(w);
+      return { names: [ws.animationName, getComputedStyle(w.querySelector('.pic')).animationName],
+        side: parseFloat(ws.clipPath.match(/inset\(0px ([\d.e-]+)%/)?.[1] ?? '0'), drift: parseFloat(ws.translate.split(' ')[1] || '0'),
+        scale: parseFloat(getComputedStyle(w.querySelector('.pic')).scale), room: parseFloat(getComputedStyle(w.parentElement).paddingBottom), screen: innerHeight };
+    });
+  };
+  const shut = await at(1), mid = await at(.6), open = await at(0);
+  assert.deepEqual(shut.names, ['reel-open', 'reel-film'], `${name}: the reel's scroll animations`);
+  assert.ok(near(shut.side, 10, .05) && near(shut.scale, .9, .002) && near(shut.drift, 0, .5), `${name}: the reel starts shut ${JSON.stringify(shut)}`);
+  assert.ok(near(mid.side, 5.12, .3) && near(mid.scale, .949, .01) && mid.drift > 0 && mid.drift < mid.room, `${name}: the reel opens with the scroll ${JSON.stringify(mid)}`);
+  assert.ok(near(open.side, 0, .05) && near(open.scale, 1, .002) && near(open.drift, open.room, .5) && near(open.room, open.screen * .1, 1), `${name}: the reel ends open ${JSON.stringify(open)}`);
+  // 4. The film plays once when half in view and hands over to the lit still, which it holds.
+  await page.evaluate(() => document.querySelector('.reel-window').scrollIntoView({ block: 'center' }));
+  await page.waitForFunction(() => document.querySelector('.reel-window .pic').classList.contains('is-lit'), null, { timeout: 12000 });
+  await page.waitForTimeout(600);
+  // "Ended" is read from the time: WebKit can reset video.ended once the finished film is hidden
+  // (colours probe, 9 Dec 2026: the ended event had fired at 6.00 s).
+  const film = await page.locator('.reel-window video').evaluate(v => ({ ended: v.duration > 0 && v.duration - v.currentTime < .05, hidden: v.hidden, paused: v.paused,
+    held: v.closest('.pic').classList.contains('film-ended'), src: (v.currentSrc || '').includes(matchMedia('(max-width: 760px)').matches ? 'phone' : 'desktop') }));
+  assert.deepEqual(film, { ended: true, hidden: true, paused: true, held: true, src: true }, `${name}: the lamp film played once and rests on the lit still`);
+  // 5. The still carries the picture's name; the film is silent decoration.
+  assert.equal(await page.locator('.reel-window img.dusk').getAttribute('alt'), heroAlt);
+  assert.deepEqual(await page.locator('.reel-window video').evaluate(v => [v.getAttribute('aria-hidden'), v.muted, v.hasAttribute('playsinline')]), ['true', true, true]);
+  // 6. The two cards: one height and one gutter apart, the ledger's name on the first baseline of
+  //    "Booking A17" (owner: "align the rendered heading baselines"). On phones each card is
+  //    followed by its own caption (QA owner-rule pass, 9 Dec 2026): the receipt, its caption, the
+  //    block interval (32), the ledger, its caption. Before the interleave the cards stood 12 px apart.
+  //    The ledger's ruled line ("Customer account", "Held by your company") sits level with the
+  //    receipt's first history rule, on the same text baseline (colours fix, 9 Dec 2026: the lone
+  //    name had left 55 % of the card bare paper).
+  const row = await page.evaluate(() => {
+    const r = document.querySelector('.desk-receipt').getBoundingClientRect(), l = document.querySelector('.retained-entry').getBoundingClientRect();
+    const baseline = el => { const m = document.createElement('span'); m.style.cssText = 'display:inline-block;width:0;height:0'; el.append(m); const top = m.getBoundingClientRect().top; m.remove(); return top; };
+    const history = document.querySelector('.receipt-history li'), line = document.querySelector('.ledger-lines > div');
+    const [rc, lc] = [...document.querySelectorAll('.colour-card > figcaption')].map(c => c.getBoundingClientRect());
+    return { receipt: r.height, ledger: l.height, gap: l.left - r.right, below: l.top - r.bottom,
+      receiptCaption: rc.top - r.bottom, captionToLedger: l.top - rc.bottom, ledgerCaption: lc.top - l.bottom,
+      baselines: baseline(document.querySelector('.desk-receipt h3')) - baseline(document.querySelector('.retained-entry strong')),
+      rules: line.getBoundingClientRect().top - history.getBoundingClientRect().top,
+      lineText: baseline(line.querySelector('dt')) - baseline(history.querySelector('strong')),
+      ledgerText: [line.querySelector('dt').textContent, line.querySelector('dd').textContent] };
+  });
+  assert.deepEqual(row.ledgerText, [site.brand.booking.account, site.brand.booking.retained], `${name}: the ledger's account line`);
+  if (phone) {
+    assert.ok(near(row.receiptCaption, 0), `${name}: the receipt's caption follows the receipt on phones (${row.receiptCaption.toFixed(2)})`);
+    assert.ok(near(row.captionToLedger, 32), `${name}: the ledger follows the receipt's caption by the block interval on phones (${row.captionToLedger.toFixed(2)})`);
+    assert.ok(near(row.ledgerCaption, 0), `${name}: the ledger's caption follows the ledger on phones (${row.ledgerCaption.toFixed(2)})`);
+  }
+  else {
+    assert.ok(near(row.receipt, row.ledger), `${name}: the receipt and the ledger share a height`);
+    assert.ok(near(row.gap, 20), `${name}: one gutter between the receipt and the ledger`);
+    assert.ok(near(row.baselines, 0), `${name}: "Your forwarding company" stands on the baseline of "Booking A17" (${row.baselines.toFixed(2)})`);
+    assert.ok(near(row.rules, 0) && near(row.lineText, 0), `${name}: the ledger's line reads across from the receipt's history (rule ${row.rules.toFixed(2)}, text ${row.lineText.toFixed(2)})`);
+  }
+  return { reel: [g.width, tall], film, row };
 }
 
 // The two copies of booking A17 hold their own content: nothing cut by a half's padding and each
@@ -242,17 +497,41 @@ async function checkFirstScreens(browser, engine) {
 // piece still waiting low for its rise, so the headline landed under the mast (owner, 2026-12-08).
 // A reload further down once walked the page up a little more each time (the 2026-12-08 sweep), so
 // the 900 px start reloads three times without scrolling in between.
+// The Logo and Colours join ('reel', the chapter's top less 200 px: at 1440 the Logo row's captions
+// at the top of the screen) reloads three times: Chrome once landed that start at 1993, 1247 and
+// 1135, anchoring on a Logo caption (colours review, 9 Dec 2026); the card rows are now no anchor
+// (brand-case.css, "Card rows"). The reel's window moves with the scroll position, so the start is
+// first checked to be part-way through its drift (plan section 5, risk 6): at 1440 the reel's top is
+// 55 % down the screen. 'reel-end' is the chapter's top plus 300 px, the window at the end of its
+// drift. The precondition left with the K11 still on 9 Dec 2026 and came back with the film
+// (decision 8, owner 10 Dec 2026: "i liked more the old version with animations").
+// 'mid' (half the page) and 'end' (300 px above the foot) reload five times in WebKit, twice
+// elsewhere: Safari put each reload back 25 px further down, 6672, 6697, 6722, 6747 at 1440 and still
+// rising at 390, while Chrome held (QA reload pass, 9 Dec 2026). Safari restored the place before the
+// module scripts showed the controls that wait hidden for them (the booking's Pool, the Name row and
+// its Pause, the films' Play), and its scroll anchoring then held the reader on the old text while
+// those rows grew above. The fix is brand-case.css, "A reload comes back where the reader was", with
+// data-anchoring set in brand-arrival.ts. Every landing is held against the first place, so a drift
+// adds up and fails.
 async function checkReload(browser, engine) {
-  for (const [width, height] of [[1440,900], [390,844]]) for (const y of [0, 100, 600, 900]) {
+  const times = y => y === 'mid' || y === 'end' ? (engine === 'webkit' ? 5 : 2) : y === 900 || y === 'reel' ? 3 : y === 'reel-end' ? 2 : 1;
+  for (const [width, height] of [[1440,900], [390,844]]) for (const y of width === 1440 ? [0, 100, 600, 900, 'reel', 'reel-end', 'mid', 'end'] : [0, 100, 600, 900, 'reel', 'mid', 'end']) {
     const phone = width < 500;
     const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone });
     const page = await context.newPage();
     await page.goto(url);
     await settleOpening(page);
-    await page.evaluate(top => scrollTo(0, top), y);
+    await page.evaluate(top => { const tall = document.documentElement.scrollHeight;
+      scrollTo(0, typeof top === 'number' ? top : top === 'mid' ? tall / 2 : top === 'end' ? tall - innerHeight - 300
+        : document.getElementById('colours').getBoundingClientRect().top + scrollY + (top === 'reel' ? -200 : 300)); }, y);
     await page.waitForTimeout(400);
+    if (y === 'reel') {
+      const drift = await page.evaluate(() => { const reel = document.querySelector('[data-reel]');
+        return { drift: parseFloat(getComputedStyle(reel.querySelector('.reel-window')).translate.split(' ')[1] || '0'), room: parseFloat(getComputedStyle(reel).paddingBottom) }; });
+      assert.ok(drift.drift > 0 && drift.drift < drift.room, `${engine} ${width}x${height}: the reel start is mid-drift ${JSON.stringify(drift)}`);
+    }
     const was = await page.evaluate(() => Math.round(scrollY));
-    for (let time = 1; time <= (y === 900 ? 3 : 1); time++) {
+    for (let time = 1; time <= times(y); time++) {
       await page.reload();
       await settleOpening(page);
       await page.waitForTimeout(600);
@@ -291,12 +570,14 @@ async function checkArrivals(browser, engine) {
   }
   // A gallery link reloaded with its sheet open, then closed: the page is where it was, at the top
   // (it once came back 25-28 px down: Chrome restored the place while the page was still scaled).
-  for (const [width, height] of [[1440,900], [390,844]]) {
+  // The story sheet's link (?story=name, Name step of Proof B) takes the same recipe, and the
+  // address it leaves is /brand/.
+  for (const [query, sheet] of [['?view=gallery&item=2', 'gallery'], ['?story=name', 'story']]) for (const [width, height] of [[1440,900], [390,844]]) {
     const phone = width < 500;
     const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone });
     const page = await context.newPage();
-    const open = () => page.waitForFunction(() => document.querySelector('dialog[open]'), null, { timeout: 12000 });
-    await page.goto(url + '?view=gallery&item=2');
+    const open = () => page.waitForFunction(key => document.querySelector('dialog[open]')?.dataset.sheet === key, sheet, { timeout: 12000 });
+    await page.goto(url + query);
     await open(); await page.waitForTimeout(1200);
     await page.reload();
     await open(); await page.waitForTimeout(1200);
@@ -305,8 +586,9 @@ async function checkArrivals(browser, engine) {
     await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 5000 });
     await page.waitForTimeout(900);
     const y = await page.evaluate(() => Math.round(scrollY));
-    const name = `${engine} ${width}x${height} gallery link reloaded, then closed`;
+    const name = `${engine} ${width}x${height} ${sheet} link reloaded, then closed`;
     assert.ok(y <= 1, `${name}: the page is ${y} px down`);
+    assert.equal(new URL(page.url()).search, '', `${name}: closing leaves /brand/`);
     report.push({ engine, arrival: name, y });
     await context.close();
   }
@@ -323,10 +605,375 @@ async function checkArrivals(browser, engine) {
   }
 }
 
+// The cover under the opening's paper, frame by frame (reload-lcp step, 9 Dec 2026). Held at
+// opacity 0 there, the headline was not drawn until the paper lifted, so the page's largest paint came
+// at 3.6 s at 1440 and 3.7 s on a slow phone. It now waits at full ink under the opaque paper, and
+// as the paper lifts brand-arrival.ts flips it back to opacity 0 for one style change
+// (body[data-cover-rise], brand-case.css "The entrance"), so the rise fades in as before. Two ways
+// back are each invisible to every other check: opacity 0 restored under the paper (the late largest
+// paint again), or the flip lost (the cover at full ink while the paper fades for 520 ms, a pop). So:
+// every frame under the paper has the headline at opacity 1; the first frame with loader-out has it
+// at opacity 0, still low (WebKit reads that frame a frame into the transitions: 0.01 to 0.03 and
+// 100 to 106 px; without the flip it reads 1); and in Chromium the largest paint is before the lift.
+// With and without keys pressed during the opening, which ends it by another path (Loader.astro). A
+// cover marked at rest as the paper lifts (data-cover-rest) stands at full ink at once by design.
+async function checkCoverPaint(browser, engine) {
+  for (const [width, height] of [[1440,900], [390,844]]) for (const how of ['still', 'keys']) {
+    const phone = width < 500;
+    const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone });
+    await context.addInitScript(() => {
+      const log = window.__coverPaint = { frames: [], lcp: [] };
+      try { new PerformanceObserver(list => { for (const e of list.getEntries()) log.lcp.push([Math.round(e.startTime), e.element?.id || e.element?.tagName || '']); })
+        .observe({ type: 'largest-contentful-paint', buffered: true }); } catch {}
+      const read = now => {
+        const root = document.documentElement.classList, title = document.getElementById('cover-title');
+        if (title && root.contains('loading')) {
+          const style = getComputedStyle(title);
+          log.frames.push({ now: Math.round(now), out: root.contains('loader-out'), opacity: +style.opacity,
+            y: +(style.translate.split(' ')[1] || '0').replace('px', ''), rest: 'coverRest' in document.body.dataset });
+        }
+        if (!title || root.contains('loading')) requestAnimationFrame(read);
+      };
+      requestAnimationFrame(read);
+    });
+    const page = await context.newPage();
+    await page.goto(url);
+    if (how === 'keys') {
+      await page.waitForFunction(() => document.documentElement.classList.contains('loading'));
+      await page.waitForTimeout(400);
+      for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+    }
+    await page.waitForFunction(() => !document.documentElement.classList.contains('loading'), null, { timeout: 10000 });
+    const { frames, lcp } = await page.evaluate(() => window.__coverPaint);
+    const name = `${engine} ${width}x${height} ${how === 'keys' ? 'keys during the opening' : 'opening'}`;
+    const under = frames.filter(f => !f.out), lift = frames.find(f => f.out);
+    assert.ok(under.length >= 3, `${name}: the cover was read under the paper (${under.length} frames)`);
+    assert.deepEqual(under.filter(f => f.opacity !== 1).map(f => [f.now, f.opacity]), [], `${name}: the cover waits at full ink under the paper`);
+    assert.ok(lift, `${name}: the paper lifted (loader-out)`);
+    if (!lift.rest) assert.ok(lift.opacity <= .1 && lift.y >= 80, `${name}: the rise starts from opacity 0, 112 px low (first frame: ${lift.opacity}, ${lift.y} px)`);
+    if (engine === 'chromium' && how === 'still') assert.ok(lcp.length && lcp.at(-1)[0] < lift.now, `${name}: the largest paint (${JSON.stringify(lcp.at(-1))}) comes before the lift at ${lift.now} ms`);
+    report.push({ engine, width, height, coverPaint: how, under: under.length, lift: lift.now, first: [lift.opacity, lift.y, lift.rest], lcp: lcp.at(-1) });
+    await context.close();
+  }
+}
+
+// The Name chapter's segments and story sheet (plan section 9; Proof B rulings, 9 Dec 2026), each
+// in a fresh page: a page that has already run the booking and the chapter links may have started
+// the clock long before (critic, "checkStories timing"), so the clock is read where it stands and
+// the check waits for the city after it. Decision 9 (pending) is built as one pass of 8 s per city
+// with Pause; with AUTO = '' in SplitStory.astro (manual only) the page has no [data-story-auto] and
+// the clock, Pause and hidden-tab steps below are skipped.
+async function checkStories(browser, engine) {
+  const order = ['london', 'bruges', 'bergen', 'novgorod'];
+  const read = page => page.evaluate(() => ({
+    state: document.getElementById('history').dataset.storyState,
+    checked: document.querySelector('.cloth__stage input:checked').value,
+    current: document.querySelector('.story-segment[aria-current="true"]')?.dataset.storyCity,
+    fills: [...document.querySelectorAll('.story-segment')].map(s => Number(s.style.getPropertyValue('--fill') || 0)),
+    toggle: document.querySelector('[data-story-toggle] span').textContent,
+  }));
+  for (const [width, height] of [[1440,900], [390,844]]) {
+    const phone = width < 500;
+    const name = `${engine} ${width}x${height} Name`;
+    const context = await browser.newContext({ viewport: {width, height}, hasTouch: phone });
+    const page = await context.newPage();
+    await page.goto(url);
+    await settleOpening(page);
+    // The four Kontore in play order, 44 px targets with their names under the bars, London first.
+    const segments = await page.evaluate(() => [...document.querySelectorAll('#history .story-segment')].map(s => ({
+      city: s.dataset.storyCity, name: s.innerText.trim(), height: s.getBoundingClientRect().height, current: s.getAttribute('aria-current'),
+      fits: s.querySelector('.story-name').getBoundingClientRect().right <= s.getBoundingClientRect().right + .5 })));
+    assert.deepEqual(segments.map(s => s.city), order, name + ' segment order');
+    assert.deepEqual(segments.map(s => s.name.toLowerCase()), order, name + ' segment names');
+    assert.ok(segments.every(s => s.height >= 44 && s.fits), name + ' segments are 44 px and hold their names ' + JSON.stringify(segments));
+    assert.deepEqual(segments.map(s => s.current), ['true', null, null, null], name + ' London is current');
+    // The group takes the wool's short name, its legend; the stage's radios keep the long label, so
+    // the two control sets are not announced under one name (name fix round, 9 Dec 2026).
+    assert.equal(await page.locator('#history [data-story-nav]').getAttribute('aria-label'), site.ours.cloth.league);
+    const auto = await page.locator('#history[data-story-auto]').count() > 0;
+    let r = await read(page);
+    assert.ok(auto ? ['waiting', 'running'].includes(r.state) : r.state === 'chosen', name + ' starting state ' + r.state);
+    // Desktop: the segments stand at the foot of the copy column, level with the wool's foot.
+    if (!phone) {
+      const foot = await page.evaluate(() => document.querySelector('#history .split-nav').getBoundingClientRect().bottom - document.querySelector('#history .wool-specimen').getBoundingClientRect().bottom);
+      assert.ok(Math.abs(foot) <= 1, `${name}: the segments sit level with the wool's foot (${foot.toFixed(1)})`);
+    }
+    if (auto) {
+      // The clock, from wherever it stands: the next city arrives within one 8 s step.
+      if (!phone) await page.mouse.move(1, 1);
+      await page.evaluate(() => document.querySelector('#history .cloth__stage').scrollIntoView({ block: 'center' }));
+      r = await read(page);
+      const from = order.indexOf(r.current);
+      assert.ok(from < order.length - 1, name + ' the pass has not already ended');
+      const next = order[from + 1];
+      await page.waitForFunction(city => document.querySelector(`.cloth__stage input[value="${city}"]`).checked, next, { timeout: 9500 });
+      r = await read(page);
+      assert.equal(await page.locator(`[data-print="${next}"]`).evaluate(el => getComputedStyle(el).opacity), '1', name + ' the wool prints ' + next);
+      assert.equal(r.current, next, name + ' the next segment is current');
+      assert.equal(r.fills[from], 1, name + ' the last bar is full');
+      // Pause, from the keyboard: the bar stands still; Play goes on from there.
+      await page.locator('[data-story-toggle]').focus();
+      await page.keyboard.press('Enter');
+      r = await read(page);
+      assert.deepEqual([r.state, r.toggle], ['held', 'Play'], name + ' Pause');
+      await page.waitForTimeout(600);
+      assert.deepEqual((await read(page)).fills, r.fills, name + ' a paused bar stands still');
+      await page.keyboard.press('Enter');
+      assert.deepEqual([(await read(page)).state, (await read(page)).toggle], ['running', 'Pause'], name + ' Play');
+      // A hidden tab holds it too.
+      const hide = hidden => page.evaluate(h => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, hidden);
+      await hide(true);
+      r = await read(page);
+      await page.waitForTimeout(600);
+      assert.deepEqual((await read(page)).fills, r.fills, name + ' a hidden tab holds the clock');
+      await hide(false);
+    }
+    // A segment is a choice: that city, and the pass stops for good.
+    const bergen = page.locator('.story-segment[data-story-city="bergen"]');
+    if (phone) await bergen.tap(); else await bergen.click();
+    if (!phone) await page.mouse.move(1, 1);
+    await page.waitForTimeout(600);
+    r = await read(page);
+    assert.deepEqual([r.checked, r.current, r.state, r.fills], ['bergen', 'bergen', 'chosen', [0, 0, 1, 0]], name + ' a segment chooses Bergen');
+    if (auto) assert.equal(r.toggle, 'Play', name + ' after a choice the toggle offers Play');
+    assert.equal(await page.locator('[data-print="bergen"]').evaluate(el => getComputedStyle(el).opacity), '1');
+    // The story sheet: the pill opens ?story=name with focus on its close button; Escape closes it
+    // and gives focus back to the pill.
+    const pill = page.locator('#history [data-story-open]');
+    assert.equal(await pill.innerText(), site.brand.name.more);
+    await watchRise(page, 'story');
+    if (phone) await pill.tap(); else await pill.click();
+    await page.waitForFunction(() => document.querySelector('dialog[data-sheet="story"]').open);
+    await page.waitForTimeout(700);
+    await checkRise(page, name + ' story');
+    const sheet = await page.evaluate(() => { const d = document.querySelector('dialog[data-sheet="story"]');
+      return { search: location.search, state: history.state, close: document.activeElement?.matches('dialog[data-sheet="story"] .sheet-close'),
+        text: d.innerText, de: d.querySelector('[lang="de"]').textContent, href: d.querySelector('.source-link').getAttribute('href'),
+        named: document.getElementById(d.getAttribute('aria-labelledby'))?.textContent,
+        tall: d.querySelector('.sheet-panel').getBoundingClientRect().height / innerHeight, radius: getComputedStyle(d.querySelector('.sheet-panel')).borderTopLeftRadius }; });
+    assert.equal(sheet.search, '?story=name', name + ' the sheet has its address');
+    assert.deepEqual(sheet.state, { brandSheet: 'story', story: 'name' });
+    assert.ok(sheet.close, name + ' focus is on the close button');
+    assert.match(sheet.text, /Kontor was a Hanseatic trading post\..*Guildhall/s);
+    assert.equal(sheet.de, 'Kontor');
+    assert.equal(sheet.href, site.brand.name.url);
+    assert.equal(sheet.named, site.brand.name.title, name + ' the sheet is named by the chapter heading');
+    assert.ok(sheet.tall >= .45 && sheet.radius === '24px', name + ' a bottom sheet at least half the screen ' + JSON.stringify(sheet));
+    await watchFall(page, 'story');
+    await page.keyboard.press('Escape');
+    await checkFall(page, name + ' story');
+    await page.waitForFunction(() => !document.querySelector('dialog[data-sheet="story"]').open && !document.body.dataset.pageBack, null, { timeout: 5000 });
+    assert.equal(new URL(page.url()).search, '', name + ' closing the sheet returns to Brand');
+    await page.waitForTimeout(100);
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.storyOpen), 'name', name + ' focus returns to the pill');
+    // Phones: Collins' tap zones on the wool, the left third back and the right two thirds on; a tap
+    // on a post is that post's own choice.
+    if (phone) {
+      await page.locator('#history .cloth__stage').scrollIntoViewIfNeeded();
+      const tap = async (fx, fy) => { const box = await page.locator('#history .cloth__stage').boundingBox();
+        await page.touchscreen.tap(box.x + box.width * fx, box.y + box.height * fy); await page.waitForTimeout(600); return (await read(page)).current; };
+      assert.equal(await tap(.82, .5), 'novgorod', name + ' a tap on the right goes on');
+      assert.equal(await tap(.15, .5), 'bergen', name + ' a tap on the left goes back');
+      // The London post stands in the left third, where a zone tap from Bergen gives Bruges, so a
+      // broken guard shows: with the guard rewritten to never match, both engines end on Bruges and
+      // the stage sees one change, Bruges (name fix probe posttap.mjs, 9 Dec 2026; the old Novgorod
+      // post, in the forward zone, gave Novgorod either way). Every change the stage sees during the
+      // tap is recorded too, so a wool that passes through another city on its way also fails.
+      const post = await page.locator('.post__btn input[value="london"]').boundingBox();
+      const stageBox = await page.locator('#history .cloth__stage').boundingBox();
+      assert.ok(post.x + post.width / 2 < stageBox.x + stageBox.width / 3, name + ' the London post is in the back zone');
+      await page.evaluate(() => { window.storyChanges = [];
+        document.querySelector('#history .cloth__stage').addEventListener('change', event => window.storyChanges.push(event.target.value), true); });
+      await page.touchscreen.tap(post.x + post.width / 2, post.y + post.height / 2);
+      await page.waitForTimeout(600);
+      assert.equal((await read(page)).current, 'london', name + ' a tap on the London post picks London');
+      assert.deepEqual(await page.evaluate(() => window.storyChanges), ['london'], name + ' a tap on a post is that post\'s alone: the wool never shows the zone\'s Bruges');
+    }
+    report.push({ engine, stories: name, auto });
+    await context.close();
+  }
+  // From 761 to 1023 px the spread is six columns each, so the segments stay on the wool's foot
+  // and never fall below it over bare navy (owner, design-review: "rebalance the spread").
+  // The names stand on the caption's last baseline, and the toggle's label on theirs when it shares
+  // their row; a toggle too wide for the row goes above it, never under it (name fix round, 9 Dec
+  // 2026: at 761 px the wrapped toggle had lifted the names 44 px off the caption, and its label sat
+  // 12 px over theirs at every width; design-review: "check the first baselines together").
+  for (const width of [761, 848, 1023, 1024, 1440]) {
+    const context = await browser.newContext({ viewport: {width, height: 800} });
+    const page = await context.newPage();
+    await page.goto(url);
+    await settleOpening(page);
+    const foot = await page.evaluate(() => {
+      const baseline = el => { const mark = document.createElement('span'); mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+        el.append(mark); const y = mark.getBoundingClientRect().bottom; mark.remove(); return y; };
+      const nav = document.querySelector('#history .split-nav').getBoundingClientRect(), wool = document.querySelector('#history .wool-specimen').getBoundingClientRect();
+      const names = baseline(document.querySelector('#history .story-name'));
+      const toggle = document.querySelector('#history [data-story-toggle]');
+      const row = document.querySelector('#history .story-cities').getBoundingClientRect(), box = toggle.getBoundingClientRect();
+      return { foot: nav.bottom - wool.bottom, gutter: wool.left - nav.right,
+        names: names - baseline(document.querySelector('#history .wool-specimen figcaption')),
+        toggle: toggle.hidden ? 'hidden' : box.bottom <= row.top + .5 ? 'above' : box.top >= row.bottom - .5 ? 'under' : baseline(toggle.querySelector('span')) - names };
+    });
+    assert.ok(Math.abs(foot.foot) <= 1 && Math.abs(foot.gutter - 20) <= 1, `${engine} ${width}: the Name segments sit on the wool's foot, one gutter from it ${JSON.stringify(foot)}`);
+    assert.ok(Math.abs(foot.names) <= 1, `${engine} ${width}: the city names sit on the wool caption's last baseline ${JSON.stringify(foot)}`);
+    assert.ok(['hidden', 'above'].includes(foot.toggle) || Math.abs(foot.toggle) <= 1, `${engine} ${width}: the toggle's label shares the names' baseline, or stands above their row ${JSON.stringify(foot)}`);
+    report.push({ engine, storiesWidth: width, ...foot });
+    await context.close();
+  }
+}
+
 async function toggleDetails(page, selector, phone) {
   const summary = page.locator(selector + ' > summary');
   if (phone) await summary.tap();
   else { await summary.focus(); await page.keyboard.press('Enter'); }
+}
+
+// The Logo row on our grid (plan section 4; Proof B rulings, 9 Dec 2026). Decision 7 (owner, 9 Dec
+// 2026: "ok no then") keeps the member letter in Design reference, so the row has two cards, the
+// initial plate and the voice plate. Retired by decision 7: the letter as the row's third card, card
+// 3's gutter and the sideways row from 761 to 1023 px, where two 6-column cards now fit. Equal
+// heights come from the grid and the two captions start on one line (owner, design-review: "Where
+// entries sit side by side, align the rendered heading baselines"); the heading and the lead stand on
+// the outside edges of cards 1 and 2 (owner: "line up each introduction and caption with the outside
+// edge of its own example"). Above 760 px the cards are 6-column spans and the lead stands on column
+// 7, over card 2; on phones one card rests on the 24 px margin with the other showing, and start snap
+// brings each card to that margin (DESIGN.md "Never": near-miss alignments). A row that scrolls is a
+// keyboard stop.
+async function checkLogoRow(page, name) {
+  const near = (a, b, tolerance = 0.5) => Math.abs(a - b) <= tolerance;
+  // Measure the row at rest: a card part-way through its settle is 10 px low (the live page's beats,
+  // back in place of the tip-up, owner 10 Dec 2026), so its box is not its place. The settle lasts
+  // 1.24 s at most, after which brand-arrival.ts drops the class (logo review, 9 Dec 2026: an earlier
+  // pass that scrolled slowly past #identity would otherwise fail these for the wrong reason).
+  await page.waitForFunction(() => !document.querySelector('#identity .brand-arrived'), null, { timeout: 5000 });
+  const g = await page.evaluate(() => {
+    const row = document.querySelector('#identity .card-row');
+    const box = el => el.getBoundingClientRect();
+    const section = box(document.querySelector('#identity'));
+    return {
+      width: innerWidth,
+      order: [...row.querySelector('.card-track').children].map(card => card.querySelector(':scope > .card-face')?.classList[0]),
+      faces: [...row.querySelectorAll('.card-face')].map(face => { const b = box(face); return { left: b.left, right: b.right, top: b.top, width: b.width, height: b.height }; }),
+      captions: [...row.querySelectorAll('figcaption h3')].map(h3 => box(h3).top),
+      title: box(document.getElementById('identity-title')).left,
+      lead: box(document.querySelector('#identity .section-head .lead')).left,
+      wrap: { left: section.left, width: section.width },
+      gut: parseFloat(getComputedStyle(row).getPropertyValue('--gut')),
+      snap: getComputedStyle(row).scrollSnapType,
+      scrolls: row.scrollWidth > row.clientWidth + 1,
+      tabindex: row.getAttribute('tabindex'), role: row.getAttribute('role'), labelledby: row.getAttribute('aria-labelledby'),
+    };
+  });
+  assert.deepEqual(g.order, ['initial-plate', 'voice-plate'], name + ' Logo row cards');
+  assert.equal(g.role, 'group');
+  assert.equal(g.labelledby, 'identity-title');
+  const [first, second] = g.faces;
+  assert.ok(g.faces.every(face => near(face.top, first.top) && near(face.height, first.height)), name + ': the Logo cards share a top and a height');
+  assert.ok(g.captions.every(top => near(top, g.captions[0])), name + ': the Logo captions start on one line');
+  assert.ok(near(first.left, g.title), name + ': the Logo heading stands on card 1\'s edge');
+  assert.ok(g.faces.every(face => near(face.width, first.width)), name + ': the Logo cards share a width');
+  assert.ok(near(second.left - first.right, g.gut), name + ': one gutter between Logo cards');
+  if (g.width > 760) {
+    assert.ok(near(first.width, (g.wrap.width - g.gut) / 2), name + ': the Logo cards span 6 columns');
+    assert.ok(near(second.left, g.lead), name + ': the Logo lead stands on card 2 (column 7)');
+    assert.ok(!g.scrolls && g.tabindex === null, name + ': the two-up Logo row neither scrolls nor takes a tab stop');
+  } else {
+    assert.ok(near(first.width, Math.min(400, g.wrap.width - g.gut)), name + ': the Logo card width');
+    assert.ok(near(first.left, g.lead) && near(first.left, g.wrap.left), name + ': card 1 and the lead share the margin');
+    assert.ok(second.left < g.width, name + ': the next Logo card shows at the right edge');
+    assert.ok(g.scrolls && g.snap === 'x mandatory' && g.tabindex === '0', name + ': the Logo row scrolls sideways, snaps and is a keyboard stop');
+    // Start snap, with two cards: card 2's start is past the row's end, so it comes to rest with its
+    // right edge on the right margin (x 44 to 366 at 390, outside the near-miss band; Logo spec), and
+    // a half-way scroll settles on one of the two rests (with centre snap, drop this).
+    const rest = await page.evaluate(() => new Promise(done => {
+      const row = document.querySelector('#identity .card-row');
+      const card = row.querySelectorAll('.card-track > figure')[1];
+      row.scrollTo({ left: row.scrollLeft + card.getBoundingClientRect().left - document.querySelector('#identity').getBoundingClientRect().left, behavior: 'instant' });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const right = card.getBoundingClientRect().right;
+        row.scrollTo({ left: (row.scrollWidth - row.clientWidth) * .4, behavior: 'instant' });
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const settled = row.scrollLeft;
+          row.scrollTo({ left: 0, behavior: 'instant' });
+          done({ right, settled, end: row.scrollWidth - row.clientWidth });
+        }));
+      }));
+    }));
+    assert.ok(near(rest.right, g.wrap.left + g.wrap.width, 1), name + ': the last Logo card rests on the right margin (' + rest.right.toFixed(1) + ')');
+    assert.ok(near(rest.settled, 0, 1) || near(rest.settled, rest.end, 1), name + ': a Logo scroll settles on a card (' + rest.settled.toFixed(1) + ')');
+  }
+  return { cards: g.faces.map(face => [Math.round(face.left * 10) / 10, Math.round(face.width * 10) / 10, Math.round(face.height * 10) / 10]) };
+}
+
+// The widths checkPages does not visit: either side of 1024 and the narrowest two-up row.
+async function checkLogoWidths(browser, engine) {
+  for (const [width, height] of [[1024,768], [1023,768], [761,800]]) {
+    const context = await browser.newContext({ viewport: {width, height}, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    await settleOpening(page);
+    const name = `${engine} ${width}x${height}`;
+    report.push({ engine, width, logoRow: await checkLogoRow(page, name) });
+    await context.close();
+  }
+}
+
+// The booking frame at any width (brand-case.css section 8): its ground, corners and mount, and the
+// proof one mount in from the frame's edges on every side, or the full screen width once it dissolves.
+async function checkBookingFrame(page, width, name) {
+  const frame = await page.evaluate(() => {
+    const el = document.querySelector('#membership .booking-frame'), s = getComputedStyle(el);
+    const heading = document.querySelector('#membership-title'), proof = document.querySelector('#booking');
+    const f = el.getBoundingClientRect(), p = proof.getBoundingClientRect();
+    return { background: s.backgroundColor, radius: s.borderTopLeftRadius, padding: s.paddingTop,
+      holdsProof: el.contains(proof), holdsHeading: el.contains(heading),
+      // The heading and the booking's two halves (owner, 10 Dec 2026: "i liked more the old version
+      // with animations", undoing the ruling that removed BookingProof's beats); the frame has none.
+      beats: document.querySelectorAll('#membership :is([data-brand-beat], [data-brand-follow])').length,
+      frameStill: !el.matches('[data-brand-beat], [data-brand-arrival]'),
+      proofInset: Math.round(p.left - f.left), proofNarrower: Math.round(f.width - p.width),
+      proofX: Math.round(p.left), proofWidth: Math.round(p.width) };
+  });
+  const framed = width > 420, mount = !framed ? 0 : width < 1024 ? 10 : 20;
+  assert.deepEqual(frame, { background: framed ? 'rgb(40, 51, 63)' : 'rgba(0, 0, 0, 0)', radius: framed ? '16px' : '0px',
+    padding: `${mount}px`, holdsProof: true, holdsHeading: false, beats: 3, frameStill: true,
+    proofInset: framed ? mount : frame.proofInset, proofNarrower: framed ? 2 * mount : frame.proofNarrower,
+    proofX: framed ? frame.proofX : 0, proofWidth: framed ? frame.proofWidth : width }, name + ' booking frame');
+  return frame;
+}
+
+// The widths checkPages does not visit, where the 1.94fr / 1fr spread leaves the member copy at its
+// narrowest (booking fix round, 9 Dec 2026: with a 20 px mount "Booking A17" broke onto two lines
+// from 761 to about 900 px and the slip's paper tab rode out onto the mount). "Booking A17" stays on
+// one line in both copies, the slip and its tab stay inside the member copy, and the frame keeps its
+// 10 px mount.
+async function checkBookingWidths(browser, engine) {
+  for (const [width, height] of [[761,800], [860,800], [1023,768]]) {
+    const context = await browser.newContext({ viewport: {width, height}, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    await settleOpening(page);
+    const name = `${engine} ${width}x${height}`;
+    const frame = await checkBookingFrame(page, width, name);
+    const ledger = await page.evaluate(() => {
+      const box = el => el.getBoundingClientRect();
+      const lines = el => { const range = document.createRange(); range.selectNodeContents(el); return range.getClientRects().length; };
+      const member = box(document.querySelector('#booking .member-copy')), slip = document.querySelector('#booking .ledger-slip');
+      const tabTop = box(slip).top + parseFloat(getComputedStyle(slip, '::before').top);
+      return { numbers: [...document.querySelectorAll('#booking .print-head > :last-child')].map(el => [el.textContent, lines(el)]),
+        tabInside: tabTop >= member.top - .5, slipInside: box(slip).left >= member.left - .5 && box(slip).right <= member.right + .5,
+        sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    assert.deepEqual(ledger, { numbers: [['Booking A17', 1], ['Booking A17', 1]], tabInside: true, slipInside: true, sideways: false }, name + ' booking ledger');
+    report.push({ engine, bookingWidth: width, bookingFrame: frame });
+    await context.close();
+  }
 }
 
 async function checkPages(browser, engine) {
@@ -362,7 +1009,9 @@ async function checkPages(browser, engine) {
     assert.match(introduction, /independent.*name and customers/i);
     assert.match(origin, /grain.*dried cod.*Bergen.*Kontor.*partnership.*buy freight together/i);
     assert.equal(await opening.locator('[lang="de"]').innerText(), 'Kontor');
-    assert.equal(await opening.getByRole('link').getAttribute('href'), await page.locator('#history .source-link').getAttribute('href'));
+    // The Hansa source moved with the history into the story sheet (Name step, Proof B): same href,
+    // read from the closed dialog (#history .source-link no longer exists).
+    assert.equal(await opening.getByRole('link').getAttribute('href'), await page.locator('dialog[data-sheet="story"] .source-link').getAttribute('href'));
     assert.ok((await opening.getByRole('link').boundingBox()).height >= 24);
     const leadBox = await opening.first().boundingBox();
     const originBox = await opening.last().boundingBox();
@@ -423,14 +1072,103 @@ async function checkPages(browser, engine) {
     ]);
     const laneTitle = page.locator('.type-edition .terms-body h3');
     assert.equal(await laneTitle.innerText(), cells[1][1]);
+    // On phones each document is followed by its own caption (QA owner-rule pass, 9 Dec 2026: one
+    // figcaption for both put the two captions after both documents): the terms sheet, its caption,
+    // the block interval (32), the invoice, its caption. The reading order is checked in
+    // check-brand-spacing, in the page and in the accessibility tree.
     if (phone) {
       const sheet = await page.locator('.type-edition .terms-body').boundingBox();
+      const sheetCaption = await page.locator('.type-doc:first-child > figcaption').boundingBox();
       const portal = await page.locator('.type-edition .portal-specimen').boundingBox();
-      const caption = await page.locator('.type-notes').boundingBox();
-      const gap = portal.y - (sheet.y + sheet.height);
-      assert.ok(gap >= 0 && gap <= 20, 'The invoice should follow the terms sheet on phones');
-      assert.ok(caption.y >= portal.y + portal.height - 1);
+      const caption = await page.locator('.type-doc:last-child > figcaption').boundingBox();
+      assert.ok(Math.abs(sheetCaption.y - (sheet.y + sheet.height)) <= 1, 'The terms sheet\'s caption follows the terms sheet on phones');
+      const gap = portal.y - (sheetCaption.y + sheetCaption.height);
+      assert.ok(Math.abs(gap - 32) <= 1, `The invoice follows the terms sheet's caption by the block interval on phones (${gap})`);
+      assert.ok(Math.abs(caption.y - (portal.y + portal.height)) <= 1, 'The invoice\'s caption follows the invoice on phones');
     }
+    // The Type panel (brand-case.css section 6; Proof B rulings, 9 Dec 2026). The heading and lead
+    // stand on the chapter's paper above it (owner, design-review: "Set each chapter heading directly
+    // on its chapter's ground"): nothing between the heading and the section paints a ground, and the
+    // panel starts below the lead. The panel is --surface with the card radius and reaches the same
+    // distance past the wrap on both sides; the documents on it are paper. One chapter interval from
+    // the Colours chapter's content (its padding edge, so the reel's decision 8 cannot move it) to the
+    // heading, and from the panel's foot, the chapter's lowest content, to the Marks heading.
+    const typePanel = await page.locator('#typefaces .case-panel').evaluate(el => {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect(), wrap = el.parentElement.getBoundingClientRect();
+      const title = document.getElementById('typefaces-title');
+      const colours = document.querySelector('#colours');
+      const lastColours = colours.getBoundingClientRect().bottom - parseFloat(getComputedStyle(colours).paddingBottom);
+      const grounds = [];
+      for (let node = title; node !== el.parentElement; node = node.parentElement) grounds.push(getComputedStyle(node).backgroundColor);
+      const head = title.parentElement.getBoundingClientRect();
+      // --m is a clamp() the computed style does not resolve: measure it.
+      const ruler = document.createElement('div'); ruler.style.width = 'var(--m)'; el.parentElement.append(ruler);
+      const m = ruler.getBoundingClientRect().width; ruler.remove();
+      return { ground: cs.backgroundColor, radius: cs.borderTopLeftRadius,
+        holdsHeading: el.contains(title), headingGrounds: [...new Set(grounds)], belowHead: r.top - head.bottom,
+        bleed: [wrap.left - r.left, r.right - wrap.right], halfMargin: m / 2,
+        padTop: el.querySelector('.terms-body').getBoundingClientRect().top - r.top,
+        // The two captions, one per document since the caption interleave, share the panel's last row.
+        padBottom: r.bottom - Math.max(...[...el.querySelectorAll('.type-doc > figcaption')].map(caption => caption.getBoundingClientRect().bottom)),
+        interval: title.getBoundingClientRect().top - lastColours,
+        intervalOut: document.getElementById('marks-title').getBoundingClientRect().top - r.bottom,
+        docs: [...el.querySelectorAll('.terms-body, .portal-specimen')].map(d => getComputedStyle(d).backgroundColor) };
+    });
+    assert.equal(typePanel.ground, 'rgb(235, 229, 218)');
+    assert.equal(typePanel.radius, '16px');
+    assert.equal(typePanel.holdsHeading, false, 'The Type heading stands on the chapter paper, not on the panel');
+    assert.deepEqual(typePanel.headingGrounds, ['rgba(0, 0, 0, 0)'], 'Nothing paints a second tone behind the Type heading');
+    // --s-head, the head-to-content gap of every chapter, to the panel's edge; inside it 56 / 28, half
+    // Collins' 112 (Proof B rulings: "not 112"); and half the page margin past the wrap on each side,
+    // the bleed that waits on the owner (brand-case.css section 6; type-marks fix, 9 Dec 2026).
+    assert.ok(Math.abs(typePanel.belowHead - (phone ? 32 : 64)) <= 1, `The panel starts --s-head below the Type heading and lead (${typePanel.belowHead})`);
+    assert.ok(Math.abs(typePanel.padTop - (phone ? 28 : 56)) <= 1 && Math.abs(typePanel.padBottom - (phone ? 28 : 56)) <= 1,
+      `The Type panel's padding is 56 / 28 above and below (${typePanel.padTop}, ${typePanel.padBottom})`);
+    assert.deepEqual(typePanel.docs, ['rgb(243, 239, 230)', 'rgb(243, 239, 230)'], 'Documents are paper on the panel');
+    assert.ok(typePanel.bleed.every(b => Math.abs(b - typePanel.halfMargin) <= 1), `The Type panel reaches half the page margin past the wrap (${typePanel.bleed}, ${typePanel.halfMargin})`);
+    assert.ok(Math.abs(typePanel.interval - (phone ? 112 : 224)) <= 2, 'One chapter interval from the colours chapter to the Type heading');
+    assert.ok(Math.abs(typePanel.intervalOut - (phone ? 112 : 224)) <= 2, 'One chapter interval from the Type panel to the Marks heading');
+    result.typePanel = { interval: typePanel.interval, intervalOut: typePanel.intervalOut };
+    // Meeting (Proof B, plan section 10; brand-case.css section 10): one block centred in columns 3
+    // to 10, the photograph at most 768 px (its 2x) in its native 3:2 with the card radius, the
+    // heading over it on the chapter's paper. The heading leads now, so the chapter interval runs from
+    // the Name chapter's content (its padding edge, the wool's or the segments' foot) to the heading's
+    // cap: 224 / 112 as the photograph's top had before (re-measured, 9 Dec 2026), split evenly at the
+    // navy edge. Still no data-nav-chapter, so the mast keeps Name current through it. The three text
+    // edges are in check-brand-spacing; the aperture in check-brand-arrival.
+    const meeting = await page.locator('#member-meeting').evaluate(section => {
+      const visual = section.querySelector('.meeting-visual'), v = visual.getBoundingClientRect(), cs = getComputedStyle(visual);
+      const title = document.getElementById('meeting-title'), history = document.getElementById('history');
+      const wrap = document.getElementById('identity').getBoundingClientRect();
+      const gut = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gut'));
+      const column = (wrap.width - 11 * gut) / 12;
+      const grounds = [];
+      for (let node = title; node !== section.parentElement; node = node.parentElement) grounds.push(getComputedStyle(node).backgroundColor);
+      return { nav: section.hasAttribute('data-nav-chapter'), width: v.width, ratio: v.width / v.height, radius: cs.borderTopLeftRadius,
+        // The block's centre against the centre of columns 3 to 10 (the whole wrap on phones).
+        centre: (v.left + v.right) / 2 - (wrap.left + wrap.right) / 2,
+        span: 8 * column + 7 * gut,
+        caption: section.querySelector('figcaption').textContent.trim(), titleVisible: title.checkVisibility(), inDetails: !!title.closest('details'),
+        interval: title.getBoundingClientRect().top - (history.getBoundingClientRect().bottom - parseFloat(getComputedStyle(history).paddingBottom)),
+        navyToCap: title.getBoundingClientRect().top - history.getBoundingClientRect().bottom,
+        titleFirst: title.getBoundingClientRect().bottom <= v.top, headingGrounds: [...new Set(grounds)],
+        beats: section.querySelectorAll('[data-brand-beat], [data-brand-follow]').length };
+    });
+    assert.equal(meeting.nav, false, 'The meeting is not a chapter of the mast');
+    assert.ok(meeting.width <= 768.5, `The conference photograph stays within 768 px (${meeting.width})`);
+    if (!phone) assert.ok(Math.abs(meeting.width - Math.min(768, meeting.span)) <= 1, `The conference photograph spans columns 3 to 10, up to 768 px (${meeting.width}, ${meeting.span})`);
+    assert.ok(Math.abs(meeting.centre) <= 1, `The meeting block is centred on the grid (${meeting.centre})`);
+    assert.ok(Math.abs(meeting.ratio - 1.5) <= .01, `The conference photograph keeps its 3:2 (${meeting.ratio})`);
+    assert.equal(meeting.radius, '16px', 'The conference photograph takes the card radius');
+    assert.equal(meeting.caption, 'Concept image of a Kontorship member conference.');
+    assert.ok(meeting.titleVisible && !meeting.inDetails && meeting.titleFirst, 'The meeting heading stands over the photograph, outside Design reference');
+    assert.deepEqual(meeting.headingGrounds, ['rgba(0, 0, 0, 0)'], 'Nothing paints a second tone behind the meeting heading');
+    // The heading and lead (one beat) and the caption: the live page's, back on 10 Dec 2026 (owner: "i
+    // liked more the old version with animations"), which undid decision 1's retirement.
+    assert.equal(meeting.beats, 2, 'The meeting\'s two beats, its heading and lead, and its caption');
+    assert.ok(Math.abs(meeting.interval - (phone ? 112 : 224)) <= 2, `One chapter interval from the Name chapter to the meeting heading (${meeting.interval})`);
+    assert.ok(Math.abs(meeting.navyToCap - (phone ? 56 : 112)) <= 1, `The interval splits evenly at the navy edge (${meeting.navyToCap})`);
+    result.meeting = { width: meeting.width, interval: meeting.interval };
     const invoiceType = await table.locator('td').first().evaluate(el => ({
       family:getComputedStyle(el).fontFamily, size:parseFloat(getComputedStyle(el).fontSize),
     }));
@@ -452,7 +1190,9 @@ async function checkPages(browser, engine) {
     const drawnK = await initial.locator('path').getAttribute('d');
     assert.ok(drawnK.length > 100);
     assert.equal(await impression.locator('path').getAttribute('d'), 'M0 0H1600V1600H0Z ' + drawnK);
-    assert.equal((await initial.boundingBox()).width, (await impression.boundingBox()).width);
+    // The two prints sit in equal fractional columns of the Logo card row, so their widths can
+    // differ by a layout sub-pixel (121.6875 against 121.703125 at 1440); the rule is "the same size".
+    assert.ok(Math.abs((await initial.boundingBox()).width - (await impression.boundingBox()).width) < 0.05);
     assert.equal((await page.locator('#identity .booking-imprint .booking-stamp').boundingBox()).width,16);
     assert.match(await page.locator('#identity .booking-imprint').innerText(),/Booking A17/);
     assert.ok(await page.locator('.voice-credit .voice-word[aria-label="Kontorship"]').isVisible());
@@ -466,6 +1206,7 @@ async function checkPages(browser, engine) {
       return { nextTo: credit.left >= square.right, startsOnSameLine: Math.abs(credit.top-square.top)<2 };
     });
     assert.deepEqual(signature,{nextTo:true, startsOnSameLine:true});
+    result.logoRow = await checkLogoRow(page, name);
     const fonts = await page.locator('.terms-body h3,.record-views label').evaluateAll(nodes => nodes.map(n=>getComputedStyle(n).fontFamily));
     assert.match(fonts[0],/Newsreader/);
     assert.ok(fonts.slice(1).length && fonts.slice(1).every(name=>name.includes('Switzer')));
@@ -475,9 +1216,13 @@ async function checkPages(browser, engine) {
       while (walker.nextNode()) {
         const node = walker.currentNode, parent = node.parentElement;
         if (!node.textContent.trim() || !parent || parent.closest('script,style,svg,.vh,.skip,[hidden],[aria-hidden=true]')) continue;
-        // The cover strip scrolls sideways on purpose; text inside it is reached by scrolling the strip.
-        const scroller = parent.closest('[data-strip]');
-        if (scroller && getComputedStyle(scroller).overflowX === 'auto') continue;
+        // The cover strip and the sideways card rows scroll on purpose; text inside them is reached by
+        // scrolling the row. A card row has to be reachable by keyboard too (checkLogoRow).
+        const scroller = parent.closest('[data-strip], .card-row');
+        if (scroller && getComputedStyle(scroller).overflowX === 'auto') {
+          if (!scroller.matches('.card-row') || (scroller.tabIndex === 0 && scroller.getAttribute('role') === 'group'
+            && scroller.hasAttribute('aria-labelledby') && getComputedStyle(scroller).scrollSnapType === 'x mandatory')) continue;
+        }
         if (parent.closest('details:not([open])') && !parent.closest('summary')) continue;
         const range = document.createRange(); range.selectNodeContents(node);
         for (const r of range.getClientRects()) if (r.width && (r.left < -1 || r.right > innerWidth+1)) leaks.push(node.textContent.trim());
@@ -487,11 +1232,22 @@ async function checkPages(browser, engine) {
     assert.deepEqual(horizontalLeaks, [], name + ' text reflow');
 
     if (width === 1440 || width === 390) await checkStrip(page, phone, name);
+    if (width === 1440 || width === 390) result.colours = await checkReel(page, phone, name);
     const action = page.locator('[data-proof-toggle]');
     assert.deepEqual(await page.locator('#booking .print-head > :last-child').allTextContents(), ['Booking A17', 'Booking A17']);
     const follow = page.locator('.colour-follow');
     if (phone) await follow.tap(); else { await follow.focus(); await page.keyboard.press('Enter'); }
     await page.waitForURL(u => u.hash === '#booking');
+    // The link still lands on the figure (Proof B rulings), and #booking's scroll margin carries the
+    // mount, so the frame's top edge and rounded corners clear the mast as the spread's edge did
+    // (booking fix round, 9 Dec 2026: it sat 10 px under the mast at 1440).
+    await page.waitForFunction(() => { const top = document.querySelector('#booking').getBoundingClientRect().top;
+      const still = window.__bookingTop === top; window.__bookingTop = top; return still; }, null, { polling: 100, timeout: 5000 });
+    const landing = await page.evaluate(() => ({ mast: document.querySelector('.folio-mast').getBoundingClientRect().bottom,
+      frame: document.querySelector('#membership .booking-frame').getBoundingClientRect().top,
+      proof: document.querySelector('#booking').getBoundingClientRect().top }));
+    assert.equal(Math.round(landing.proof - landing.frame), width <= 420 ? 0 : width < 1024 ? 10 : 20, name + ' #booking sits one mount inside its frame');
+    assert.ok(landing.frame - landing.mast >= 20, `${name} the booking frame lands ${Math.round(landing.frame - landing.mast)} px under the mast`);
     await action.scrollIntoViewIfNeeded();
     const start = await page.locator('[data-traveller]').getAttribute('transform');
     const still = await ledger.boundingBox();
@@ -521,6 +1277,12 @@ async function checkPages(browser, engine) {
     await action.click();
     await page.emulateMedia({reducedMotion:'no-preference'});
     result.stationaryLedger = true;
+    // The booking's frame (brand-case.css section 8; Proof B rulings, 9 Dec 2026): a rounded
+    // night-surface mount, 20 px round the spread from 1024 px and 10 px from 421 to 1023; below
+    // 421 px it dissolves so the proof keeps today's full width, edge to edge. The heading stands
+    // outside it on the chapter's navy; the heading and the booking's two halves are beats again, the
+    // frame never (owner, 10 Dec 2026, undoing decision 1 here).
+    result.bookingFrame = await checkBookingFrame(page, width, name);
 
     await checkChapterLink(page, phone, 'identity');
     await checkChapterLink(page, phone, 'marks');
@@ -549,6 +1311,32 @@ async function checkPages(browser, engine) {
         assert.ok(value.y >= label.y + label.height - 1, 'On narrow records the value belongs beneath its own label');
       }
     }
+    // The Marks row (brand-case.css section 7): the post card on the night surface, both cards on
+    // the card radius, the volume card keeping its 1 px --night-field edge. The four registration
+    // contours that settle are still there. Type and Marks have the live page's beats again (owner,
+    // 10 Dec 2026, undoing decision 1's "no beat"): Type's head, terms sheet, portal and their two
+    // captions, Marks' head and volume card; check-brand-arrival.mjs times them.
+    assert.deepEqual(await page.evaluate(() => ({
+      card: getComputedStyle(document.querySelector('#marks .post-pair')).backgroundColor,
+      radii: [...document.querySelectorAll('#marks .post-pair, #marks .volume-sheet')].map(e => getComputedStyle(e).borderTopLeftRadius),
+      edge: (s => `${s.borderTopWidth} ${s.borderTopColor}`)(getComputedStyle(document.querySelector('#marks .volume-sheet'))),
+      beats: document.querySelectorAll(':is(#typefaces, #marks) :is([data-brand-beat], [data-brand-follow])').length,
+      settle: document.querySelectorAll('#marks [data-brand-arrival="posts"] .post-registration path').length })),
+      { card: 'rgb(40, 51, 63)', radii: ['16px', '16px'], edge: '1px rgb(141, 138, 134)', beats: 7, settle: 4 });
+    // Side by side, the source link under the post card and the volume caption share their first
+    // baseline (owner, design-review: "In rows with separate columns ... check the first baselines
+    // together"); the boxes differ by 4 px for it (brand-case.css section 7; type-marks fix, 9 Dec).
+    if (!phone) {
+      const captionBaselines = await page.evaluate(() => ['.post-proof figcaption', '.volume-proof figcaption'].map(selector => {
+        const caption = document.querySelector(selector), mark = document.createElement('span');
+        mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+        const walker = document.createTreeWalker(caption, NodeFilter.SHOW_TEXT); let text;
+        while ((text = walker.nextNode()) && !text.data.trim());
+        text.parentNode.insertBefore(mark, text); const y = mark.getBoundingClientRect().bottom; mark.remove();
+        return y;
+      }));
+      assert.ok(Math.abs(captionBaselines[0] - captionBaselines[1]) <= 1, `The Marks captions share a first baseline (${captionBaselines})`);
+    }
     result.workingMarks = working.map(mark => ({width:mark.width, impressions:mark.path.match(/M/g).length}));
     const records = page.locator('.record-views input');
     assert.ok(await records.nth(1).isChecked());
@@ -563,8 +1351,15 @@ async function checkPages(browser, engine) {
     assert.equal(await portalVolume.locator('dl').textContent(),await rows.textContent());
     assert.deepEqual(await portalVolume.locator('svg path').evaluateAll(paths => paths.map(path => path.getAttribute('d'))),working.map(mark => mark.path));
     await records.nth(1).check();
-    await page.locator('.post__btn input[value="bruges"]').check();
-    assert.equal(await page.locator('[data-print="bruges"]').evaluate(el => getComputedStyle(el).opacity), '1');
+    // Bruges, or Bergen if the pass has already printed Bruges: a check on the checked radio sends no
+    // change, so it would prove nothing (name fix round, 9 Dec 2026).
+    const pick = await page.locator('.post__btn input[value="bruges"]').isChecked() ? 'bergen' : 'bruges';
+    await page.locator(`.post__btn input[value="${pick}"]`).check();
+    assert.equal(await page.locator(`[data-print="${pick}"]`).evaluate(el => getComputedStyle(el).opacity), '1');
+    // A post is the reader's own choice (Proof B, decision 9): its segment is current and the pass
+    // has stopped for good.
+    assert.deepEqual(await page.evaluate(() => ({ current: document.querySelector('.story-segment[aria-current="true"]')?.dataset.storyCity,
+      state: document.getElementById('history').dataset.storyState })), { current: pick, state: 'chosen' }, name + ' a post chooses its segment');
     await page.locator('.post__btn input[value="london"]').check();
 
     // Inside Design reference, the mast names it (it has its own link since the Collins mast).
@@ -609,6 +1404,9 @@ async function checkPages(browser, engine) {
       result.axe = await audit(page);
       assert.deepEqual(result.axe, [], name + ' WCAG');
     }
+    // The letter's round trip, restored from 23958e3 (decision 7, owner 9 Dec 2026: the member letter
+    // stays in Design reference): the link under the Logo row reopens the folded reference around the
+    // letter and lands on it, and the letter's own link goes back up to the logo.
     const letterLink = page.locator('.logo-example-link');
     if (phone) await letterLink.tap();
     else { await letterLink.focus(); await page.keyboard.press('Enter'); }
@@ -681,15 +1479,32 @@ async function checkReaderSettings(browser, engine) {
     const page = await context.newPage();
     await page.goto(url);
     await settleOpening(page);
-    // Only a strip that scrolls sideways may hold controls past the edge (on phones the strip is a
-    // card that does not scroll, so its controls count).
+    // Only a strip or a card row that scrolls sideways may hold controls past the edge (on phones the
+    // strip is a card that does not scroll, so its controls count).
     const wide = await page.evaluate(() => [...document.querySelectorAll('main a, main button')].filter(el => {
       if (!el.getClientRects().length || el.getBoundingClientRect().right <= innerWidth + 0.5) return false;
-      const strip = el.closest('[data-strip]');
+      const strip = el.closest('[data-strip], .card-row');
       return !(strip && getComputedStyle(strip).overflowX === 'auto');
     }).map(el => el.textContent.trim().slice(0, 40)));
     assert.deepEqual(wide, [], `${engine} 390x844 200 % text: controls run past the edge`);
     report.push({ engine, readerSetting: '200 % text at 390' });
+    await context.close();
+  }
+  {
+    // Brand keeps its 16 px corners (decision 10, owner 9 Dec 2026: "yes"). Retired by decision 10:
+    // the ?corners=square preview, which squared these. The same seven now hold the card radius, and
+    // the pill stays fully round. The Colours window joins them: DESIGN.md's Brand-only exceptions
+    // name it among the 16 px pictures, and checkReel reads its shape, clip and film but not its
+    // corners (decision 8, owner 10 Dec 2026: back to the film reel, which keeps them).
+    const context = await browser.newContext({ viewport: {width:1440, height:900} });
+    const page = await context.newPage();
+    await page.goto(url);
+    await settleOpening(page);
+    const radii = await page.evaluate(() => ['#typefaces .case-panel', '.type-panel .terms-body', '.type-panel .portal-specimen', '#marks .post-pair', '#marks .volume-sheet', '#membership .booking-frame', '#member-meeting .meeting-visual', '#colours .reel-window']
+      .map(selector => getComputedStyle(document.querySelector(selector)).borderTopLeftRadius));
+    assert.deepEqual(radii, Array(8).fill('16px'), `${engine}: the Type panel, Marks cards, booking frame, conference photograph and the reel window take the 16 px corners`);
+    assert.equal(await page.locator('#history .case-pill').evaluate(el => getComputedStyle(el).borderTopLeftRadius), '999px', `${engine}: the Name pill is round`);
+    report.push({ engine, readerSetting: 'Brand corners on Type, Marks, the booking frame, the meeting and the reel window' });
     await context.close();
   }
   if (engine !== 'webkit') {
@@ -703,6 +1518,13 @@ async function checkReaderSettings(browser, engine) {
     });
     assert.ok(strip.border === 0 || strip.top >= strip.captionBottom, `${engine} forced colours: the strip's border crosses the caption`);
     report.push({ engine, readerSetting: 'forced colours strip' });
+    // The Type panel and Marks card edges at desktop too (modes() checks them at 320).
+    assert.deepEqual(await page.evaluate(() => ({
+      panel: getComputedStyle(document.querySelector('#typefaces .case-panel')).outlineStyle,
+      edges: [...document.querySelectorAll('.type-panel :is(.terms-body, .portal-specimen), #marks .post-pair')]
+        .map(el => `${getComputedStyle(el).borderTopStyle} ${getComputedStyle(el).borderTopWidth}`) })),
+      { panel: 'solid', edges: ['solid 1px', 'solid 1px', 'solid 1px'] }, `${engine} forced colours at 1440: the Type panel and Marks card edges`);
+    report.push({ engine, readerSetting: 'forced colours Type panel and Marks cards' });
     await context.close();
   }
 }
@@ -719,7 +1541,104 @@ async function modes(browser, engine) {
     assert.ok(await page.locator('.invoice-check').isVisible());
     assert.ok(await page.locator('#marks .booked-volume').isVisible());
     assert.equal(await page.locator('#marks .post-cities > span:visible').count(),4);
+    // The Logo row is the finished row in every reading mode: no settle ever starts, and nothing is
+    // left moved or transparent (DESIGN.md build gate: reduced motion leaves nothing translated,
+    // no-JS nothing hidden). Forced colours give each card its edge. The cards are beats since the
+    // tip-up went (owner, 10 Dec 2026), so the figures are read as well as the faces.
+    await page.locator('#identity .card-row').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const logoCards = await page.locator('#identity .card-row').evaluate(row => ({
+      arrived: row.querySelectorAll('.brand-arrived').length > 0
+        || [...row.querySelectorAll('.card-track > figure')].some(figure => figure.getAnimations().length || getComputedStyle(figure).translate !== 'none' || getComputedStyle(figure).opacity !== '1'),
+      faces: [...row.querySelectorAll('.card-face')].map(face => { const style = getComputedStyle(face);
+        return { transform: style.transform, rotate: style.rotate, opacity: style.opacity, animations: face.getAnimations().length, border: style.borderTopWidth }; }),
+      captions: [...row.querySelectorAll('.card-track > * > figcaption')].map(caption => [getComputedStyle(caption).opacity, caption.getAnimations().length]),
+    }));
+    assert.equal(logoCards.arrived, false, engine + ' ' + mode + ' Logo row');
+    for (const face of logoCards.faces) {
+      assert.deepEqual([face.transform, face.rotate, face.opacity, face.animations], ['none', 'none', '1', 0], engine + ' ' + mode + ' Logo card');
+      if (mode === 'forced-colours') assert.equal(face.border, '1px');
+    }
+    assert.deepEqual(logoCards.captions, logoCards.faces.map(() => ['1', 0]), engine + ' ' + mode + ' Logo captions');
+    // The Colours reel in each reading mode (plan section 5; Proof B rulings): without JavaScript the
+    // lit still lies over the dusk one; with reduced motion or forced colours the window is open at
+    // rest from the first paint (no scroll animation, no travel room) and the lit still comes in,
+    // the film never fetched. Retired with the K11 still on 9 Dec 2026 and restored with the film,
+    // values unchanged (decision 8, owner 10 Dec 2026: "i liked more the old version with animations").
+    const reel = page.locator('#colours .reel-window');
+    await reel.scrollIntoViewIfNeeded();
+    assert.ok(await reel.isVisible(), engine + ' ' + mode + ' Colours reel');
+    if (mode === 'no-js') {
+      assert.equal(await page.locator('.reel-still').count(), 1, engine + ' no-js: the lit still');
+      // Shown and loaded, not only present: it is lazy, so give it the time a reader would.
+      let still;
+      for (let tries = 0; tries < 30; tries++) {
+        still = await page.locator('.reel-still').evaluate(img => ({ visible: img.checkVisibility() && getComputedStyle(img).opacity === '1',
+          loaded: img.complete && img.naturalWidth > 1 }));
+        if (still.loaded) break;
+        await page.waitForTimeout(100);
+      }
+      assert.deepEqual(still, { visible: true, loaded: true }, engine + ' no-js: the lit still is shown and loaded');
+    } else {
+      const rest = await reel.evaluate(w => ({ rest: w.parentElement.hasAttribute('data-reel-rest'), animations: w.getAnimations().length,
+        room: getComputedStyle(w.parentElement).paddingBottom, border: getComputedStyle(w).borderTopWidth }));
+      assert.deepEqual(rest, { rest: true, animations: 0, room: '0px', border: mode === 'forced-colours' ? '1px' : '0px' }, engine + ' ' + mode + ' Colours reel at rest');
+      await page.waitForFunction(() => document.querySelector('.reel-window .pic').classList.contains('is-lit'), null, { timeout: 3000 });
+      assert.equal(await page.locator('.reel-window video').getAttribute('src'), null, engine + ' ' + mode + ': the film is never fetched');
+    }
+    // The Colours row is finished in every reading mode too, as the Logo row is: the receipt and the
+    // ledger standing at full ink, their captions shown, the lamp lit (amber in the receipt's own
+    // colours), and each card edged in forced colours (colours fix, 9 Dec 2026).
+    await page.locator('#colours .colour-row').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const colourCards = await page.locator('#colours .colour-row').evaluate(row => ({
+      arrived: row.querySelectorAll('.brand-arrived').length > 0,
+      // Each card is a figure with its own caption since the caption interleave (QA owner-rule pass).
+      faces: [...row.querySelectorAll(':scope > .colour-card > .card-face')].map(face => { const style = getComputedStyle(face);
+        return { transform: style.transform, rotate: style.rotate, opacity: style.opacity, animations: face.getAnimations().length, border: style.borderTopWidth }; }),
+      notes: [...row.querySelectorAll(':scope > .colour-card > figcaption')].map(note => [getComputedStyle(note).opacity, note.getAnimations().length]),
+      lamp: row.querySelector('.receipt-history li:last-child').getAnimations({ subtree: true }).length,
+    }));
+    assert.equal(colourCards.arrived, false, engine + ' ' + mode + ' Colours row');
+    assert.equal(colourCards.faces.length, 2, engine + ' ' + mode + ' Colours cards');
+    for (const face of colourCards.faces) {
+      assert.deepEqual([face.transform, face.rotate, face.opacity, face.animations], ['none', 'none', '1', 0], engine + ' ' + mode + ' Colours card');
+      if (mode === 'forced-colours') assert.equal(face.border, '1px');
+    }
+    assert.deepEqual(colourCards.notes, [['1', 0], ['1', 0]], engine + ' ' + mode + ' Colours captions');
+    assert.equal(colourCards.lamp, 0, engine + ' ' + mode + ' Colours lamp at rest');
+    // Forced colours drop the Type panel's ground and its documents' paper, and the post card's
+    // night surface: the panel keeps an outline (its geometry unmoved), the others a 1 px border
+    // (brand-case.css; type-marks fix, 9 Dec 2026).
+    if (mode === 'forced-colours') assert.deepEqual(await page.evaluate(() => ({
+      panel: getComputedStyle(document.querySelector('#typefaces .case-panel')).outlineStyle,
+      edges: [...document.querySelectorAll('.type-panel :is(.terms-body, .portal-specimen), #marks .post-pair')]
+        .map(el => `${getComputedStyle(el).borderTopStyle} ${getComputedStyle(el).borderTopWidth}`) })),
+      { panel: 'solid', edges: ['solid 1px', 'solid 1px', 'solid 1px'] }, engine + ' forced colours: the Type panel and Marks card edges');
+    // The conference photograph is open in every reading mode: no aperture starts, nothing clipped or
+    // faded, and forced colours draw its edge (brand-case.css section 10).
+    await page.locator('#member-meeting .meeting-visual').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.locator('#member-meeting .meeting-visual').evaluate(v => { const s = getComputedStyle(v);
+      return [v.classList.contains('brand-arrived'), v.getAnimations().length, s.clipPath, s.opacity, s.borderTopWidth]; }),
+      [false, 0, 'none', '1', mode === 'forced-colours' ? '1px' : '0px'], engine + ' ' + mode + ' conference photograph open');
     if (mode === 'no-js') assert.equal(await page.locator('[data-proof-toggle]').isVisible(), false);
+    // Name (Proof B, decision 9): without JavaScript the segments stay hidden and the pill opens the
+    // story sheet through its HTML invoker command; with reduced motion or forced colours the four
+    // segments choose by hand, London's bar full, with no toggle and no clock.
+    const story = await page.evaluate(() => ({ nav: document.querySelector('#history [data-story-nav]').checkVisibility(),
+      segments: [...document.querySelectorAll('#history .story-segment')].filter(s => s.checkVisibility()).length,
+      toggle: document.querySelector('#history [data-story-toggle]').checkVisibility(),
+      fill: document.querySelector('.story-segment[data-story-city="london"]').style.getPropertyValue('--fill'),
+      state: document.getElementById('history').dataset.storyState ?? null }));
+    if (mode === 'no-js') {
+      assert.deepEqual(story, { nav: false, segments: 0, toggle: false, fill: '', state: null }, engine + ' no-js Name segments');
+      await page.locator('#history [data-story-open]').click();
+      await page.waitForFunction(() => document.querySelector('dialog[data-sheet="story"]').open, null, { timeout: 3000 });
+      assert.ok(await page.locator('dialog[data-sheet="story"] .source-link').isVisible(), engine + ' no-js: the pill opens the story sheet');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('dialog[data-sheet="story"]').open, null, { timeout: 3000 });
+    } else assert.deepEqual(story, { nav: true, segments: 4, toggle: false, fill: '1', state: 'chosen' }, engine + ' ' + mode + ' Name is manual only');
     await page.locator('.record-views input[value="1"]').check();
     assert.equal(await page.locator('.view-1').isVisible(), true);
     await page.locator('.post__btn input[value="bergen"]').check();
@@ -737,9 +1656,9 @@ async function modes(browser, engine) {
 
 for (const [engine, type] of [['chromium',chromium],['webkit',webkit]]) {
   const browser = await type.launch();
-  try { await checkPages(browser, engine); await checkFirstScreens(browser, engine); await checkReload(browser, engine); await checkArrivals(browser, engine); await checkReaderSettings(browser, engine); await modes(browser, engine); }
+  try { await checkPages(browser, engine); await checkLogoWidths(browser, engine); await checkBookingWidths(browser, engine); await checkFirstScreens(browser, engine); await checkReload(browser, engine); await checkArrivals(browser, engine); await checkCoverPaint(browser, engine); await checkStories(browser, engine); await checkSheetMotion(browser, engine); await checkSheetReload(browser, engine); await checkReaderSettings(browser, engine); await modes(browser, engine); }
   finally { await browser.close(); }
 }
 await writeFile(join(out,'browser-checks.json'),JSON.stringify(report,null,2)+'\n');
 const count = key => report.filter(r => key in r).length;
-console.log(`Eight viewport checks, ${count('firstScreen')} first-screen checks, ${count('reloadFrom')} reload checks, ${count('arrival')} arrival checks, ${count('readerSetting')} reader-setting checks and five reading-mode checks passed.`);
+console.log(`Eight viewport checks, ${count('logoRow')} Logo row checks, ${count('bookingWidth')} booking-width checks, ${count('firstScreen')} first-screen checks, ${count('reloadFrom')} reload checks, ${count('arrival')} arrival checks, ${count('coverPaint')} cover-paint checks,${count('stories')} Name checks, ${count('sheetMotion')} sheet rise-and-fall checks, ${count('sheetReload')} sheet reload checks, ${count('readerSetting')} reader-setting checks and five reading-mode checks passed.`);

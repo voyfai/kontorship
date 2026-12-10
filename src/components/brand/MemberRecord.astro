@@ -6,6 +6,8 @@ const copy = site.brand.type;
 const bookingSlip = copy.views[0].rows;
 const fields = ['reference', 'lane', 'load'] as const;
 ---
+{/* The portal settles one stagger behind the terms sheet on desktop, as on the live page (owner,
+     10 Dec 2026: "i liked more the old version with animations"; brand.css, the beats). */}
 <div class="portal-specimen" id="records" data-brand-beat="proof" data-brand-follow>
   <div class="print-head"><span class="issuer"><Mark />{copy.portal}</span><span>{copy.specimen}</span></div>
   <fieldset class="record-views"><legend class="vh">{copy.portal}</legend>

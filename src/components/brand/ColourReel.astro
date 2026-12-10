@@ -1,0 +1,70 @@
+---
+// Collins' homepage reel, mid-page (plan section 5; collins-study findings home.md "(c) Reel",
+// phone.md). A rounded window opens from inset(0 10% 15%) to its full frame while it drifts 10svh
+// down and the picture inside grows from 90 % (brand-case.css section 5, a CSS view timeline). It
+// holds the home page's six-second lamp film, which plays once when half the window is in view and
+// holds its last, lit frame (scripts/brand/reel.ts). Decision 8 went to the K11 still on 9 Dec 2026
+// and back to the film the next day (owner, 10 Dec 2026, after seeing the K11 still: "i liked more
+// the old version with animations"): this is the reel as first built in Proof B. K11 stays in the
+// cover strip and the gallery.
+//
+// The same classes as LightPair.astro (.pic.pair, img.dusk, img.lit, video.film), so base.css's
+// crossfade rules apply unchanged; LightPair stays the home page's. The same widths as the home hero
+// (HERO.deskWidths, HERO.phoneWidths), so the build encodes nothing new and the cache is shared.
+// Never id="hero-pic": the loader waits for #hero-pic img (Loader.astro), and this one is lazy.
+import { HERO, pictures, sources } from '../../data/pictures';
+import { site } from '../../data/site';
+
+// The window is the wrap's width on desktop and the 24 px margins' on phones.
+const sizes = 'min(1184px, 100vw - 2 * clamp(24px, 13.6vw - 67px, 128px))';
+const phoneSizes = 'calc(100vw - 48px)';
+const PHONE = HERO.phoneMedia;
+// A transparent pixel: the lit image has a source from the start but fetches nothing until primed.
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const [dd, dl, pd, pl] = await Promise.all([
+  sources(pictures.heroDesktop.dusk, HERO.deskWidths), sources(pictures.heroDesktop.lit, HERO.deskWidths),
+  sources(pictures.heroPhone.dusk, HERO.phoneWidths), sources(pictures.heroPhone.lit, HERO.phoneWidths),
+]);
+---
+<div class="colour-reel" data-reel>
+  <div class="reel-window">
+    <div class="pic pair">
+      <picture>
+        <source media={PHONE} type="image/avif" srcset={pd.avif} sizes={phoneSizes} width={pd.width} height={pd.height} />
+        <source media={PHONE} type="image/webp" srcset={pd.webp} sizes={phoneSizes} width={pd.width} height={pd.height} />
+        <source type="image/avif" srcset={dd.avif} sizes={sizes} width={dd.width} height={dd.height} />
+        <img class="dusk" src={dd.src} srcset={dd.webp} sizes={sizes} width={dd.width} height={dd.height}
+          alt={site.hero.alt} loading="lazy" decoding="async" />
+      </picture>
+      <picture>
+        <source media={PHONE} type="image/avif" data-srcset={pl.avif} sizes={phoneSizes} width={pl.width} height={pl.height} />
+        <source media={PHONE} type="image/webp" data-srcset={pl.webp} sizes={phoneSizes} width={pl.width} height={pl.height} />
+        <source type="image/avif" data-srcset={dl.avif} sizes={sizes} width={dl.width} height={dl.height} />
+        <img class="lit" src={BLANK} data-src={dl.src} data-srcset={dl.webp} sizes={sizes} width={dl.width} height={dl.height} alt="" decoding="async" />
+      </picture>
+      <video class="film" hidden muted playsinline preload="none" aria-hidden="true"
+        data-desktop-webm={HERO.film.desktop.webm} data-desktop-mp4={HERO.film.desktop.mp4}
+        data-phone-webm={HERO.film.phone.webm} data-phone-mp4={HERO.film.phone.mp4}></video>
+      {/* Without JavaScript the lamps are lit: the lit still lies over the dusk one. reel.ts never
+           hydrates it (LightPair does), so with JavaScript it does not exist. */}
+      <noscript><picture>
+        <source media={PHONE} type="image/avif" srcset={pl.avif} sizes={phoneSizes} width={pl.width} height={pl.height} />
+        <source media={PHONE} type="image/webp" srcset={pl.webp} sizes={phoneSizes} width={pl.width} height={pl.height} />
+        <source type="image/avif" srcset={dl.avif} sizes={sizes} width={dl.width} height={dl.height} />
+        <img class="reel-still" src={dl.src} srcset={dl.webp} sizes={sizes} width={dl.width} height={dl.height} alt="" loading="lazy" decoding="async" />
+      </picture></noscript>
+    </div>
+  </div>
+  {/* At rest before the first paint (Proof B rulings, 9 Dec 2026): reduced motion, forced colours,
+       Save-Data and a connection slower than 4g get the window open and the lit still. Set here,
+       inline, so the travel room below the window is never drawn and then taken away (a layout
+       shift). The CSS media queries cover the first two without script; this adds the connection.
+       An attribute on the reel's own box, never a class on <html>: Brand state stays on Brand's
+       elements. */}
+  <script is:inline>(function () {
+    var reel = document.currentScript && document.currentScript.parentElement, c = navigator.connection;
+    if (!reel) return;
+    if (matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches
+      || (c && (c.saveData || (c.effectiveType && c.effectiveType !== '4g')))) reel.setAttribute('data-reel-rest', '');
+  })();</script>
+</div>

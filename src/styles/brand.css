@@ -35,23 +35,19 @@
   --title-copy-space: 13px;
   --newsreader-tail: .24em;
 }
-/* The cover records and the colour sheets meet at the centre fold. */
-.cover, .colour-chapter, #colour { --spread-gap: 0px; }
+/* The cover records and the Design reference colour sheets meet at the centre fold. The Colours
+   chapter's two cards stand one gutter apart (brand-case.css section 5), so its lead and captions
+   start on column 7 with the ledger. */
+.cover, #colour { --spread-gap: 0px; }
 .brand-folio :is(section[id], figure[id]) { scroll-margin-top: 16px; }
-.brand-folio .chapter { margin-block: var(--s-sec); }
 .brand-folio .chapter-copy h2 { max-width: 13ch; }
 .brand-folio .chapter-copy > :where(p, .source-link) { margin-top: 26px; }
 .brand-folio .chapter-copy > .source-link { margin-top: 5px; }
-.agreement, .conduct, .record-layout, .decision {
-  display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: var(--gut);
-}
-.section-head, .history-grid, .case-outcome, .type-reference-row {
+.section-head, .case-outcome, .type-reference-row {
   display: grid; grid-template-columns: var(--spread-columns); column-gap: var(--spread-gap);
 }
 .section-head { align-items: baseline; margin-bottom: var(--s-head); }
 .section-head > h2, .case-outcome > h2 { max-width: 17ch; }
-.decision > h2 { grid-column: 1/7; max-width: 17ch; }
-.decision > div { grid-column: 8/13; }
 .origin-source { padding-block: 3px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; transition: text-underline-offset var(--d2); }
 .origin-source:is(:hover,:focus-visible) { text-decoration-thickness: 2px; text-underline-offset: .22em; }
 .booking-proof { width: 100%; }
@@ -85,8 +81,8 @@
 .art-captions svg.inline, .sign-run svg.inline { flex: none; margin: 0; }
 .member-copy { position: relative; display: flex; align-items: end; justify-content: center; padding: 0 clamp(16px,2vw,30px) clamp(20px,2.4vw,36px); isolation: isolate; background: var(--night); }
 .member-copy .office-window { position: absolute; inset: 0; z-index: -1; --pos: 50% 45%; }
-.office-window, .terms-quay, .letter-photo { overflow: hidden; }
-:is(.office-window,.terms-quay,.letter-photo) :is(picture,img) { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center); }
+.office-window, .letter-photo { overflow: hidden; }
+:is(.office-window,.letter-photo) :is(picture,img) { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center); }
 .ledger-slip { position: relative; width: 100%; background: var(--paper); color: var(--ink); padding: clamp(19px,1.9vw,28px); }
 .ledger-slip::before { content: ''; position: absolute; inset: -5px 5px auto; height: 4px; background: var(--surface); }
 .ledger-slip h3 { margin-top: 22px; font: 400 clamp(25px,2.1vw,32px)/1.08 var(--f-deck); }
@@ -113,10 +109,6 @@
 .has-receipt .pool-destination::after { content: ''; position: absolute; width: 7px; height: 7px; border-radius: 50%; left: 2.5px; background: var(--amber); }
 .has-receipt .pool-destination svg { visibility: hidden; }
 .lane-caption { margin-left: auto; color: var(--mute); }
-.agreement { align-items: center; }
-.agreement .chapter-copy, .conduct .chapter-copy, .record-layout .chapter-copy { grid-column: 1/6; max-width: 38ch; }
-.terms { grid-column: 7/13; }
-.terms-quay { aspect-ratio: 3.2; --pos: 50% 50%; }
 .terms-body { padding: clamp(24px,3vw,44px); background: var(--surface); }
 .issuer { gap: 11px; }
 .issuer .mark { width: 20px; height: 20px; flex: none; }
@@ -126,17 +118,8 @@
 .terms-body dl > div { display: grid; grid-template-columns: minmax(54px,1fr) 4fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
 .terms-body dl > div:last-child { padding-bottom: 0; }
 .terms-body dd { color: var(--ink-2); }
-.brand-folio .agreement, .brand-folio .records-chapter { margin-bottom: var(--edge); }
 .history, .motion-chapter { padding-block: var(--edge); }
-.history-grid { align-items: start; }
 .history .cloth__still-frame { overflow: clip; }
-.history-grid .chapter-copy { max-width: 36ch; }
-.history .chapter-copy > .t-italic { margin-top: 32px; }
-.brand-folio .conduct, .brand-folio .letter-chapter { margin-top: var(--edge); }
-.conduct-rows { grid-column: 7/13; }
-.conduct-rows > div { display: grid; grid-template-columns: 1fr 1.14fr; align-items: baseline; gap: 24px; padding: 23px 0; border-top: 1px solid var(--line); }
-.conduct-rows > div:first-child { padding-top: 0; border: 0; }
-.conduct-rows > div:last-child { padding-bottom: 0; }
 .masters, .handling, .colour-book, .signs, .motion-samples { display: grid; grid-template-columns: var(--spread-columns); }
 .masters, .handling, .signs, .motion-samples { column-gap: var(--spread-gap); }
 .master-art { position: relative; display: grid; place-items: center; height: clamp(250px,25vw,365px); }
@@ -177,7 +160,6 @@
 .signal { background: var(--amber); width: 9px; height: 9px; border-radius: 50%; }
 .colour-reading { justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-block: 11px 0; }
 .colour-reading + .colour-reading { margin-top: 10px; }
-.record-layout { align-items: center; }
 .portal-specimen { grid-column: 7/13; border: 1px solid var(--field); }
 .portal-specimen > .print-head, .record-body, .type-key { padding-inline: clamp(20px,2.4vw,36px); }
 .portal-specimen > .print-head { min-height: 65px; padding-block: 12px; color: var(--paper); background: var(--night); }
@@ -196,7 +178,6 @@
 .record-view dl > div { display: grid; grid-template-columns: 1fr 1.15fr; align-items: baseline; gap: 12px; padding-block: 10px; border-top: 1px solid var(--line); }
 .record-view dt { color: var(--ink-2); }
 .type-key { justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--ink-2); background: var(--surface); padding-block: 13px; }
-.signs-intro { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gut); align-items: baseline; margin: var(--s-head) 0 24px; }
 .sign-run { padding: clamp(20px,2.3vw,36px); border: 1px solid var(--line); }
 .sign-run.night { border-color: var(--night); }
 .sign-measure { color: var(--mute); }
@@ -220,22 +201,11 @@
 .clip-button:active { color: var(--night-ink-2); }
 .motion-samples p { grid-column: 1; max-width: 40ch; margin-top: var(--title-copy-space); font-size: 16px; color: var(--ink-2); }
 .motion-chapter .folio-link { margin-top: 24px; }
-.letter-spread { display: grid; grid-template-columns: 5fr 7fr; background: var(--surface); }
 .letter-photo { min-height: 100%; --pos: 50% 76%; position: relative; }
 .letter-photo picture { position: absolute; inset: 0; }
-.letter-sheet { padding: clamp(24px,4.2vw,64px); }
-.letter-sender { font: 400 clamp(28px,3.2vw,46px)/1.05 var(--f-deck); margin-top: 38px; max-width: 13ch; }
-.letter-sheet h3 { margin-top: 36px; }
-.letter-sheet .body { margin-top: 20px; }
-.letter-sign { margin-top: 28px; }
 .letter-seal { gap: 16px; padding-top: 20px; margin-top: 30px; border-top: 1px solid var(--line); }
 .letter-seal > span { color: var(--ink-2); }
-.decision { align-items: start; }
-.decision .body { margin: 24px 0; }
-.brand-folio .decision { margin-bottom: 0; }
 @media (max-width: 1100px) and (min-width: 761px) {
-  .conduct-rows > div { display: block; }
-  .conduct-rows p { margin-top: 16px; }
   .handling-list > div { grid-template-columns: 1fr; gap: 8px; }
   .sign-run ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .ledger-slip { padding: 18px; }
@@ -257,7 +227,7 @@
   .folio-mast nav { gap: 16px; }
   .folio-mast nav a { font-size: 13px; }
   .folio-mast nav a:not(:last-child) { display: none; }
-  .section-head, .agreement, .history-grid, .conduct, .record-layout, .decision { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
+  .section-head { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
   .booking-proof { display: grid; }
   .booking-spread { display: contents; }
   .carrier-copy { grid-area: 1 / 1; }
@@ -284,15 +254,10 @@
   .proof-controls { display: grid; justify-items: start; gap: 0; }
   .lane-caption { max-width: 12ch; text-align: right; align-self: start; padding-top: 6px; }
   .receipt { font-size: 12px; }
-  .history-grid .cloth { width: 100%; margin-top: 8px; }
   .brand-folio .chapter-copy > :where(p, .source-link) { margin-top: 18px; }
   .brand-folio .chapter-copy > .source-link { margin-top: 2px; }
-  .history .chapter-copy > .t-italic { margin-top: 22px; }
-  .terms-quay { aspect-ratio: 2.65; }
   .terms-body { padding: 20px; }
   .terms-body dl > div { grid-template-columns: 60px 1fr; }
-  .conduct-rows > div { grid-template-columns: 1fr; gap: 14px; }
-  .conduct-rows > div:first-child { padding-top: 14px; }
   .masters, .handling, .motion-samples { grid-template-columns: 1fr; gap: 36px; }
   .master-art { height: clamp(210px,63vw,300px); }
   .master figcaption { margin-top: 18px; }
@@ -308,12 +273,9 @@
   .colour-character > span:not(.signal) { font-size: 20px; }
   .ink-sample { width: 26px; height: 26px; }
   .colour-reading { font-size: 13px; }
-  .signs-intro { grid-template-columns: 1fr; gap: 16px; }
   .signs { grid-template-columns: 1fr; }
   .sign-run ul { gap: 15px 10px; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 18px; }
-  .letter-spread { grid-template-columns: 1fr; }
   .letter-photo { height: clamp(130px,50vw,260px); --pos: 50% 76%; }
-  .letter-sheet { padding: 22px; }
   .letter-seal { flex-wrap: wrap; gap: 8px 14px; }
 }
 @media (max-width: 420px) {
@@ -356,7 +318,6 @@
 }
 @media print {
   .folio-mast nav, .proof-controls, .motion-samples video { display: none; }
-  .brand-folio .chapter { margin-block: 9mm; }
   .booking-spread, .masters, .colour-book { break-inside: avoid; }
 }
 
@@ -364,37 +325,63 @@
 
 /* Primary reading, in order from the mark to the receipt to the invoice. */
 .visual-chapter { padding-block: var(--s-section-half); }
-.brand-folio section.visual-chapter[id], .brand-folio section.history[id], .brand-folio section.case-outcome[id] { scroll-margin-top: calc(16px - var(--s-section-half)); }
+/* A chapter link lands the chapter's heading just below the mast: the section's half interval of its
+   own ground goes above the window, like the base .sec rule. Booking was missing here and kept the
+   folio's 16 px, so its link landed 112 px higher than the others (56 on phones), with the end of
+   Marks under the mast (QA motion pass, 9 Dec 2026). */
+.brand-folio section.visual-chapter[id], .brand-folio section.history[id], .brand-folio section.case-outcome[id],
+.brand-folio section.booking-chapter[id] { scroll-margin-top: calc(16px - var(--s-section-half)); }
 .section-head .lead { max-width: 41ch; }
-/* The initial and the knockout share their original 1,600-unit registration. */
-.logo-reasons, .type-edition, .type-notes { display: grid; grid-template-columns: var(--spread-columns); column-gap: var(--spread-gap); }
-.logo-reasons { row-gap: var(--gut); }
-.form-proof { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: 0; }
-.initial-plate, .voice-plate { min-height: clamp(240px,22vw,320px); }
+/* The Logo row's plates (brand-case.css section 4 holds the row and the card widths). Sizes inside
+   the plates follow the card, --card-w and --card-pad, not the window, so the phone card and the
+   6-column card share one set of proportions. */
+/* The Type panel: each document is a figure with its caption (brand.astro), spanning the panel's two
+   rows as a subgrid, so the two documents share row 1 and the two captions row 2, one first line
+   under the documents as when they shared one figcaption (QA owner-rule pass, 9 Dec 2026). */
+.type-edition { display: grid; grid-template-columns: var(--spread-columns); grid-template-rows: auto auto; column-gap: var(--spread-gap); }
+.type-doc { grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: 0; min-width: 0; }
 .initial-plate {
   display: flex; flex-direction: column; justify-content: center;
-  padding: clamp(18px,2.4vw,36px); color: var(--ink); background: var(--surface);
+  padding: var(--card-pad); color: var(--ink); background: var(--surface);
 }
+/* The initial and the knockout share their original 1,600-unit registration: two equal columns, so
+   the prints are the same width (check-brand), and the arrow centred between them on the prints'
+   own middle. The labels are a second row, so a label that wraps never moves the arrow. */
 .initial-comparison {
-  display: grid; grid-template-columns: minmax(0,1fr) clamp(22px,3vw,42px) minmax(0,1fr);
-  align-content: center; align-items: start; gap: clamp(8px,1vw,16px);
+  display: grid; grid-template-columns: minmax(0,1fr) clamp(22px, calc(var(--card-w) * .11), 42px) minmax(0,1fr);
+  grid-template-rows: auto auto; column-gap: clamp(8px, calc(var(--card-w) * .042), 16px); row-gap: 0;
+  align-content: center; align-items: start;
   flex: 1;
 }
-.impression { min-width: 0; display: grid; justify-items: center; gap: 18px; text-align: center; }
-.initial-print { width: min(100%, clamp(80px,11vw,158px)); height: auto; }
+.impression { min-width: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 18px; justify-items: center; text-align: center; }
+/* Placed by hand: the arrow is locked to row 1, so auto-placement would put it in column 1. */
+.impression:first-child { grid-column: 1; }
+.impression:last-child { grid-column: 3; }
+.initial-print { width: 100%; height: auto; }
 .impression > span, .voice-label { font: 400 14px/1.35 var(--f-sans); }
-.impression-arrow { width: 100%; margin-top: clamp(34px,5.25vw,76px); }
-.booking-imprint { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--field); font: 400 14px/1.35 var(--f-sans); }
+/* Balanced, so "The shared buying mark" never leaves "mark" alone on its line in a narrow card. */
+.impression > span { text-wrap: balance; }
+.impression-arrow { width: 100%; grid-column: 2; grid-row: 1; align-self: center; }
+/* "Booking A17" never breaks between its words (owner: "Booking A17" beside the container wherever
+   the number appears); in a 252 px phone card the line wraps between the two entries instead. */
+.booking-imprint { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--field); font: 400 14px/1.35 var(--f-sans); }
+.booking-imprint > span { white-space: nowrap; }
 .booking-imprint > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
 .booking-stamp { flex: none; width: 16px; height: 16px; }
-.voice-plate { display: flex; flex-direction: column; padding: clamp(23px,2.7vw,40px); }
+.voice-plate { display: flex; flex-direction: column; padding: var(--card-pad); }
 .voice-label { color: var(--ink-2); }
-.member-voice { margin-block: auto; padding-block: 25px; max-width: 18ch; font: 400 clamp(29px,3.55vw,52px)/1.16 var(--f-sans); letter-spacing: -.025em; }
+/* A fixed share of the card (.084 of its width), not a fit to it, from 20 to 40 px, always two lines.
+   With two cards (decision 7) the phone card (27 px at 390) and the 1024 card (36 px) are below the
+   cap; the 582 px card at 1440 stops at 40, where "We buy ocean freight" takes 70 % of the plate's
+   inner width, as the Logo switch note set (a 6-column plate at .084 would set 49 px). */
+.member-voice { margin-block: auto; padding-block: 25px; font: 400 clamp(20px, calc(var(--card-w) * .084), 40px)/1.16 var(--f-sans); letter-spacing: -.025em; }
 .voice-credit { white-space: nowrap; }
 /* Match Switzer's x-height. The master's baseline is at y=714, its p ends at 904. The frame it is
    drawn in starts 16 units above the outline (src/data/wordmark.ts), so the box is .945em × 920 / 904
    tall for the same ink; the baseline stays .199em above the box's foot. */
 .voice-word { display: inline-block; height: .962em; width: auto; vertical-align: -.199em; }
+/* The link under the Logo row down to the member letter, which stands beside the handling rules in
+   Design reference (decision 7, owner 9 Dec 2026). */
 .logo-example-link { margin-top: 21px; }
 .handling-rules { display: grid; align-content: start; gap: 28px; }
 .handling .member-example { display: grid; grid-template-rows: 1fr auto; gap: 8px; }
@@ -412,13 +399,13 @@
 .design-caption h3 { font: 400 clamp(24px,2.1vw,31px)/1.14 var(--f-deck); }
 .design-caption p { max-width: 51ch; margin-top: var(--title-copy-space); font: 400 16px/1.5 var(--f-sans); color: var(--ink-2); text-wrap: pretty; }
 .colour-chapter, .marks-chapter, .booking-chapter { background: var(--night); }
-.colour-evidence, .colour-notes { display: grid; grid-template-columns: var(--spread-columns); column-gap: var(--spread-gap); }
-.quay-detail { position: relative; min-height: 270px; overflow: hidden; }
-.quay-detail .pic { position: absolute; inset: 0; }
-.quay-detail :is(picture,img) { width: 100%; height: 100%; }
-.quay-detail img { object-fit: cover; object-position: 63% 45%; transform: scale(1.8); transform-origin: 64% 42%; }
+/* The receipt and the ledger are the Colours row's two cards (brand-case.css section 5 lays them out
+   and rounds them, under the reel, decision 8). */
 .desk-receipt { min-width: 0; padding: clamp(20px,2.6vw,38px); border: 1px solid var(--field); }
-.desk-receipt h3 { margin-top: 26px; font: 400 clamp(34px,3.8vw,56px)/1.1 var(--f-display); }
+/* "Booking A17"'s size, on the row: the ledger's name stands on that heading's Newsreader tail
+   (brand-case.css section 5), so the two read it from one place. */
+.colour-row { --receipt-title: clamp(34px,3.8vw,56px); }
+.desk-receipt h3 { margin-top: 26px; font: 400 var(--receipt-title)/1.1 var(--f-display); }
 .receipt-route { margin-top: var(--title-copy-space); font: 400 15px/1.4 var(--f-sans); color: var(--ink-2); }
 .receipt-history { margin-top: 24px; padding: 0; list-style: none; }
 .receipt-history li { display: grid; grid-template-columns: 9px 1fr auto; align-items: baseline; gap: 12px; padding-block: 12px; border-top: 1px solid var(--line); font: 400 15px/1.4 var(--f-sans); }
@@ -427,22 +414,16 @@
 .receipt-history li:last-child::before { background: var(--amber); border-color: var(--amber); }
 .receipt-history strong { font-weight: 500; }
 .receipt-history span { color: var(--ink-2); }
-.retained-entry { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding: 14px clamp(20px,2.6vw,38px) 16px; background: var(--paper); color: var(--ink); font: 400 14px/1.4 var(--f-sans); }
-.retained-entry strong { display: block; font-weight: 500; font-size: 16px; }
-.retained-entry > span { flex: none; }
-@media (width > 760px) {
-  .colour-notes > :first-child { padding-inline-end: calc(var(--gut) / 2); }
-}
+.retained-entry { background: var(--paper); color: var(--ink); }
 .colour-follow { margin-top: 16px; }
 .colour-chapter .source-link, .booking-chapter .source-link { color: var(--night-ink); }
 .booking-chapter { padding-top: var(--s-section-half); }
 .booking-chapter h2 { margin-bottom: var(--s-head); }
 .booking-chapter .source-link { margin-top: 12px; }
 .booking-chapter .play-booking:is(:hover,:focus-visible) .play-glyph { color: var(--night); }
-.booking-chapter .booking-spread { border: 1px solid var(--night-line); }
+/* The spread's hairline gave way to the rounded frame round the booking (brand-case.css section 8). */
 .booking-chapter .carrier-copy { padding: clamp(22px,2.45vw,36px); }
-.type-notes { grid-column: 1 / -1; }
-.type-edition .terms-body { padding: clamp(20px,2.4vw,36px); background: var(--surface); }
+.type-edition .terms-body { padding: clamp(20px,2.4vw,36px); } /* its paper and corners: brand-case.css section 6 */
 .type-edition .terms-body > .print-head { min-height: 0; padding-block: 0 13px; }
 .terms-signature { display: inline-flex; align-items: center; padding: 10px 12px; }
 .terms-word { width: 96px; height: auto; }
@@ -462,13 +443,12 @@
 .invoice-check tbody th { color: var(--ink-2); }
 .invoice-check tbody tr:first-child td { font-weight: 500; }
 .type-edition .sans-caption h3 { font-family: var(--f-sans); font-size: clamp(22px,1.9vw,28px); letter-spacing: -.02em; }
-.marks-chapter { padding-bottom: 0; }
+/* Marks keeps the visual chapters' 112 / 56 below as well: one full interval to Booking (brand-case.css
+   section 11). */
 .marks-spread { display: grid; grid-template-columns: var(--spread-columns); column-gap: var(--spread-gap); }
 .marks-spread > figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
-.post-pair {
-  display: grid; grid-template-columns: var(--spread-columns); align-content: center;
-  padding: clamp(20px,2.4vw,36px) 0; border-block: 1px solid var(--night-field);
-}
+/* The post card's padding, ground and corners: brand-case.css section 7. */
+.post-pair { display: grid; grid-template-columns: var(--spread-columns); align-content: center; }
 .post-study { min-width: 0; display: grid; justify-items: center; padding-inline: clamp(8px,1.4vw,20px); }
 .post-study + .post-study { border-left: 1px solid var(--night-line); }
 .post-drawing {
@@ -483,7 +463,6 @@
 .post-cities .sw { grid-area: 3 / 1; }
 .post-cities .se { grid-area: 3 / 2; text-align: right; }
 .post-study h3 { margin-top: 21px; font: 400 clamp(23px,2vw,31px)/1.15 var(--f-deck); }
-.post-proof figcaption, .volume-proof figcaption { padding-top: 18px; }
 .post-proof .source-link { color: var(--night-ink-2); }
 .volume-sheet { min-width: 0; background: var(--paper); border: 1px solid var(--night-field); }
 .volume-sheet .print-head { padding: 14px clamp(18px,2vw,30px); background: var(--night); color: var(--night-ink); }
@@ -502,18 +481,16 @@
 .volume-proof figcaption { max-width: 50ch; font: 400 16px/1.5 var(--f-sans); color: var(--night-ink-2); }
 .wool-specimen { min-width: 0; }
 .wool-specimen figcaption { color: var(--night-ink-2); }
-.meeting-chapter {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) min(768px, calc((100% - var(--spread-gap)) * .6667));
-  gap: var(--spread-gap);
-  padding-block-start: var(--s-section-half);
-}
-.meeting-copy { padding-block-start: clamp(0px, 2vw, 32px); }
-.meeting-copy h2 { max-width: 12ch; padding-block-end: var(--newsreader-tail); }
-.meeting-copy .lead { max-width: 28ch; margin-block-start: var(--title-copy-space); }
-.meeting-visual { position: relative; }
-.meeting-chapter .meeting-photo { aspect-ratio: 3 / 2; background: var(--surface); }
-.meeting-chapter figcaption { margin-block-start: 14px; color: var(--ink-2); font-size: 14px; }
+/* The yearly meeting's layout and its aperture: brand-case.css section 10. */
+/* The beats: the live page's chapter movements (8833059), back in every chapter in place of the card
+   tip-up (owner, 10 Dec 2026: "i liked more the old version with animations"; design-review: "Keep
+   the live page's chapter movements on Brand"). A heading rises 10 px on the house ease and opens from
+   its foot, its lead follows one stagger later, an example settles 10 px and a caption 5 px, each from
+   part ink. brand-arrival.ts adds .brand-arrived as a beat's top comes within 8 % of a screen of the
+   fold, once, and takes it off when the beat has settled; the HTML is the finished state, so links,
+   fast scrolls, focus, reduced motion, forced colours and no JavaScript show it at once. Reading
+   order comes from the page: an example arrives before the caption under it, and on desktop the
+   second of a side-by-side pair (data-brand-follow) waits one stagger. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .brand-arrived[data-brand-beat="intro"] > h2,
   .brand-arrived[data-brand-beat="heading"] {
@@ -528,24 +505,21 @@
   .brand-arrived[data-brand-beat="note"] {
     animation: folio-note var(--d3) var(--ease) var(--brand-delay, 0ms) backwards;
   }
-  .brand-arrived[data-brand-beat="image"] {
-    --aperture-edge: 12%;
-    animation: open-aperture var(--d4) var(--ease) backwards;
-  }
-  .form-proof.brand-arrived .impression-arrow {
+  /* Logo: the arrow from the loose initial to the k-square draws left to right once card 1 has begun
+     to settle (draw-impression, the live page's). */
+  #identity .brand-arrived .impression-arrow {
     animation: draw-impression var(--d3) var(--ease) var(--stagger) backwards;
   }
-  .colour-records.brand-arrived .receipt-history li:last-child::before {
-    animation: receipt-lamp var(--d3) var(--ease-light) var(--d2) backwards;
+  /* Colours: the receipt's amber point lights once the receipt stands, 480 ms into its settle (on the
+     house ease it is then within 7 % of its place and ink), over the next 480 ms. At rest, and at the
+     top of the page, it is amber: a waiting receipt never touches it. */
+  .desk-receipt.brand-arrived .receipt-history li:last-child::before {
+    animation: receipt-lamp var(--d3) var(--ease-light) calc(var(--brand-delay, 0ms) + var(--d3)) backwards;
   }
   .post-registration path { --post-x: -4px; --post-y: -4px; }
   .post-registration path:nth-child(even) { --post-x: 4px; }
   .post-registration path:nth-child(n+3) { --post-y: 4px; }
   .brand-arrived .post-registration path { animation: register-post var(--d3) var(--ease); }
-  .meeting-visual.brand-arrived {
-    --aperture-edge: 16%;
-    animation: open-aperture var(--d4) var(--ease) var(--stagger) backwards;
-  }
   @keyframes folio-heading {
     from { opacity: .14; clip-path: inset(-12px -12px 24%); translate: 0 10px; }
     to { opacity: 1; clip-path: inset(-12px); translate: 0 0; }
@@ -570,17 +544,9 @@
     from { translate: var(--post-x) var(--post-y); }
     to { translate: 0 0; }
   }
-  @keyframes open-aperture {
-    from { opacity: .72; clip-path: inset(var(--aperture-edge) 0 0); }
-    to { opacity: 1; clip-path: inset(0); }
-  }
 }
 @media (min-width: 761px) {
   [data-brand-follow] { --brand-delay: var(--stagger); }
-}
-@media (max-width: 760px) {
-  .meeting-chapter { grid-template-columns: 1fr; gap: 24px; }
-  .meeting-copy { padding-block-start: 0; }
 }
 .case-outcome { align-items: baseline; padding-block: var(--s-section-half) clamp(44px,6.6vw,96px); }
 .brief-opening { font: 400 clamp(23px,2.15vw,31px)/1.28 var(--f-deck); letter-spacing: -.013em; text-wrap: pretty; }
@@ -610,7 +576,7 @@
 
 /* Text boxes end at the baseline. Give low letters their depth before
    measuring the shared heading-to-paragraph space. */
-.logo-reasons .design-caption h3, .colour-notes .design-caption h3,
+#identity .design-caption h3, .colour-card > .design-caption h3,
 .desk-receipt h3, .terms-body h3, .ledger-slip h3, .history .chapter-copy h2,
 #type-title, .reference-section > h3, .master:first-child .spec-title h3,
 .motion-samples figure:last-child h3 { padding-block-end: var(--newsreader-tail); }
@@ -623,38 +589,28 @@
   .type-reference-row { grid-template-columns: minmax(0,1fr); row-gap: 28px; }
   .section-head h2, .case-outcome > h2 { padding-block-end: var(--newsreader-tail); }
   #colour-title { padding-block-end: 0; }
-  .logo-reasons, .type-edition, .type-notes { grid-template-columns: 1fr; }
-  .logo-reasons { row-gap: 36px; }
-  .form-proof { display: block; }
-  .type-edition .portal-specimen { margin-top: 16px; }
-  .initial-plate, .voice-plate { min-height: clamp(180px,45vw,255px); }
-  .initial-print { width: min(100%,clamp(84px,24vw,144px)); }
-  .impression-arrow { margin-top: clamp(34px,11vw,67px); }
-  .member-voice { font-size: clamp(29px,7.3vw,43px); }
+  /* One column: each document, then its own caption (QA owner-rule pass, 9 Dec 2026), and the
+     block interval before the next document, more than the caption's 18 px so each caption reads
+     with the document above it. */
+  .type-edition, .type-doc { display: block; }
+  .type-doc + .type-doc { margin-top: var(--s-block); }
   .logo-example-link { margin-top: 14px; }
   .member-desk { padding: 20px 14px; }
   .member-desk .letter-photo { height: auto; }
   .member-note { width: min(100%, 320px); }
   .design-caption { padding-top: 18px; }
-  .colour-evidence, .colour-notes { grid-template-columns: 1fr; }
-  .colour-notes { gap: 2px; }
-  .quay-detail { min-height: 0; height: clamp(113px,34vw,195px); }
-  .quay-detail img { object-position: 63% 43%; }
   .desk-receipt { padding: 18px; }
   .desk-receipt h3 { margin-top: 20px; }
-  .retained-entry { padding: 12px 18px; }
   .receipt-history { margin-top: 20px; }
   .receipt-history li { grid-template-columns: 8px minmax(0,1fr) minmax(0,1fr); gap: 9px; font-size: 14px; }
   .booking-chapter .carrier-copy { padding: 18px var(--m); }
   .type-edition .record-body { padding: 22px 16px; }
   .marks-spread { grid-template-columns: 1fr; }
   .marks-spread > figure { display: block; }
-  .post-pair { padding-block: 19px; }
   .post-study { padding-inline: 8px; }
   .post-drawing { --proof-size: clamp(54px,15vw,80px); row-gap: 3px; }
   .post-cities > span { font-size: 13px; }
   .post-study h3 { margin-top: 12px; font-size: 23px; }
-  .post-proof figcaption { padding-top: 0; }
   .volume-proof { margin-top: 8px; }
   .volume-body { padding: 21px 16px; }
   .booked-volume dl > div { font-size: 15px; }
@@ -668,7 +624,6 @@
   .case-reference > summary::after { grid-column: 2; grid-row: 1 / 3; }
 }
 @media (max-width:420px) {
-  .booking-chapter .booking-spread { border-inline: 0; }
   .folio-mast, .folio-name { gap: 8px; }
   .folio-mast :is(summary,nav a) { white-space: nowrap; }
 }
@@ -683,9 +638,11 @@
 @media (width < 347px) { #typefaces-title { padding-block-end: 0; } }
 @media (width < 341px) { #colours-title { padding-block-end: 0; } }
 @media (forced-colors:active) {
-  .post-pair, .post-study + .post-study, .volume-sheet { border-color: CanvasText; }
-  .case-fold, .initial-plate, .voice-plate, .cover-entries > div { border: 1px solid CanvasText; }
+  .post-study + .post-study, .volume-sheet { border-color: CanvasText; } /* the post card: brand-case.css */
+  .case-fold, .cover-entries > div { border: 1px solid CanvasText; } /* the Logo plates: .card-face, brand-case.css */
   .case-fold > summary::after { border-color: ButtonText; }
   .receipt-history li::before { border: 1px solid CanvasText; }
-  .receipt-history li:last-child::before { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }
+  /* The lit point takes Highlight, as the home page's lamps and lit posts do (DESIGN.md,
+     Accessibility: "the lamp and lit posts Highlight"), so it still reads as lit, not as a filled rule. */
+  .receipt-history li:last-child::before { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
 }

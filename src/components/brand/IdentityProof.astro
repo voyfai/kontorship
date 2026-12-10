@@ -2,13 +2,11 @@
 import { site } from '../../data/site';
 import Mark from '../Mark.astro';
 import Wordmark from '../Wordmark.astro';
-import PictureSlot from '../PictureSlot.astro';
-import { pictures } from '../../data/pictures';
+import MemberLetter from './MemberLetter.astro';
 import { wordmarkOutline, wordmarkFrame } from '../../data/wordmark';
 
 const copy = site.brand.identity;
 const color = site.brand.colour;
-const letter = site.brand.letter;
 // The k-only master bounds were measured with SVGGraphicsElement.getBBox.
 // Position its optical guides in the square master's 1,600-unit coordinates.
 const opening = { x: 392.12, y: 264.04, width: 816.72, height: 1072.96 };
@@ -67,6 +65,8 @@ const wordFrame = {
       </figcaption>
     </figure>
   </div>
+  {/* The member letter stands beside these rules (decision 7, owner 9 Dec 2026: it stays in Design
+       reference, and the Logo row has two cards). */}
   <div class="handling">
     <div class="handling-rules" data-brand-beat="proof">
       <div><h3>{copy.actual}</h3>
@@ -82,24 +82,7 @@ const wordFrame = {
         </dl>
       </div>
     </div>
-    <figure class="member-example" id="letter" aria-label={letter.specimen} data-brand-beat="proof" data-brand-follow>
-      <div class="member-desk">
-        <PictureSlot
-          class="letter-photo"
-          src={pictures.letter}
-          sizes="(max-width: 760px) max(288px, 100vw - 48px), min(582px, 50vw)"
-          widths={[480,640,896,1024,1280,1600,2048,2400]}
-          alt=""
-        />
-        <div class="member-note">
-          <div class="note-edition">{letter.specimen}</div>
-          <p class="note-sender">{letter.sender}</p>
-          <p class="note-subject">{letter.subject}</p><p class="note-body">{letter.body}</p>
-          <div class="letter-seal"><Mark/><span>{letter.attribution} {site.name}</span></div>
-        </div>
-      </div>
-      <figcaption><a class="source-link folio-link" href="#identity">{letter.back}<span aria-hidden="true">↑</span></a></figcaption>
-    </figure>
+    <MemberLetter/>
   </div>
 </section>
 <section class="reference-section" id="colour" aria-labelledby="colour-title">

@@ -7,15 +7,16 @@
    (.shots/collins-study/findings). Identity stays Kontorship's: grid, type scale, palette. */
 
 body {
-  --r-card: 16px;       /* Collins: cards, media, panels */
+  --r-card: 16px;       /* Collins: cards, media, panels and frames */
   --r-sheet: 24px;      /* Collins: the sheet's top corners and the page behind it */
   --r-phone-card: 28px; /* Collins: the phone card, 16 + its 12 px padding */
+  --r-pill: 999px;      /* Collins: pills are fully round */
   --ease-expo: cubic-bezier(.19, 1, .22, 1);
   --ease-sheet: cubic-bezier(.5, .3, 0, 1);
   --ease-mast: cubic-bezier(.215, .61, .355, 1);
 }
-/* The proof's square-corner variant, for the owner's choice on the page: /brand/?corners=square */
-body[data-corners='square'] { --r-card: 0px; --r-sheet: 0px; --r-phone-card: 0px; }
+/* Brand keeps these rounded corners; the home page's pictures stay square (decision 10, owner
+   9 Dec 2026: "yes"). The square preview, ?corners=square, is retired with its checks. */
 
 /* ---- 1. Case head: the page's label in columns 1 to 4, the title and its deck from column 5 ---- */
 .cover-head {
@@ -145,6 +146,653 @@ body[data-corners='square'] { --r-card: 0px; --r-sheet: 0px; --r-phone-card: 0px
   }
 }
 
+/* ---- Card rows (Collins' shelf): the Logo chapter's two cards. The contract (Proof B rulings,
+   9 Dec 2026, less the tip-up):
+   - Each card is a figure whose first child is its .card-face, the card's own ground; the figure
+     holds the face and its caption.
+   - .card-row--scroll opts a row into the sideways phone scroller, for phones only (760 px and
+     below). CardRow.astro puts role="group", aria-labelledby the chapter heading and tabindex="0"
+     on it (a group, not a region: the chapter section is already the region of that name), and
+     card-rows.ts removes the stop while the row does not scroll: Chrome 130 and later focus a
+     scroller by themselves, Safari does not, so without the stop a Safari keyboard reader cannot
+     reach card 2 (axe scrollable-region-focusable). The card width near 760 belongs to its
+     chapter, where this cap leaves card 2 showing 303 px.
+   The cards no longer tip up. Collins' shelf turned each face up from rotateX(50deg) about its foot;
+   the owner preferred the live page's movements (owner, 10 Dec 2026: "i liked more the old version
+   with animations"), so each figure is a beat now and settles 10 px in reading order, the second one
+   stagger behind on desktop (brand.css, the beats; brand.astro). The tip's keyframes, its per-card
+   delay, the row's perspective and the row's own observer are gone with it. No card opens anything
+   in Proof B, so none tilts, lifts or presses. */
+/* No card row is a guide for Chrome's scroll anchoring. Chrome puts a reload back by the element it
+   anchored on, and a row's captions are a poor one: reloading with the Logo row's first caption at
+   the top of a 1440 screen (y 2000, the reel half-way through its drift) landed at 1993, then 1247,
+   then 1135 on three reloads in a row, though nothing in the row moved; with the rows excluded
+   Chrome anchors on the next chapter's head and lands on 2000 every time, from y 1400 to 2800
+   (colours fix probes, 9 Dec 2026; owner, design-review: "check that the page comes back where the
+   reader was, also after several reloads in a row"). WebKit does no anchoring and was exact before.
+   A card part-way through its settle is no guide either (the cover's 112 px, owner 2026-12-08: "the
+   header is cut"). */
+:is(.card-row, .colour-row) { overflow-anchor: none; }
+/* The sideways phone row, for the rows that ask for it. The cards rest on the 24 px margin the lead
+   and the captions use, with start snap, and the next card shows 24 px at the right edge (owner,
+   design-review: "On phones, check that the stacked text and artwork start at the same margin").
+   The row reaches the screen's edges so the cards can pass under them. Native scrolling and keys
+   only: no mouse drag on card rows (Proof B rulings). The 8 px above and below keep a keyboard
+   ring off the cards and are given back by the margins. Screens only, so print lays the row flat;
+   the row is never a subgrid item (the container breaks subgrid). */
+@media screen and (max-width: 760px) {
+  .card-row--scroll {
+    --card-w: min(400px, 100cqi - var(--gut));
+    container-type: inline-size;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--m);
+    margin: -8px calc(-1 * var(--m)); padding: 8px var(--m);
+  }
+  .card-row--scroll > .card-track {
+    display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--card-w);
+    column-gap: var(--gut); width: max-content;
+  }
+  .card-row--scroll :has(> .card-face) { scroll-snap-align: start; }
+  .card-row--scroll:focus-visible { outline-offset: -5px; }
+}
+/* Touch screens hide the bar, as the strip does; a mouse in a narrow window keeps a thin one, since
+   nothing drags the row. A classic bar (Windows, or a Mac set to always show scrollbars) sits under
+   the 8 px padding and adds its own thickness to the row, which the margins do not give back; not
+   yet measured, as Playwright only draws overlay bars (foundation review, 9 Dec 2026). */
+@media screen and (max-width: 760px) and (hover: none) {
+  .card-row--scroll { scrollbar-width: none; }
+  .card-row--scroll::-webkit-scrollbar { display: none; }
+}
+@media screen and (max-width: 760px) and (hover: hover) {
+  .card-row--scroll { scrollbar-width: thin; }
+}
+
+/* ---- 4. Logo, #identity: the card row of two (decision 7) ----
+   Collins' program head over a card row, on our grid (plan section 4): the initial plate ("Why a k
+   in a square") and the navy voice plate ("Why lowercase"). The member letter stays in Design
+   reference beside the handling rules, reached by the link under the row (decision 7, owner 9 Dec
+   2026: "ok no then"; owner, design-review: "Keep the letter as one supporting example"). The
+   heading rises, the two cards settle in reading order and the arrow on card 1 draws, the live
+   page's movements (owner, 10 Dec 2026; brand.css, the beats).
+   - Above 760 px: two 6-column cards (582 px at 1440, 430 at 1024, 334 at 761), the heading over
+     card 1 and the lead on column 7, over card 2 (owner, design-review: "line up each introduction
+     and caption with the outside edge of its own example"). The section head's own two columns put
+     the lead there. Equal heights come from the grid and the two captions start on one line (owner:
+     "align the rendered heading baselines"). No 36:41 floor (Proof B rulings). Nothing scrolls.
+   - Phones: the shared phone row (.card-row--scroll). One card on the 24 px margin the lead uses,
+     the other showing 24 px.
+   Sizes inside the cards follow --card-w (container units of the row, whose content box is the
+   wrap at every width) and --card-pad, never the window. */
+#identity .card-row {
+  --card-w: calc((100cqi - (var(--cards, 2) - 1) * var(--gut)) / var(--cards, 2));
+  --card-pad: clamp(20px, calc(var(--card-w) * .084), 32px);
+  container-type: inline-size;
+}
+#identity .card-track {
+  display: grid; grid-template-columns: repeat(var(--cards, 2), minmax(0, 1fr)); grid-template-rows: auto auto;
+  column-gap: var(--gut);
+}
+#identity .card-track > figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; min-width: 0; margin: 0; }
+#identity .card-face { border-radius: var(--r-card); overflow: hidden; }
+/* On phones the row is the shared .card-row--scroll; the card width and the track are restated
+   here, since the desktop rules above are the more specific. */
+@media screen and (max-width: 760px) {
+  #identity .card-row { --card-w: min(400px, 100cqi - var(--gut)); }
+  #identity .card-track { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--card-w); width: max-content; }
+}
+
+/* ---- 5. Colours, #colours: the reel, then the receipt and the ledger (decision 8) ----
+   Collins' homepage reel, mid-page (plan section 5; collins-study home.md "(c) Reel", phone.md): a
+   rounded window opens from inset(0 10% 15%) to its full frame, drifts 10svh down and the picture
+   inside grows from 90 % about its top centre, on cubic-bezier(0,0,.58,1) (ease-out), over 90 % of a
+   screen of scroll: from the window's top at 90 % of the screen to the screen's top. Collins scrubs
+   over the top of its page; here the window is mid-page, so the timeline is a view timeline on the
+   reel's own box, which does not move (the window inside it does), so the scroll position alone
+   decides the frame: a jump, a chapter link or a reload mid-page lands on the right one. Longhands
+   only (see 3). The film inside is the home page's lamp film, playing once when half in view and
+   holding its lit last frame (scripts/brand/reel.ts). Decision 8: the owner chose the K11 still on
+   9 Dec 2026 and came back to this film the next day (owner, 10 Dec 2026, after seeing the K11 still:
+   "i liked more the old version with animations"), so this is the reel as first built in Proof B.
+   At rest (reduced motion, forced colours, Save-Data, a connection slower than 4g, browsers without
+   view timelines, print) the window is open, unmoved and unscaled, with no travel room below it,
+   and shows the lit still. data-reel-rest is set before the first paint (ColourReel.astro), so the
+   travel room is never drawn and then taken away (Proof B rulings, 9 Dec 2026).
+   Desktop: 12 columns at the film's own 2560:1138 (1,184 x 526 at 1440, 2.16x density from the
+   2560 px film). Phones: 9:16, the phone cut of the same film (342 x 608 at 390, 272 x 484 at 320,
+   under the 58 px mast). The corners are the 16 px card corners (decision 10).
+   The reel's own box is no scroll anchor: its window moves with the scroll, and the travel room
+   under it grows and shrinks with the screen. */
+.colour-reel { margin-block-end: var(--s-block); overflow-anchor: none; }
+.reel-window {
+  position: relative; aspect-ratio: 2560 / 1138; border-radius: var(--r-card); overflow: hidden;
+  /* The window's own fill, behind the picture until it decodes: the navy chapter's surface. The
+     chapter is not .night (its navy is painted, brand.css), so --surface here would be the paper
+     one, a pale box on navy (critic, disproved claim 3). */
+  background: var(--night-surface);
+}
+/* Two pixels of picture above the window's top: the picture grows from its top edge, which is also
+   the clip's, so a subpixel seam would show the fill against the pale sky (owner, design-review:
+   "let its melt reach two pixels further than the stills, film and grain it covers"). */
+.reel-window > .pic { position: absolute; inset: -2px 0 0; transform-origin: 50% 0; }
+/* At rest the lit still is simply there. base.css gives .pic .lit the home page's 2,400 ms light-up
+   and shortens it only for reduced motion, so forced colours, Save-Data and slow connections watched
+   the dusk harbour brighten for over two seconds after a jump (contract review, 9 Dec 2026),
+   against the rest state's rule: "decided before the first paint so nothing moves" (DESIGN.md,
+   Colours reel and row). A preference that changes on the open page gets the same, by its media
+   query, since data-reel-rest is never set late (reel.ts). Brand-only: base.css is the home page's. */
+.colour-reel[data-reel-rest] .pic .lit { transition: none; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .colour-reel .pic .lit { transition: none; }
+}
+@keyframes reel-open {
+  from { clip-path: inset(0 10% 15% round var(--r-card)); translate: 0 0; }
+  to { clip-path: inset(0 round var(--r-card)); translate: 0 10svh; }
+}
+@keyframes reel-film { from { scale: .9; } to { scale: 1; } }
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    /* Room for the 10svh drift below the window (Collins: margin-bottom 10vh + 5rem). */
+    .colour-reel:not([data-reel-rest]) { view-timeline-name: --reel; padding-block-end: 10svh; }
+    .colour-reel:not([data-reel-rest]) .reel-window {
+      animation-name: reel-open;
+      animation-duration: auto;
+      animation-timing-function: ease-out;
+      animation-fill-mode: both;
+      animation-timeline: --reel;
+      animation-range-start: cover 10vh;
+      animation-range-end: cover 100vh;
+    }
+    .colour-reel:not([data-reel-rest]) .reel-window > .pic {
+      animation-name: reel-film;
+      animation-duration: auto;
+      animation-timing-function: ease-out;
+      animation-fill-mode: both;
+      animation-timeline: --reel;
+      animation-range-start: cover 10vh;
+      animation-range-end: cover 100vh;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .reel-window { aspect-ratio: 9 / 16; }
+}
+/* The receipt and the ledger: two 6-column cards, each a .card-face in its own figure, as the Logo
+   row's (the card-row contract above, without its scroller). Their rows line up through a
+   subgrid, as the cover's two copies do, so the print heads share a line and "Your forwarding
+   company" shares the first baseline of "Booking A17" (owner, design-review: "Where entries sit side
+   by side, align the rendered heading baselines"; Proof B rulings). The grid gives them one height.
+   The ledger's name takes the cover's account-name style, its role in the strip's records.
+   Each card is a figure holding its face and its own caption (brand.astro), so the reading order is
+   receipt, caption, ledger, caption on a phone and to a screen reader (QA owner-rule pass, 9 Dec
+   2026). The figure is a subgrid of the row's five rows: the face takes the four card rows as its
+   own subgrid, as before, and the caption the fifth, so the two captions still share one first
+   line under the cards, where the one figcaption under the row had put them. */
+.colour-row {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto) auto;
+  column-gap: var(--gut);
+}
+.colour-card { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; row-gap: 0; min-width: 0; }
+.colour-card > .card-face { grid-row: 1 / 5; display: grid; grid-template-rows: subgrid; row-gap: 0; border-radius: var(--r-card); }
+.colour-card > figcaption { grid-row: 5; }
+/* The paper card's edge matches the receipt's 1 px border, so both content boxes share one inset. */
+.colour-row .retained-entry { padding: clamp(20px, 2.6vw, 38px); border: 1px solid var(--paper); }
+.retained-entry strong { grid-row: 2; font: 500 clamp(20px, 2vw, 29px) / 1.16 var(--f-sans); letter-spacing: -.025em; }
+/* The shared baseline, built rather than asked for: WebKit does not share a first baseline across
+   two sibling subgrids (align-self: baseline left the name 35 px high at 1440; colours probe, 9 Dec
+   2026), so both names stand on the foot of row 2. "Booking A17" is trimmed to cap and baseline
+   (base.css) and sets the row, its foot the baseline plus the Newsreader tail (.24em of its size,
+   brand.css). The ledger's name is trimmed the same way and lifted by that tail. Firefox has no
+   text-box: the same trim as negative margins, from Switzer's metrics at line height 1.16 (base.css:
+   ascent .98, descent .25, cap .68; top .265em, bottom .215em). Two columns only: stacked on phones,
+   the name follows the ledger's print head as the cover's account name does. */
+@media (min-width: 761px) {
+  .colour-row .retained-entry strong {
+    --h3-tail: calc(.24 * var(--receipt-title)); /* --newsreader-tail (.24em) of the receipt's h3 */
+    align-self: end; text-box: trim-both cap alphabetic; margin-block-end: var(--h3-tail);
+  }
+  @supports not (text-box: trim-both cap alphabetic) {
+    .colour-row .retained-entry strong { margin-block: -.265em calc(var(--h3-tail) - .215em); }
+  }
+}
+/* The ledger's ruled line, in row 4 with the receipt's history: the same 24 px above the rule, the
+   same 12 px under it and the same 15 px sans, so the two rules sit level and the rows read across
+   (owner, design-review: "In rows with separate columns, align each role to its column"). The name
+   alone left 172 of the card's 313 px as bare paper at 1440 (55 %; colours review, 9 Dec 2026). */
+.ledger-lines { grid-row: 4; align-self: start; margin: 24px 0 0; }
+.ledger-lines > div {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px;
+  padding-top: 12px; border-top: 1px solid var(--line); font: 400 15px / 1.4 var(--f-sans);
+}
+.ledger-lines dt { font-weight: 500; }
+.ledger-lines dd { margin: 0; color: var(--ink-2); }
+/* The two faces and their captions are the live page's beats (brand.astro; brand.css, the beats):
+   the receipt settles, then the ledger one stagger behind on desktop, and each caption as it comes
+   into view under its card, so no caption reads under an empty card. The receipt's lamp lights once
+   it stands (brand.css). */
+/* Phones stack the two cards, the receipt over the ledger (Proof B rulings: "Colours stacks"), each
+   followed by its own caption (QA owner-rule pass, 9 Dec 2026: both captions after both cards left
+   the receipt's 18 px from its caption and 300 px from the ledger's). The block interval, 32 px,
+   stands between the receipt's caption and the ledger, as between the Type panel's documents
+   (brand.css), more than the caption's own 18 px, so each caption reads with the card above it. The
+   cards were 12 px apart when they touched. */
+@media (max-width: 760px) {
+  .colour-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: var(--s-block); }
+  .colour-card, .colour-card > .card-face { grid-row: auto; display: block; }
+  .colour-row .retained-entry { padding: 18px; }
+  .retained-entry strong { display: block; margin-top: 14px; font-size: clamp(17px, 3.9vw, 22px); line-height: 1.14; }
+  /* The receipt's phone history: 20 px above, 14 px type, the two columns halved. */
+  .ledger-lines { margin-top: 20px; }
+  .ledger-lines > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; font-size: 14px; }
+}
+
+/* ---- 6. Type, #typefaces: the panel ----
+   Collins' feature panel (program.md "Feature panels"; plan section 6), on our grid. The heading and
+   lead stand on the chapter's paper above it, as on every chapter (owner, design-review: "Set each
+   chapter heading directly on its chapter's ground ... no band of a second tone behind the
+   heading"; Proof B rulings, 9 Dec 2026). The panel is one rounded --surface ground holding the
+   carrier terms sheet and the member portal on its invoice tab, six columns each, with their two
+   captions as the panel's title-and-text pairs under their own documents.
+   - It reaches half the page margin past the wrap on each side (64 px at 1440, 36 at 1024, 12 on
+     phones), so the documents keep their natural six columns (582 px at 1440, the terms sheet's own
+     width) and every text edge stays on the page grid: the title on the terms sheet's edge, the lead
+     and the second caption on the portal's, the fold at column 7 (owner, design-review: "line up
+     each introduction and caption with the outside edge of its own example ... including the centre
+     fold of adjoining documents"). Collins insets its panel content to column 2 of its 10; on ours
+     that dropped the documents to five columns and ran "One full container" into its twin.
+     WAITS ON THE OWNER (critic, contradiction 6): the panel's own outer edge is then the one object
+     edge on Brand off the wrap (64 / 1376 at 1440 against the reel's and every card's 128 / 1312; x 12
+     on phones against the cards' 24), against "Align copy and images to the chapter grid". If the
+     owner refuses it, the switch is here alone: `margin-inline: 0` puts the panel on the wrap, and
+     the documents then need either `padding-inline: 0` (paper flush with the panel's sides) or a
+     five-column layout, since --panel-x of padding takes them below six columns.
+   - Inside, 56 px above and below (28 on phones), half Collins' 112 (Proof B rulings: "not 112").
+     The chapter's own 112 / 56 of paper is untouched, so the heading stays one chapter interval below
+     the Colours chapter's last content (224 / 112, split evenly at the navy-to-paper edge), and the
+     panel, an object on the paper like a photograph, is this chapter's lowest content: one interval
+     again from its foot to the Marks heading (owner, design-review: "Measure from the lowest content
+     edge, including photographs, to the next chapter's first content").
+   - On the panel the documents are paper, the stock they are printed on, with the card corners: a
+     surface sheet on a surface panel had no edge. The portal's 1 px field border turns transparent:
+     on paper against the panel it drew a rule round an object (owner: "Reserve rules for internal
+     structures"), and its navy head already marks its top. It keeps its pixel (see below) and comes
+     back as CanvasText in forced colours. It clips to its corners so the head follows them; the
+     tabs' 2 px focus ring sits 18 px or more inside that clip.
+   - The panel's ground never moves, hovers or presses. On it the terms sheet and the portal settle
+     in reading order, each caption after its document, as on the live page (owner, 10 Dec 2026: "i
+     liked more the old version with animations"; brand.css, the beats). The tabs keep their own
+     underline. Phones stack each document over its own caption, 32 px from one caption to
+     the next document (brand.css; QA owner-rule pass, 9 Dec 2026), the panel 12 px past the
+     24 px margin, so everything inside still starts on that margin. Its side padding there (12) is
+     under half its top and bottom (28): that goes with the bleed above, for the owner to see at 390
+     and 320 with it. ---- */
+.case-panel {
+  --panel-x: calc(var(--m) / 2);
+  --panel-y: calc(var(--s-section-half) / 2); /* 56, or 28 at 760 px and below */
+  margin-inline: calc(-1 * var(--panel-x));
+  padding: var(--panel-y) var(--panel-x);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.type-panel :is(.terms-body, .portal-specimen) { background: var(--paper); border-radius: var(--r-card); }
+/* Transparent, not removed: the paper runs under it and the record keeps today's inner width, so the
+   invoice wraps where it did (without the pixel, "One full container" broke in one column only at
+   1024). */
+.type-panel .portal-specimen { border-color: transparent; overflow: hidden; }
+
+/* ---- 7. Marks, #marks: the two-up row ----
+   Two 6-column cards on the navy chapter (plan section 7): the four posts with their cities beside
+   the single member post, on the night surface (--surface inside .night), and the Booked volume
+   extract on paper. They share one height through the spread's subgrid, and their captions share a
+   first baseline 42 px below the cards (owner, design-review: "In rows with separate columns ...
+   check the first baselines together"): the volume caption's 16 / 1.5 line starts 24 px down, the
+   design-caption spacing, and the source link's 14 px line, centred in its 44 px box, sits 4 px
+   lower in it, so its box starts 20 px down. No tip-up. The live page's movements (owner, 10 Dec
+   2026: "i liked more the old version with animations"): the heading rises, the trading-post settle
+   steps the four contours 4 px into register once (brand.css; owner, design-review: "Let the
+   enlarged trading-post marks ... settle once"), and the volume card settles one stagger behind.
+   The volume card keeps its 1 px --night-field edge (brand.css), unlike Collins' borderless cards:
+   without it the navy print head runs into the navy ground and the rounded corners show a thin pale
+   fringe of the paper at 2x (type-marks spec, d-volcorner-1440). It clips to its corners so the head
+   follows them. ---- */
+.marks-spread .post-pair { padding: clamp(20px, 2.4vw, 36px); border-radius: var(--r-card); background: var(--surface); }
+.volume-sheet { border-radius: var(--r-card); overflow: hidden; }
+.volume-proof figcaption { padding-top: 24px; }
+.post-proof figcaption { padding-top: 20px; }
+@media (max-width: 760px) {
+  /* 4 px, the most the 320 card allows: the studies keep their own 8 px, and "Novgorod" (57.6 px at
+     13 px) still fits its half of the drawing there, so it ends 8 px short of the divider. At 9 px it
+     overran its column and came 5.9 px from the divider (type-marks fix, 9 Dec 2026). The cost is
+     deliberate: "Bergen" starts at x 36, 5 px left of the stacked volume card's title and rows (41). */
+  .marks-spread .post-pair { padding: 19px 4px; }
+  /* The source link's 44 px box gives its own air under the post card. */
+  .post-proof figcaption { padding-top: 0; }
+  .volume-proof figcaption { padding-top: 18px; }
+}
+
+/* ---- 8. Booking, #membership: the frame ----
+   Collins' full-width card frame (plan section 8), without its sheet: the booking proof, unchanged,
+   mounted on one rounded night-surface ground across the 12 columns (1,184 px at 1440, on the wrap
+   like the reel and every card). Nothing about the booking changes: the container moves only when
+   "Pool this booking" is pressed, along its one curve, the receipt and the lamp light on landing, a
+   second press reverses, and the customer ledger never moves (owner, design-review: "Keep a member's
+   customer record visible while its booking joins the carrier volume"; the frame never clips it).
+   - The heading stays outside, on the chapter's navy (owner, design-review: "Set each chapter heading
+     directly on its chapter's ground"; Proof B rulings, 9 Dec 2026: "Panels and frames hold the
+     documents only"), as the Type heading stands above its panel. It keeps its --s-head to the frame.
+   - One gutter of mount round the spread (20 px), 10 px from 421 to 1023 px, where the member copy
+     and the phone stack need the width. No border: the frame is the Marks post card's ground (the night surface on
+     navy) and, like it, an object on the chapter, not a rule round one (owner: "Reserve rules for
+     internal structures"). The spread's own hairline is gone (brand.css): the mount is its edge.
+   - On desktop the caption row (the control, the receipt and the lane) sits on the mount under both
+     copies, so its own navy is dropped there: night-mute on the night surface is 5.0:1, the
+     control's ink 11.2:1 and the glyph's night-field ring 3.7:1 (9 Dec probe). In the phone stack it sits between the carrier copy and the ledger and
+     keeps its navy, so the carrier half and its control still read as one navy copy.
+   - Below 421 px the frame dissolves (Proof B rulings, 9 Dec 2026), so the drawing keeps today's
+     full width: the proof still runs from screen edge to screen edge (brand.css, 420 px).
+   - The frame never moves: no hover, tilt or press, since it opens nothing. Inside it the carrier
+     and member halves settle as on the live page (BookingProof.astro; owner, 10 Dec 2026: "i liked
+     more the old version with animations"), and the heading above it rises. Reduced motion lands the booking at once, as before. No
+     JavaScript keeps the drawing still and the control hidden. Its corners are --r-card. Forced
+     colours draw its edge (below); print drops its ground.
+   - The join from the back link to the Name heading is now the full 224 / 112 (section 11; QA
+     owner-rule pass, 9 Dec 2026: the owner's interval rule wins over the Proof B ruling that kept
+     the older 112 px). The frame sits above the link, so it does not take part. ---- */
+.booking-frame {
+  --mount: var(--gut);
+  padding: var(--mount);
+  border-radius: var(--r-card);
+  background: var(--night-surface);
+}
+/* A link to #booking still lands on the figure (Proof B rulings), one mount lower, so the frame's
+   top edge and rounded corners clear the mast where the spread's edge did before the frame: 92 px
+   from a 82 px mast at 1440 without this (booking fix round, 9 Dec 2026). */
+.brand-folio .booking-frame > #booking { scroll-margin-top: calc(16px + var(--mount)); }
+@media (min-width: 761px) {
+  .booking-frame .proof-foot { background: none; }
+  /* The slip keeps the photograph's margin above it as well as beside it, so its paper tab (inset
+     -5px) never rides out onto the mount when the copy is as tall as the carrier half: from 761 to
+     about 830 px it reached the member copy's top edge and the tab sat 5 px out on the mount. */
+  .booking-frame .member-copy { padding-top: clamp(16px,2vw,30px); }
+}
+/* The mount narrows to 10 px below 1024 px, not only in the phone stack: from 761 to 1023 px the
+   1.94fr / 1fr split gave the member copy 13 px less than before the frame, and "Customer ledger"
+   and "Booking A17" broke (booking fix round, 9 Dec 2026). */
+@media (max-width: 1023px) {
+  .booking-frame { --mount: 10px; }
+}
+/* "Booking A17" never breaks between its words (owner: "Booking A17" beside the container wherever
+   the number appears; brand.css keeps the same rule on the Logo imprint). In the ledger's narrow
+   head, from 761 to about 900 px, the line breaks between "Member copy" and the number instead. */
+.ledger-slip .print-head { flex-wrap: wrap; row-gap: 2px; }
+.ledger-slip .print-head > span { white-space: nowrap; }
+@media (max-width: 420px) {
+  .booking-frame { --mount: 0px; border-radius: 0; background: none; }
+}
+
+/* ---- 9. Name, #history: the split block and the story sheet (decision 9) ----
+   Collins' split stories block (stories.md; plan section 9) on our grid: the copy in columns 1 to 5,
+   the printed wool in 6 to 12, the home page's own name split (DESIGN.md, The page 7). Collins'
+   42fr / 58fr is the same split.
+   - Top-aligned, not centred as Collins: the heading's cap sits on the wool stage's top edge, as on
+     the home page (DESIGN.md: "The headline cap aligns with the cloth stage"). Both boxes are
+     trimmed to the cap line, the h2 by base.css and the figure because the stage is its first box
+     (ClothStage's hint sits under the stage on desktop), so the grid row's start aligns them.
+   - The segments sit at the foot of the left column, level with the wool's caption (Proof B rulings,
+     9 Dec 2026), 32 px at least under the pill (Collins: copy to button 32). The chapter keeps its
+     112 / 56 of navy: Collins' min(940px, 100svh) block height is not copied, since a fixed screen
+     height would break the chapter interval (owner, design-review: "Separate chapters with the
+     shared vertical interval").
+   - Segments: 44 px buttons (owner, design-review: "Keep the 44 px hit area"), Collins' 5 px bar at
+     their top, its track in --field (night-field on navy, 4.23:1) and its fill in --ink, written by
+     the script as --fill, then the city's name in the 12 px .t-kontor style (the Kontore's type
+     role; the wool's own post labels are drawn at their stage's scale, 11 to 14 px). They wrap
+     rather than shrink: a name never runs under its neighbour. The four sit in their own row
+     (.story-cities), and a toggle too wide to close that row goes above it, right-aligned
+     (wrap-reverse), so the names stay on the foot, level with the caption (name fix round, 9 Dec
+     2026: at 761 px the wrapped toggle had pushed them 44 px above it). With large text the four
+     then take a second line of their own, in reading order.
+   - The wool is not a card, so it keeps its own silhouette: no radius (DESIGN.md: no rounded
+     pictures; the Brand lift is for cards and media frames).
+   - Phones stack the copy, the segments and the wool on one margin (owner, design-review: "check
+     that the stacked text and artwork start at the same margin"). ---- */
+.history { --case-ground: var(--night); }
+.history-split {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr;
+  column-gap: var(--gut); align-items: start;
+}
+.split-copy { grid-column: 1 / 6; grid-row: 1; min-width: 0; }
+.split-copy .case-pill { margin-top: 32px; }
+.split-nav {
+  --story-gap: clamp(8px, 1vw, 12px);
+  grid-column: 1 / 6; grid-row: 2; align-self: end; min-width: 0; margin-top: 32px;
+  /* wrap-reverse: the first line (the four) is the bottom one. Under it flex-start is the line's
+     foot, so a taller row with large text still stands on the foot. */
+  display: flex; flex-wrap: wrap-reverse; align-items: flex-start; column-gap: var(--story-gap);
+}
+.story-cities {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: var(--story-gap);
+}
+.history-split > .wool-specimen { grid-column: 6 / -1; grid-row: 1 / 3; }
+.story-segment {
+  /* Equal shares of the row, never narrower than the city's name. 44 px tall, its padding set so
+     the name's baseline is the wool caption's last baseline when the row stands at the foot (both
+     engines, 9 Dec probe: 4.7 px high with even padding). */
+  flex: 1 1 0; min-width: max-content; min-height: 44px;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 10px;
+  padding: 13.5px 0 3.5px; border: 0; background: none; color: var(--ink-2); text-align: start;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: color var(--d2) linear;
+}
+.story-segment[aria-current='true'], .story-segment:hover { color: var(--ink); }
+.story-bar {
+  position: relative; display: block; height: 5px; overflow: hidden;
+  border-radius: 2.5px; background: var(--field);
+  transition: scale var(--d2) var(--ease);
+}
+/* The fill: a linear clock, written per frame by stories.ts (Collins: 8 s, linear). */
+.story-bar::after {
+  content: ''; position: absolute; inset: 0; background: var(--ink);
+  transform-origin: 0 50%; transform: scaleX(var(--fill, 0));
+}
+/* Maisa's hover detail: the bar thickens from 5 to 7 px under the pointer. */
+@media (hover: hover) and (pointer: fine) { .story-segment:hover .story-bar { scale: 1 1.4; } }
+.story-name { display: block; white-space: nowrap; }
+/* The toggle (Play, Pause, Replay) closes the row; it keeps .clip-button's icon switch. Its label
+   stands on the names' baseline, not centred in its 44 px (design-review: "In rows with separate
+   columns ... check the first baselines together"; it sat 12.2 px high, name fix round, 9 Dec
+   2026), with the icon centred on the label's capitals. Set on its foot, the label's baseline is
+   still 1.9 px (Chromium) / 2 px (WebKit) over the names', and the icon's centre 3.3 / 3 px under
+   the capitals' middle (name fix probe row.mjs), so the label steps down 2 px and the icon up
+   1.2 px. The underline stays on the foot. */
+.story-toggle { flex: none; margin-inline-start: auto; align-items: flex-end; }
+.story-toggle > span { translate: 0 2px; }
+.story-toggle svg { margin-bottom: 1.2px; }
+/* The pill (Collins: 45 px, fully round, scale 1.04 on hover over 0.8 s expo while the colours invert
+   in 0.15 s, press 0.98). Solid --surface, not Collins' translucent blur: no filters in our contract
+   (plan section 2). On navy --surface is the night surface, so its ink reads 11.2:1. It wraps
+   rather than leaving the screen with large text. Shared with Proof C's close. */
+.case-pill {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 45px; max-width: 100%;
+  padding: 10px 24px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--surface); color: var(--ink);
+  font: 500 var(--t-small) / 1.25 var(--f-sans); letter-spacing: var(--tr-ui); text-align: start;
+  white-space: normal; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .8s var(--ease-expo), background-color .15s linear, color .15s linear;
+}
+.case-pill > span { text-box: trim-both cap alphabetic; }
+.case-pill:is(:hover, :focus-visible) { transform: scale(1.04); background: var(--ink); color: var(--case-ground, var(--paper)); }
+.case-pill:active { transform: scale(.98); }
+.case-pill:focus-visible { border-radius: var(--r-pill); }
+
+/* 761 to 1023 px: six columns each, as the Colours, Type and Marks spreads stand there, the wool on
+   column 7. On the 5 / 7 split the copy column is 275 to 355 px: the four names and the toggle no
+   longer fit one row from 761 to about 1000 px, and from 824 px (where the wool turns to its wide
+   face) the heading, the paragraph, the pill and two rows of segments outgrew the wool and fell up to
+   37 px below its foot, over bare navy (name step probe, 9 Dec 2026; owner, design-review: "When
+   fixed heights, centring or unequal columns leave a large empty area, rebalance the spread"). Six
+   columns keep the segments on one row and the wool, under 420 px wide, on its taller face. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .split-copy, .split-nav { grid-column: 1 / 7; }
+  .history-split > .wool-specimen { grid-column: 7 / -1; }
+}
+
+@media (max-width: 760px) {
+  .history-split { display: flex; flex-direction: column; align-items: stretch; }
+  .split-nav { align-self: stretch; margin-top: 24px; }
+  .history-split > .wool-specimen { margin-top: 16px; }
+  .history-split .cloth { width: 100%; }
+}
+
+/* The story sheet: a bottom sheet as tall as its content and at least half the screen, its top
+   corners the sheet's 24 px (Proof B rulings, 9 Dec 2026). Collins' 490 px reading column, its first
+   paragraph in the serif at --t-deck. Everything else (the rise, the page stepping back, the veil,
+   the close button and the handle) is the gallery's (above). */
+.story-sheet[open] { display: flex; flex-direction: column; justify-content: flex-end; }
+.story-sheet .sheet-panel { flex: none; height: auto; min-height: min(100%, 50svh); max-height: 100%; }
+.story-body {
+  display: grid; justify-items: start; gap: 32px;
+  padding-block: clamp(56px, 25.39px + 8.163vw, 96px);
+  padding-inline: max(24px, (100% - 490px) / 2);
+}
+.story-lead { font: 400 var(--t-deck) / var(--lh-deck) var(--f-deck); letter-spacing: var(--tr-deck); color: var(--ink); }
+.story-body .source-link { display: inline-flex; align-items: center; min-height: 24px; color: var(--ink-2); }
+@media (max-width: 760px) {
+  /* Clear of the 44 px close button in its corner. */
+  .story-body { padding-block: 72px 56px; }
+}
+/* Without JavaScript the pill opens the dialog through its invoker command, and no script sets
+   data-state: the sheet stands open, with the veil, and no movement. */
+@media (scripting: none) {
+  .brand-sheet[open] .sheet-panel { translate: none; opacity: 1; }
+  .brand-sheet[open]::backdrop { background: rgb(31 42 54 / .6); }
+}
+
+/* ---- 10. Meeting, #member-meeting: Collins' related block ----
+   Collins closes a case with a centred block of related work (plan section 10). Here it is one block
+   centred in columns 3 to 10, the heading and lead over the conference photograph (Proof B rulings,
+   9 Dec 2026).
+   - The block is centred; its text is not. The heading, lead and caption start on the photograph's
+     left edge (owner, design-review: "line up each introduction and caption with the outside edge of
+     its own example"), so a centred heading would share an axis with the photograph but no edge.
+     Centred text is the switch if the owner wants Collins' literal block: text-align and
+     margin-inline on the three, and the three edge pairs in check-brand-spacing become centres.
+   - 768 px at most, the photograph's 2x (DESIGN.md: "up to 768 CSS px"): from about 1416 px the cap
+     sits 7.3 px inside columns 3 and 10 (their span is 782.7 at 1440); at 1280 and below the block is
+     exactly the columns (704 at 1280, 580 at 1024). Phones take the 12 columns, the 24 px margins.
+   - The chapter interval: the heading leads now, trimmed to its cap (base.css), so the section's
+     112 px of paper (56 on phones) under the Name chapter's 112 of navy puts the cap one interval
+     below the wool (owner, design-review: "Split the interval evenly at each paper-to-navy or
+     navy-to-paper edge"; "Measure the chapter interval to the heading's own cap line"), as the
+     photograph's top was before. The heading stands on the chapter's own paper.
+   - The heading-to-lead gap is the k-square's (owner: "Match the visible gap between stacked Brand
+     chapter titles and their first paragraphs"): the Newsreader tail under the heading, then
+     --title-copy-space. The lead keeps the chapter-lead role and measure (.section-head .lead).
+   - Media corners (decision 10, owner 9 Dec 2026: Brand keeps its 16 px corners): the photograph
+     takes --r-card. The 16 px (32 source px) and the 16 % aperture cover no lettering or faces: the
+     plaque and the programme sit well inside them (meeting spec, inspected at 768 px).
+   - The aperture, the owner's named settle ("Let the enlarged trading-post marks, conference
+     aperture and print pieces settle once"), opens from a 16 % inset at the top over 1,120 ms,
+     120 ms after the photograph's top arrives (the house --stagger, so the risen heading is read
+     first: the heading and lead rise again, owner 10 Dec 2026, and the caption comes in after the
+     photograph, brand.css, the beats). Its inset is rounded with the card radius:
+     an inset without `round` drew square top corners while the frame opened, which then snapped
+     round at the end. brand-arrival.ts plays it once, on the 12 px observer, and every skip there
+     (a link, a fast scroll, focus, Back, reduced motion) leaves it open.
+   - Reduced motion, forced colours and no JavaScript show it open. Forced colours draw its edge (the
+     shared block below). ---- */
+.meeting-chapter {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut);
+  padding-block-start: var(--s-section-half);
+}
+.meeting-block { grid-column: 3 / 11; justify-self: center; width: min(100%, 768px); min-width: 0; }
+.meeting-block h2 { padding-block-end: var(--newsreader-tail); text-wrap: balance; }
+.meeting-block .lead { max-width: 41ch; margin-block-start: var(--title-copy-space); }
+.meeting-figure { margin-block-start: var(--s-head); } /* 64, phones 32 (Collins 48) */
+.meeting-visual { position: relative; border-radius: var(--r-card); overflow: hidden; }
+.meeting-chapter .meeting-photo { aspect-ratio: 3 / 2; border-radius: inherit; background: var(--surface); }
+.meeting-chapter figcaption { margin-block-start: 14px; color: var(--ink-2); font-size: 14px; }
+@media (max-width: 760px) {
+  .meeting-block { grid-column: 1 / -1; width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .meeting-visual:is([data-arrival-armed], .brand-arrived) { --aperture-edge: 16%; }
+  /* Armed: closed while it waits below the window, so its first drawn frame is already the
+     keyframes' start (brand-arrival.ts; QA motion pass, 9 Dec 2026: it showed open for one frame,
+     then closed, then opened). The closed state goes on the picture inside, not on the observed
+     frame: Chromium's IntersectionObserver clips a target by its own clip-path (WebKit does not), so
+     an armed frame reported its arrival only once its 16 % band had crossed the 12 px line, 82 px
+     later than WebKit at 1440 and 38 px at 390 (sheets-motion review, 9 Dec 2026). The keyframes stay
+     on the frame; the picture fills it, so the two draw the same closed state. */
+  .meeting-visual[data-arrival-armed] > .meeting-photo { opacity: .72; clip-path: inset(var(--aperture-edge) 0 0 round var(--r-card)); }
+  .meeting-visual.brand-arrived {
+    animation: open-aperture var(--d4) var(--ease) var(--stagger) backwards;
+  }
+  @keyframes open-aperture {
+    from { opacity: .72; clip-path: inset(var(--aperture-edge) 0 0 round var(--r-card)); }
+    to { opacity: 1; clip-path: inset(0 round var(--r-card)); }
+  }
+}
+
+/* ---- 11. Chapter joins ----
+   The owner's rule (design-review): "Separate chapters with the shared vertical interval and changes
+   of ground ... Measure from the lowest content edge, including photographs, to the next chapter's
+   first content. Split the interval evenly at each paper-to-navy or navy-to-paper edge." So every
+   join on Brand is one --s-sec, 224 px (112 on phones), from the lowest letter, photograph, card or
+   drawn rule of one chapter to the next chapter's heading cap (the Design reference fold's first
+   content is its top rule), whether the ground changes there or not; where it changes, each ground
+   holds half. QA owner-rule pass, 9 Dec 2026: five joins on one ground had only one half (the cover to
+   Logo, Marks to Booking, Booking to Name, the meeting to Design reference, Design reference to
+   Founding seats: 112 to 146 px at 1440), and three letters stood off their half at an edge (Logo and
+   Colours 129 / 112, Name 117 / 112). This replaces decisions.md's "keep the 112 px Booking-to-Name
+   join": the owner's rule wins.
+   - Each chapter keeps --s-section-half above its first content and below its last, and its content
+     box ends on its lowest baseline, so two halves always make the whole interval. A letter is
+     measured at its baseline, as base.css trims every heading and paragraph ("spacing is measured
+     letter to letter"); its descenders and a link's underline hang into the interval as they do
+     everywhere else on the site.
+   - What hangs below a last baseline is given back by the block it belongs to. A 44 px link centres
+     its 14 px line, so 17 px of touch box stand under its letters (17.2 in Chromium, 16.9 in WebKit):
+     22 px less Switzer's half ascent-less-descent (.355em). It becomes a block (flex, still its own
+     width) so the negative margin reaches its parent; inline, the line's strut kept 7 px of it. The
+     touch box keeps its 44 px, over the padding. The cover's contents links do the same in 40 px.
+     The two last captions trim their line below the baseline (text-box, as base.css does; the same
+     as a margin where text-box is missing). The Name block gives back its wool caption's line below
+     the baseline as a margin, not a trim: the segments' names stand on that baseline (section 9), and
+     a trim would move the foot they stand on.
+   - The limits of these give-backs: they are hand metrics for one line at the house sizes. The cover
+     contents' and the wool caption's are in fixed px, so a browser minimum font size or text zoom
+     that enlarges those lines leaves the join a few px short; a closing link that wraps keeps its
+     first line's give-back only (about 11 px short, at no width the checks use). The join then
+     drifts; nothing overlaps.
+   - Measured by scripts/check-brand-spacing.mjs ("chapter joins"), every join at every width it
+     checks, in Chromium and WebKit, with Design reference open (the fold's rules do not move when it
+     closes). ---- */
+.cover, .booking-chapter, .meeting-chapter { padding-block-end: var(--s-section-half); }
+.case-reference { margin-block-end: var(--s-section-half); }
+.logo-example-link, .colour-follow, .booking-chapter > .wrap > .folio-link { display: flex; margin-block-end: calc(.355em - 22px); }
+.cover-contents { margin-block-end: calc(.355 * 16px - 20px); }
+.volume-proof figcaption, .meeting-chapter figcaption { text-box: trim-end cap alphabetic; }
+@supports not (text-box: trim-end cap alphabetic) {
+  /* Half the leading and the descent: 16 / 1.5 and 14 / 1.6 Switzer (base.css metrics). */
+  .volume-proof figcaption { margin-block-end: -.385em; }
+  .meeting-chapter figcaption { margin-block-end: -.435em; }
+}
+/* The wool caption, 14 / 1.45: 5.3 px in Chromium, 5.0 in WebKit. */
+.history-split { margin-block-end: calc(-.368 * 14px); }
+
+/* ---- A reload comes back where the reader was. Safari puts a reload back as soon as the parsed
+   page is tall enough, before the module scripts have run; then they show what waits hidden for
+   them (the booking's Pool control, the Name row and its Pause, the films' Play), and its scroll
+   anchoring held the reader on the text it had restored to while those rows grew above. The place,
+   saved again lower, came back lower each time: 6672, 6697, 6722, 6747 at 1440, 68 and 93 px a
+   reload at 390 (QA reload pass, 9 Dec 2026; the owner: "check that the page comes back where the
+   reader was, also after several reloads in a row"). Chrome held. So nothing on Brand is an anchor
+   until the scripts have shown their controls and the page has laid out once (data-anchoring,
+   brand-arrival.ts): the restored number then means the same place in the finished page. Without
+   scripting nothing waits and anchoring is as everywhere. ---- */
+.js body:not([data-anchoring]) { overflow-anchor: none; }
+
 /* ---- The entrance (Collins case head): the cover rises 112 px as the opening's paper lifts.
    Keyed to the loader's loader-out (or to loading going, if the opening ends another way).
    Without an opening it is simply there. ---- */
@@ -159,8 +807,21 @@ body[data-corners='square'] { --r-card: 0px; --r-sheet: 0px; --r-phone-card: 0px
     transition: opacity .8s ease var(--rise-delay, 0ms), translate 1.8s var(--ease-expo) var(--rise-delay, 0ms);
   }
   /* A link to the headline scrolls to it while it waits low; the margin cancels the wait, so it
-     rises to where the link meant, below the mast. */
-  html.loading:not(.loader-out) .cover [data-rise] { opacity: 0; translate: 0 112px; transition: none; scroll-margin-top: 112px; }
+     rises to where the link meant, below the mast.
+     It waits at full ink, under the opening's paper (Loader.astro, html.loading::before: opaque and
+     over the whole window, in both engines and on the phone's sooner first screen). Held at opacity 0
+     there, the browser had nothing of it to count as drawn until the paper lifted, so the page's
+     largest paint, the headline, came at 3.6 s at 1440 and 3.7 s on a slow phone (QA pass, 9 Dec
+     2026; the owner keeps the opening on every visit). As the paper lifts, data-cover-rise puts it
+     back at opacity 0 for one style change only (brand-arrival.ts, in the class change's own
+     microtask, before any frame), so its fade starts from 0 on the same transition as before.
+     Frames from the lift, with the clocks held, match the earlier build pixel for pixel in Chromium
+     and WebKit at 1440 and 390 (reload-lcp step, 9 Dec 2026). */
+  html.loading:not(.loader-out) .cover [data-rise] { translate: 0 112px; transition: none; scroll-margin-top: 112px; }
+  body[data-cover-rise] .cover [data-rise] { opacity: 0; translate: 0 112px; transition: none; }
+  /* Landed below the cover (a chapter link, a reload further down): it stands where it is, with no
+     rise to catch at the edge of the window (brand-arrival.ts sets this as the paper lifts). */
+  body[data-cover-rest] .cover [data-rise] { transition: none; }
 }
 
 /* ---- The mast steps aside while you read down and returns on any upward scroll (Collins). Its
@@ -174,7 +835,17 @@ body[data-corners='square'] { --r-card: 0px; --r-sheet: 0px; --r-phone-card: 0px
 .brand-sheet, .gallery-zoom {
   /* 100vw: the locked page keeps a scrollbar's gutter, and the overlays cover it too. */
   position: fixed; inset: 0; width: 100vw; height: 100%; max-width: none; max-height: none;
-  margin: 0; border: 0; background: transparent; color: var(--ink); overflow: hidden;
+  margin: 0; border: 0; background: transparent; color: var(--ink);
+  /* clip, not hidden: the dialog must never scroll. showModal() focuses the close button while the
+     panel still waits below the screen (translate 100% + 40 px), and a hidden overflow is still a
+     scroll container, so the browser scrolled the dialog to show it. Chromium then let that scroll
+     shrink as the panel rose, so the two cancelled and the sheet stood at rest from the first frame;
+     WebKit held it at 814 px, so the panel rose 794 px past its rest, uncovering the page, then
+     dropped back when the rise ended (QA motion pass, 9 Dec 2026, both sheets). Proof A's gallery
+     had the same rule and the same defect. A clipped box has no scroll position to move. hidden
+     stays as the fallback for engines without clip (Safari before 16); sheets.ts puts their scroll
+     back. */
+  overflow: hidden; overflow: clip;
 }
 .brand-sheet { padding: max(20px, env(safe-area-inset-top)) 0 0; }
 .brand-sheet::backdrop { background: rgb(31 42 54 / 0); transition: background-color .45s cubic-bezier(.5, .3, 0, 1); }
@@ -358,6 +1029,9 @@ body[data-page-back='open'] {
 @media (prefers-reduced-motion: reduce) {
   body, .folio-mast, .folio-mast::before, .strip-photo, .strip-photo::before { transition: none !important; }
   .strip-photo:hover { transform: none; }
+  /* Name: no clock runs (stories.ts), and the pill and bars answer without movement. */
+  .story-bar, .story-segment, .case-pill { transition: none; }
+  .case-pill:is(:hover, :focus-visible, :active), .story-segment:hover .story-bar { transform: none; scale: none; }
   /* Overlays fade in 200 ms with no movement; the page behind stays where it is. */
   .sheet-panel { translate: none; opacity: 0; transition: opacity .2s linear; }
   .brand-sheet[data-state='open'] .sheet-panel { opacity: 1; }
@@ -368,15 +1042,40 @@ body[data-page-back='open'] {
 @media (forced-colors: active) {
   /* Not the desktop strip: its box reaches 24 px up for the hover shadow, so a border there ran
      through the caption above it. Its items carry their own. */
-  .strip-item, .gallery-item, .sheet-panel { border: 1px solid CanvasText; }
+  .strip-item, .gallery-item, .sheet-panel, .reel-window { border: 1px solid CanvasText; }
+  /* A card's own ground is dropped here: its edge keeps it a card. */
+  .card-face, .colour-row .retained-entry { border: 1px solid CanvasText; }
+  /* The Type panel and its documents, and the Marks post card, lose their grounds here too. The
+     outline keeps the panel's padding and edges where they are; the terms sheet had no edge in this
+     mode before the panel either. */
+  .case-panel { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .type-panel :is(.terms-body, .portal-specimen), .marks-spread .post-pair { border: 1px solid CanvasText; }
+  /* The booking frame's ground goes the same way; its outline keeps the mount where it was. Below
+     421 px there is no frame to draw. */
+  .booking-frame { outline: 1px solid CanvasText; outline-offset: -1px; }
+  /* The conference photograph keeps its rounded edge (section 10), as a strip photograph does. */
+  .meeting-visual { border: 1px solid CanvasText; }
   .sheet-close { border-color: ButtonText; }
   .sheet-close::before, .sheet-close::after, .explore-icon::before, .explore-icon::after { background: ButtonText; }
+  /* Name: the bars keep a track and a fill in system colours (manual only here: stories.ts). */
+  .story-bar { forced-color-adjust: none; background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; }
+  .story-bar::after { forced-color-adjust: none; background: CanvasText; }
+  .story-segment { color: ButtonText; }
+  .case-pill { border-color: ButtonText; color: ButtonText; }
 }
 @media (forced-colors: active) and (max-width: 760px) {
   .media-strip { border: 1px solid CanvasText; } /* the phone strip is a card */
+}
+@media (forced-colors: active) and (max-width: 420px) {
+  .booking-frame { outline: 0; }
 }
 @media print {
   .media-strip { overflow: visible; }
   .strip-track { flex-wrap: wrap; width: auto; }
   .brand-sheet, .gallery-zoom { display: none; }
+  /* Paper has no page margin to reach into, and the panel's ground is not printed. */
+  .case-panel { margin-inline: 0; padding-inline: 0; background: none; }
+  .booking-frame { padding: 0; background: none; }
+  /* Name: paper has no clock and no sheet; the wool prints its chosen city. */
+  .split-nav, .case-pill { display: none; }
 }

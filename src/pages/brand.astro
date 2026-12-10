@@ -6,14 +6,17 @@ import Wordmark from '../components/Wordmark.astro';
 import FourPosts from '../components/FourPosts.astro';
 import PictureSlot from '../components/PictureSlot.astro';
 import { pictures } from '../data/pictures';
-import ClothStage from '../components/ClothStage.astro';
 import BrandMast from '../components/brand/BrandMast.astro';
 import CaseCover from '../components/brand/CaseCover.astro';
 import FactsStory from '../components/brand/FactsStory.astro';
 import Gallery from '../components/brand/Gallery.astro';
+import SplitStory from '../components/brand/SplitStory.astro';
+import StorySheet from '../components/brand/StorySheet.astro';
 import MotionClip from '../components/brand/MotionClip.astro';
 import BookingProof from '../components/brand/BookingProof.astro';
 import IdentityProof from '../components/brand/IdentityProof.astro';
+import CardRow from '../components/brand/CardRow.astro';
+import ColourReel from '../components/brand/ColourReel.astro';
 import MemberRecord from '../components/brand/MemberRecord.astro';
 import BookedVolume from '../components/brand/BookedVolume.astro';
 import PrintSpecimens from '../components/brand/PrintSpecimens.astro';
@@ -29,9 +32,6 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
 ---
 <Base title={b.title} description={b.description} noindex socialImage={socialImage} socialAlt={b.socialAlt} footerGround="water" opening>
   <BrandMast slot="navigation"/>
-  {/* The proof's square-corner variant, for the owner's choice on the page: /brand/?corners=square.
-       Inline, so the corners are right from the first paint. */}
-  <script is:inline>if (new URLSearchParams(location.search).get('corners') === 'square') document.body.dataset.corners = 'square';</script>
   <article class="brand-folio case-study">
     <section class="cover" aria-labelledby="cover-title">
       <div class="cover-head wrap">
@@ -46,12 +46,21 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
     </section>
 
     <section class="logo-chapter visual-chapter wrap" id="identity" data-nav-chapter="identity" aria-labelledby="identity-title">
+      {/* The live page's movements (owner, 10 Dec 2026: "i liked more the old version with
+           animations"), in place of the card tip-up: the heading rises 10 px and the lead follows it
+           (the intro beat), then the two cards settle in reading order, card 2 one stagger behind on
+           desktop, and the arrow between the loose initial and the k-square draws once card 1 is in
+           (brand.css, the beats). The HTML is the finished chapter; brand-arrival.ts adds a beat only
+           as it arrives. */}
       <div class="section-head" id="agreement" data-brand-beat="intro">
         <h2 id="identity-title">{b.logoStory.title}</h2><p class="lead">{b.logoStory.lead}</p>
       </div>
-      <div class="logo-reasons">
-        <figure class="form-proof" data-brand-beat="proof">
-          <div class="initial-plate">
+      {/* Two cards (decision 7, owner 9 Dec 2026: "ok no then"): the member letter stays in Design
+           reference, beside the handling rules (IdentityProof.astro), and the link under the row
+           takes the reader down to it and its own link back up. */}
+      <CardRow class="logo-row" labelledby="identity-title" cards={2} scroll>
+        <figure data-brand-beat="proof">
+          <div class="initial-plate card-face">
             <div class="initial-comparison" aria-hidden="true">
               <div class="impression">
                 <svg class="initial-print" viewBox="0 0 1600 1600" focusable="false"><path fill="currentColor" fill-rule="evenodd" d={initialPath}/></svg>
@@ -68,25 +77,38 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
             <p>{b.logoStory.kIntro}<span lang="de">{b.name.term}</span>{b.logoStory.kReason}</p>
           </figcaption>
         </figure>
-        <figure class="form-proof" data-brand-beat="proof" data-brand-follow>
-          <div class="voice-plate night">
+        <figure data-brand-beat="proof" data-brand-follow>
+          <div class="voice-plate night card-face">
             <span class="voice-label">{b.logoStory.memberVoice}</span>
             <p class="member-voice">{b.logoStory.sentence}{' '}<span class="voice-credit">{b.logoStory.with}{' '}<Wordmark class="voice-word" label={site.name}/>.</span></p>
           </div>
           <figcaption class="design-caption"><h3>{b.logoStory.lower}</h3><p>{b.logoStory.lowerReason}</p></figcaption>
         </figure>
-      </div>
+      </CardRow>
       <a class="source-link folio-link logo-example-link" href="#letter">{b.logoStory.letterLink}<span class="down-arrow" aria-hidden="true">↓</span></a>
     </section>
 
     <section class="colour-chapter visual-chapter" id="colours" data-nav-chapter="colours" aria-labelledby="colours-title">
       <div class="wrap">
+        {/* The heading rises and the lead follows it, as on the live page (owner, 10 Dec 2026: "i liked
+             more the old version with animations"). The reel opens with the scroll and its lamp film
+             plays once (decision 8, back from the K11 still, the same day); the receipt and the
+             ledger then settle in reading order, each followed by its caption (brand.css, the beats). */}
         <div class="section-head night" data-brand-beat="intro"><h2 id="colours-title">{b.paletteStory.title}</h2><p class="lead">{b.paletteStory.lead}</p></div>
-        <figure class="colour-edition">
-          <div class="colour-evidence">
-            <div class="quay-detail" data-brand-beat="image"><PictureSlot src={pictures.harbourDesktop} widths={[960,1440,1920,2560,3200,3840]} sizes="(max-width:760px) 180vw, clamp(1480px, 122vw, 1650px)" alt={b.paletteStory.harbourAlt}/></div>
-            <div class="colour-records" data-brand-beat="proof" data-brand-follow>
-              <div class="desk-receipt night">
+        <ColourReel/>
+        <div class="colour-edition">
+          {/* Two cards: the buying desk's receipt and the customer ledger. Their rows line up through a subgrid, so the ledger's name shares the
+               baseline of "Booking A17" (owner, design-review: "align the rendered heading
+               baselines"). They settle in reading order, receipt then ledger, each caption after its
+               card, and the receipt's amber point lights once the receipt stands (owner, 10 Dec 2026,
+               the live page's movements in place of the tip-up).
+               Each card is a figure with its own caption, so a phone column and a screen reader
+               both read receipt, its caption, ledger, its caption (QA owner-rule pass, 9 Dec 2026:
+               one figcaption for both put the two captions after both cards). Above 760 px the
+               captions still share one row under the cards (brand-case.css section 5). */}
+          <div class="colour-row">
+            <figure class="colour-card">
+              <div class="desk-receipt night card-face" data-brand-beat="proof">
                 <div class="print-head"><span class="issuer"><Mark/>{b.paletteStory.issuer}</span><span>{b.paletteStory.specimen}</span></div>
                 <h3>{b.booking.label}</h3>
                 <p class="receipt-route">{bookingFields.lane[1]} · {bookingFields.load[1]}</p>
@@ -95,39 +117,60 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
                   <li><strong>{b.booking.receipt}</strong><span>{b.paletteStory.counted}</span></li>
                 </ol>
               </div>
-              <div class="retained-entry"><div><span>{b.booking.memberTitle}</span><strong>{b.booking.owner}</strong></div><span>{b.booking.label}</span></div>
-            </div>
+              <figcaption class="design-caption night" data-brand-beat="note"><h3>{b.paletteStory.navy}</h3><p>{b.paletteStory.navyUse}</p></figcaption>
+            </figure>
+            <figure class="colour-card">
+              <div class="retained-entry card-face" data-brand-beat="proof" data-brand-follow>
+                <div class="print-head"><span>{b.booking.memberTitle}</span><span>{b.booking.label}</span></div>
+                <strong>{b.booking.owner}</strong>
+                {/* The ledger's own line, ruled level with the receipt's history: the customer account
+                     stays with the member (the booking proof's ledger pair, existing strings). It fills
+                     the paper a lone name left more than half empty (colours review, 9 Dec 2026). */}
+                <dl class="ledger-lines"><div><dt>{b.booking.account}</dt><dd>{b.booking.retained}</dd></div></dl>
+              </div>
+              <figcaption class="design-caption night" data-brand-beat="note" data-brand-follow><h3>{b.paletteStory.lamp}</h3><p>{b.paletteStory.lampUse}</p></figcaption>
+            </figure>
           </div>
-          <figcaption class="colour-notes night" data-brand-beat="note">
-            <div class="design-caption"><h3>{b.paletteStory.navy}</h3><p>{b.paletteStory.navyUse}</p></div>
-            <div class="design-caption"><h3>{b.paletteStory.lamp}</h3><p>{b.paletteStory.lampUse}</p></div>
-          </figcaption>
-        </figure>
+        </div>
         <a class="source-link folio-link night colour-follow" href="#booking">{b.paletteStory.follow}<span class="down-arrow" aria-hidden="true">↓</span></a>
       </div>
     </section>
 
     <section class="type-chapter visual-chapter wrap" id="typefaces" data-nav-chapter="typefaces" aria-labelledby="typefaces-title">
+      {/* The heading and lead stand on the chapter's paper, above the panel (Proof B rulings:
+           "Headings stay on their chapter's ground"), and rise as the live page's did (owner, 10 Dec
+           2026: "i liked more the old version with animations"). The panel's ground is still; the
+           terms sheet and the portal settle on it in reading order, each caption after its document
+           (brand.css, the beats; MemberRecord.astro carries the portal's). The div is the panel: a
+           rounded surface holding the two documents and their captions (brand-case.css section 6).
+           Each document is a figure with its own caption, as in Colours: terms sheet, its caption,
+           portal, its caption, on a phone and to a screen reader (QA owner-rule pass, 9 Dec 2026);
+           above 760 px the two captions share one row under the documents, as before. */}
       <div class="section-head" data-brand-beat="intro"><h2 id="typefaces-title">{b.typeStory.title}</h2><p class="lead">{b.typeStory.lead}</p></div>
-      <figure class="type-edition">
-        <div class="terms-body" data-brand-beat="proof">
-          <div class="print-head terms-head">
-            <span class="terms-signature night"><Wordmark class="terms-word" label={site.name}/></span>
-            <span class="terms-identification">{b.agreement.sheet}<small>{b.agreement.edition}</small></span>
+      <div class="type-edition case-panel type-panel">
+        <figure class="type-doc">
+          <div class="terms-body" data-brand-beat="proof">
+            <div class="print-head terms-head">
+              <span class="terms-signature night"><Wordmark class="terms-word" label={site.name}/></span>
+              <span class="terms-identification">{b.agreement.sheet}<small>{b.agreement.edition}</small></span>
+            </div>
+            <h3>{b.agreement.titleLine}</h3><p>{b.agreement.subline}</p>
+            <dl>{b.agreement.rows.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
           </div>
-          <h3>{b.agreement.titleLine}</h3><p>{b.agreement.subline}</p>
-          <dl>{b.agreement.rows.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
-        </div>
-        <MemberRecord/>
-        <figcaption class="type-notes" data-brand-beat="note">
-          <div class="design-caption"><h3>{b.typeStory.heading}</h3><p>{b.typeStory.headingUse}</p></div>
-          <div class="design-caption sans-caption"><h3>{b.typeStory.record}</h3><p>{b.typeStory.recordUse}</p></div>
-        </figcaption>
-      </figure>
+          <figcaption class="design-caption" data-brand-beat="note"><h3>{b.typeStory.heading}</h3><p>{b.typeStory.headingUse}</p></figcaption>
+        </figure>
+        <figure class="type-doc">
+          <MemberRecord/>
+          <figcaption class="design-caption sans-caption" data-brand-beat="note" data-brand-follow><h3>{b.typeStory.record}</h3><p>{b.typeStory.recordUse}</p></figcaption>
+        </figure>
+      </div>
     </section>
 
     <section class="marks-chapter visual-chapter" id="marks" data-nav-chapter="marks" aria-labelledby="marks-title">
       <div class="wrap">
+        {/* A two-up row with no tip-up. The live page's movements are back (owner, 10 Dec 2026: "i
+             liked more the old version with animations"): the heading rises, the trading posts settle
+             into register as before, and the Booked volume card settles one stagger behind them. */}
         <div class="section-head night" data-brand-beat="intro">
           <h2 id="marks-title">{b.marksStory.title}</h2><p class="lead">{b.marksStory.lead}</p>
         </div>
@@ -163,37 +206,47 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
 
     <section class="booking-chapter" id="membership" data-nav-chapter="membership" aria-labelledby="membership-title">
       <div class="wrap">
+        {/* The heading stands on the chapter's navy, outside the frame (owner,
+             design-review: "Set each chapter heading directly on its chapter's ground"); the frame
+             holds the booking alone (brand-case.css section 8). #booking stays on the figure inside,
+             where the cover, the Colours link and the motion replay point. The heading
+             rises and the booking's two halves settle inside the still frame, as on the live page
+             (owner, 10 Dec 2026: "i liked more the old version with animations"; BookingProof.astro). */}
         <h2 class="night" id="membership-title" data-brand-beat="heading">{b.booking.title}</h2>
-        <BookingProof/>
+        <div class="booking-frame"><BookingProof/></div>
         <a class="source-link folio-link night" href="#colours">{b.paletteStory.back}<span aria-hidden="true">↑</span></a>
       </div>
     </section>
 
-    <section class="history night" id="history" data-nav-chapter="history" aria-labelledby="history-title">
-      <div class="wrap history-grid">
-        <div class="chapter-copy">
-          <h2 id="history-title" data-brand-beat="heading">{b.name.title}</h2>
-          <p class="body" data-brand-beat="note"><span lang="de">{b.name.term}</span>{b.name.history}</p>
-          <p class="body" data-brand-beat="note">{b.name.today}</p>
-          <a class="source-link" href={b.name.url}>{b.name.source}</a>
-        </div>
-        <figure class="wool-specimen" data-brand-beat="proof" data-brand-follow><ClothStage printedOnly/><figcaption>{b.name.wool}</figcaption></figure>
-      </div>
-    </section>
+    {/* Name: Collins' split block, copy in columns 1-5 and the wool in 6-12 (SplitStory.astro). */}
+    <SplitStory/>
 
+    {/* Meeting: Collins' related block on our grid (plan section 10; Proof B rulings, 9 Dec 2026).
+         One block centred in columns 3 to 10, the heading and lead over the photograph and all three
+         texts on its left edge (owner, design-review: "line up each introduction and caption with the
+         outside edge of its own example"). The heading and lead rise as on the live page (owner, 10
+         Dec 2026: "i liked more the old version with animations"), wrapped as the live page's
+         .meeting-copy was so the beat holds them alone; the conference aperture the owner named ("Let
+         the enlarged trading-post marks, conference aperture and print pieces settle once") stays as
+         it was, with the card corners, and the caption comes in after it. Still no
+         data-nav-chapter, so the mast keeps Name current through it. The sizes are columns 3 to 10:
+         two thirds of the wrap less 6.67 px (72.8vw + 134 from 761 px), capped at the photograph's
+         2x, 768 px; on phones the 24 px margins. */}
     <section class="meeting-chapter wrap" id="member-meeting" aria-labelledby="meeting-title">
-      <div class="meeting-copy" data-brand-beat="intro">
-        <h2 id="meeting-title">{b.meeting.title}</h2>
-        <p class="lead">{b.meeting.lead}</p>
-      </div>
-      <figure>
-        <div class="meeting-visual" data-brand-arrival="photo">
-          <PictureSlot class="meeting-photo" src={pictures.brandConference} alt={b.meeting.alt}
-            widths={[480, 640, 800, 1024, 1152, 1280, 1536]}
-            sizes="(max-width:760px) calc(100vw - 46px), min(64vw, 768px)" />
+      <div class="meeting-block">
+        <div class="meeting-copy" data-brand-beat="intro">
+          <h2 id="meeting-title">{b.meeting.title}</h2>
+          <p class="lead">{b.meeting.lead}</p>
         </div>
-        <figcaption data-brand-beat="note">{b.meeting.caption}</figcaption>
-      </figure>
+        <figure class="meeting-figure">
+          <div class="meeting-visual" data-brand-arrival="photo">
+            <PictureSlot class="meeting-photo" src={pictures.brandConference} alt={b.meeting.alt}
+              widths={[480, 640, 800, 1024, 1152, 1280, 1536]}
+              sizes="(max-width:760px) calc(100vw - 48px), min(768px, 48.5vw + 83px)" />
+          </div>
+          <figcaption data-brand-beat="note">{b.meeting.caption}</figcaption>
+        </figure>
+      </div>
     </section>
 
     <details class="case-fold case-reference wrap" id="reference" data-nav-chapter="reference" open>
@@ -234,6 +287,7 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
     </section>
   </article>
   <Gallery/>
+  <StorySheet/>
 </Base>
 
 <script>
@@ -241,4 +295,7 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
   import '../scripts/brand/mast';
   import '../scripts/brand/strip';
   import '../scripts/brand/sheets';
+  import '../scripts/brand/stories';
+  import '../scripts/brand/card-rows';
+  import '../scripts/brand/reel';
 </script>

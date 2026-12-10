@@ -349,6 +349,9 @@ export const site = {
       url: 'https://www.hanse.org/en/the-medieval-hanseatic-league/die-kontore',
       today: 'The “ship” in our name comes from partnership. We vet every forwarder who joins. Members follow the same trading standards. Each puts its volume commitment in writing, so the buying desk can speak for them all when it sits down with a shipping line.',
       wool: 'The wool hangs from four pins, one for each of the historic trading posts.',
+      // The Name chapter's pill, opening the story sheet (Collins' "Read the full story"; plan
+      // section 7: the one new interface label Proof B adds).
+      more: 'Read the full story',
     },
     logoStory: {
       title: 'Why the logo looks this way',

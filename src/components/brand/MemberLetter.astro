@@ -1,0 +1,33 @@
+---
+// The member letter: the page's one supporting example of the mark in use (owner, design-review,
+// Founder's brand page: "Keep the letter as one supporting example"). It stands in Design reference
+// beside the handling rules (IdentityProof.astro), a figure named by aria-label, with the arrival
+// beat and the link back to the logo; the Logo chapter's link under its card row comes down to it.
+// Decision 7 (owner, 9 Dec 2026: "ok no then") kept it there and gave Logo two cards, so the card
+// version Proof B built for the row is gone. One component, so it is never cloned and check-brand's
+// single .member-note holds.
+import { site } from '../../data/site';
+import Mark from '../Mark.astro';
+import PictureSlot from '../PictureSlot.astro';
+import { pictures } from '../../data/pictures';
+
+const letter = site.brand.letter;
+---
+<figure class="member-example" id="letter" aria-label={letter.specimen} data-brand-beat="proof" data-brand-follow>
+  <div class="member-desk">
+    <PictureSlot
+      class="letter-photo"
+      src={pictures.letter}
+      sizes="(max-width: 760px) max(288px, 100vw - 48px), min(582px, 50vw)"
+      widths={[480,640,896,1024,1280,1600,2048,2400]}
+      alt=""
+    />
+    <div class="member-note">
+      <div class="note-edition">{letter.specimen}</div>
+      <p class="note-sender">{letter.sender}</p>
+      <p class="note-subject">{letter.subject}</p><p class="note-body">{letter.body}</p>
+      <div class="letter-seal"><Mark/><span>{letter.attribution} {site.name}</span></div>
+    </div>
+  </div>
+  <figcaption><a class="source-link folio-link" href="#identity">{letter.back}<span aria-hidden="true">↑</span></a></figcaption>
+</figure>

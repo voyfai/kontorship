@@ -6,6 +6,11 @@ import PictureSlot from '../PictureSlot.astro';
 import { pictures } from '../../data/pictures';
 import { site } from '../../data/site';
 
+// The two beats are back as the live page had them (owner, 10 Dec 2026: "i liked more the old
+// version with animations", which undid the Proof B ruling that removed them): the carrier half
+// settles as it arrives and the member half one stagger behind it on desktop (brand.css, the beats).
+// The frame round them stays still (brand.astro, brand-case.css section 8). The booking itself moves
+// only when "Pool this booking" is pressed. This figure, its id and its drawing are as they were.
 const copy = site.brand.booking;
 const scale = .51;
 const origin = [74, 133];

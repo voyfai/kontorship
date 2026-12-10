@@ -1,0 +1,73 @@
+---
+// The Name chapter as Collins' split stories block (collins-study stories.md; plan section 9),
+// translated onto our grid: the copy in columns 1 to 5 and the printed wool in 6 to 12, the split of
+// the home page's own name chapter (DESIGN.md, The page 7). Collins' 42fr / 58fr is that split.
+// - The heading's cap sits on the wool stage's top edge, as on the home page (Name.astro): both
+//   boxes are trimmed to the cap line (base.css trims every h2), and nothing stands above the stage
+//   in the figure (ClothStage's hint is below it on desktop), so the row's start aligns them.
+//   Collins centres its copy; ours is top-aligned (DESIGN.md: "The headline cap aligns with the
+//   cloth stage").
+// - The copy keeps name.today, the page's one statement of what members commit to (owner,
+//   design-review: "explain both halves of the name, including how 'ship' expresses the
+//   partnership"). The history moves to the story sheet behind the pill (StorySheet.astro).
+// - The four Kontore are the segments: 44 px buttons with Collins' 5 px bar and the city's name
+//   under it in the 12 px Kontore style, at the foot of the left column, level with the wool's
+//   caption (Proof B rulings, 9 Dec 2026). They drive the wool through its own radios, so the shared
+//   cloth code is untouched (scripts/brand/stories.ts).
+// - Decision 9 (owner, 9 Dec 2026: "yes keep the tour with Pause"): one pass of 8 s per city with
+//   Pause (Collins' clock, which has no Pause and restarts on every mount; ours plays once and stops
+//   for good on a choice). Manual only would be AUTO = '' below; see stories.ts for what it leaves out.
+// - Not copied: Collins' inset-card reveal, its per-slide ground cut and its 0.5 s picture dissolve
+//   (owner, design-review: "Change the name, mark and history together at full ink"; "Keep each Brand
+//   chapter on its own painted ground"), and its pill over the media, which here would cover the
+//   London post and take its touches.
+// - The live page's movements (owner, 10 Dec 2026: "i liked more the old version with animations"):
+//   the heading rises, the paragraph follows, and the wool settles one stagger behind on desktop, as
+//   the live chapter's did (brand.css, the beats). The pill and the segments are controls and stand
+//   still, as the chapters' links do; the clock waits for the block either way (stories.ts).
+// - Without JavaScript the segments stay hidden (the wool's posts choose a city through their
+//   radios), and the pill still opens the story sheet through an HTML invoker command.
+import ClothStage from '../ClothStage.astro';
+import { drawInterface } from '../../assets/marks/interface';
+import { site } from '../../data/site';
+const b = site.brand;
+const { kontore, league } = site.ours.cloth;
+// Play order: the wool opens on London (owner, design-review: "Open on London with its Steelyard
+// story visible inside the wool"), then round the stage.
+const order = ['london', 'bruges', 'bergen', 'novgorod'];
+const cities = order.map(id => kontore.find(k => k.id === id)!);
+const { play, pause, again } = b.motion;
+// Decision 9: 'pass' is one pass of 8 s per city with Pause; '' is manual only.
+const AUTO = 'pass';
+---
+<section class="history night" id="history" data-nav-chapter="history" aria-labelledby="history-title" data-stories data-story-auto={AUTO || undefined}>
+  <div class="wrap history-split">
+    <div class="chapter-copy split-copy">
+      <h2 id="history-title" data-brand-beat="heading">{b.name.title}</h2>
+      <p class="body" data-brand-beat="note">{b.name.today}</p>
+      <button class="case-pill" type="button" data-story-open="name" aria-haspopup="dialog" commandfor="story-sheet" command="show-modal"><span>{b.name.more}</span></button>
+    </div>
+    {/* The group is named "Hanseatic League", the wool's own short name for the four (its legend):
+         a list of the Kontore is labelled as history (AGENTS.md, concept limits), and the stage's
+         radios keep the long label, so the two control sets no longer share one name (name fix
+         round, 9 Dec 2026). Each segment's name is its visible city; the wool's hidden line for that
+         city describes it. The four sit in their own row, so a toggle too wide for the row goes
+         above them and the names stay on the foot (brand-case.css section 9). */}
+    <div class="split-nav" role="group" aria-label={league} data-story-nav hidden>
+      <div class="story-cities">
+        {cities.map((k, i) => (
+          <button class="story-segment" type="button" data-story-city={k.id} aria-describedby={`history-${k.id}`} aria-current={i === 0 ? 'true' : undefined}>
+            <span class="story-bar" aria-hidden="true"></span><span class="story-name t-kontor">{k.name}</span>
+          </button>
+        ))}
+      </div>
+      <button class="clip-button story-toggle" type="button" aria-controls="cloth" data-story-toggle data-playing hidden
+        data-play={play} data-pause={pause} data-replay={again}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path data-play-icon d={drawInterface('play', 16).lines}/><path data-pause-icon d={drawInterface('pause', 16).lines}/>
+        </svg><span>{pause}</span>
+      </button>
+    </div>
+    <figure class="wool-specimen" data-brand-beat="proof" data-brand-follow><ClothStage printedOnly/><figcaption>{b.name.wool}</figcaption></figure>
+  </div>
+</section>
