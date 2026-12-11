@@ -10,7 +10,7 @@ export const site = {
   title: 'Kontorship. A buying alliance for independent freight forwarders.',
   description:
     'Kontorship is a buying alliance for independent freight forwarders. Pool your volume and buy ocean freight like a global player, while staying independent.',
-  ogAlt: 'The Kontorship wordmark above a laden container ship with its deck lights on at dusk.',
+  ogAlt: 'The Kontorship wordmark above a modern container vessel under a clear northern sky as morning sun catches its containers.',
   cta: 'Apply for a founding seat',
   a11y: { skip: 'Skip to content', home: 'Kontorship, front page', nav: 'Sections' },
   back: 'Back to the front page',
@@ -27,16 +27,16 @@ export const site = {
     h1: ['Buy like a global player.', 'Stay independent.'],
     lead: 'Kontorship is a buying alliance for independent freight forwarders.',
     // The teaser's alt text for the hero picture. It goes on the dusk take; the lit take is alt="".
-    alt: 'A container ship at dusk, its deck stacked with containers in many colours, one for each member.',
+    alt: 'A modern mainline container ship under a clear sky, its deck stacked with containers in many colours, one for each member.',
     secondary: { label: 'How it works', href: '#how' },
     launch: 'Launching early 2027 with founding members from across Europe.',
     figure: 'One sheet, held on four posts',
   },
 
   problem: {
-    label: 'The problem',
+    label: 'The challenge',
     h2: ['You do the hard work.', 'But you buy alone.'],
-    lead: 'Independent forwarders know their customers by name and know their local market. They solve the problems the big players send to a call centre. That is their strength.',
+    lead: 'Independent forwarders know their customers by name and know their local market. They solve the challenges the big players send to a call centre. That is their strength.',
     heads: ['Term', 'What happens when you buy alone'],
     pains: [
       { id: 'rates', term: 'Rates', text: 'Your rates follow your volume, and your volume is small.' },
@@ -44,7 +44,7 @@ export const site = {
       { id: 'cash', term: 'Cash', text: 'Carriers want their money up front. Your customers pay weeks later.' },
       { id: 'people', term: 'Partners', text: 'Reliable partners abroad take years to find.' },
     ],
-    kicker: ['The global forwarders don’t have these problems, because they have scale.', 'Until now, the only way to get that scale was to sell your company.'],
+    kicker: ['The global forwarders don’t face these challenges, because they have scale.', 'Until now, the only way to get that scale was to sell your company.'],
   },
 
   how: {
@@ -265,13 +265,13 @@ export const site = {
     },
 
     alt: {
-      door: 'The closed door of a single container, its paint worn, in the cold last light.',
-      quay: 'A laden container ship afloat alongside the quay beneath two ship-to-shore cranes.',
-      office: 'A lamp on a desk beside a window overlooking a freight yard at dusk.',
-      harbour: 'The last light over a container quay across dark harbour water.',
+      door: 'One pristine container standing alone beneath a monumental automated gantry portal under a clear blue sky.',
+      quay: 'A modern mainline container vessel moored beneath ship-to-shore cranes under a clear northern sky.',
+      office: 'An executive oak desk beside tall glass windows overlooking a modern container terminal in clear morning light.',
+      harbour: 'A golden-hour container terminal horizon across calm deep-navy harbour water under a clear sky.',
       buyingPool: 'A member’s booking fits into a shared vessel bay for carrier terms. The customer ledger stays with the forwarder.',
-      letter: 'A fountain pen rests on a blank sheet in the pool of light from a desk lamp.',
-      berth: 'Empty bollards along a quiet container berth at dusk.',
+      letter: 'A blank cotton agreement sheet, fountain pen and glass carafe on a sunlit oak table overlooking a harbour channel.',
+      berth: 'Clean mooring bollards along a sunlit container berth under a clear northern sky.',
     },
   },
 
@@ -279,7 +279,7 @@ export const site = {
   // strategy is cleared here for the name and values. All working records are specimens.
   brand: {
     title: 'Brand',
-    description: 'Why Kontorship uses a square k, the colours of a harbour at dusk and two typefaces for the work of buying ocean freight together.',
+    description: 'Why Kontorship uses a square k, deep maritime navy, signal gold and two typefaces for the work of buying ocean freight together.',
     socialAlt: 'The square k beside a working quay. Kontorship negotiates the carrier terms for the group. The forwarder keeps the customer account.',
     label: 'Brand',
     contents: 'Brand contents',
@@ -301,7 +301,7 @@ export const site = {
       origin: 'Medieval merchants traded grain for dried cod at Bergen’s ',
       originEnd: ', a shared trading post. We added “ship” from partnership because our members buy freight together.',
       plate: 'Who does what on an alliance booking',
-      markAlt: 'The Kontorship k cut out of a square', quayAlt: 'A container ship under the cranes at dusk.',
+      markAlt: 'The Kontorship k cut out of a square', quayAlt: 'A modern container vessel beneath white Megamax cranes under a clear blue sky.',
       carrier: 'Carrier terms', member: 'Customer account',
       carrierRole: 'Negotiates for the group', memberName: 'Your forwarding company', memberRole: 'Keeps the customer relationship',
       sample: `${sampleBookingNumber} is our sample booking number for one container.`,
@@ -383,12 +383,12 @@ export const site = {
     },
     paletteStory: {
       title: 'Why navy and amber',
-      lead: 'You’ve sent a booking to the buying desk. Has it been counted? Look for the light on the receipt. We took that idea from the lamps you can see across a harbour at dusk.',
-      harbourAlt: 'Quay lamps cast narrow reflections on the dark blue water below the cranes.',
+      lead: 'You’ve sent a booking to the buying desk. Has it been counted? Look for the signal on the receipt. We paired deep ocean navy with crisp daylight paper and one warm point of gold for instant clarity.',
+      harbourAlt: 'Morning sun breaks across a modern container vessel under a clear northern sky.',
       navy: 'Why harbour navy',
-      navyUse: 'We borrowed the deep blue under the quay for the buying desk. It fills the receipt on screen and sits behind the desk’s name on a printed terms sheet. Your customer ledger carries your company’s name in dark ink on warm paper.',
+      navyUse: 'Deep maritime blue belongs to the buying desk. It fills the receipt on screen and sits behind the desk’s name on a printed terms sheet. Your customer ledger carries your company’s name in dark ink on crisp daylight paper.',
       lamp: 'Why amber',
-      lampUse: 'A warm light against that blue catches your eye, even when it’s tiny. On the receipt it picks out “Booking received”. Those words tell you the desk has counted your container in the group’s volume.',
+      lampUse: 'A warm gold signal against deep blue catches your eye at once, even when it’s tiny. On the receipt it picks out “Booking received”. Those words tell you the desk has counted your container in the group’s volume.',
       issuer: 'Kontorship buying desk', specimen: 'Illustrative receipt',
       history: 'Booking history', sent: 'Booking sent', pending: 'Awaiting receipt',
       counted: 'Now counted in pooled volume', follow: 'Follow this booking into the group', back: 'Back to the colours',
@@ -437,10 +437,10 @@ export const site = {
     colour: {
       title: 'Colour and contrast',
       lead: 'These readings come from the colours on this page.',
-      paper: 'Warm paper', navy: 'Harbour navy', ink: 'Ink', amber: 'Amber lamplight',
-      paperHex: '#F3EFE6', navyHex: '#1F2A36', inkHex: '#1D1A16', amberHex: '#E8A020',
+      paper: 'Daylight chalk', navy: 'Harbour navy', ink: 'Ink', amber: 'Signal gold',
+      paperHex: '#FAF9F5', navyHex: '#0F2238', inkHex: '#14181F', amberHex: '#EC9F18',
       paperPair: 'Ink on paper', nightPair: 'Paper on navy', lampPair: 'Amber on navy',
-      paperRatio: '15.10:1', nightRatio: '12.68:1', lampRatio: '6.57:1',
+      paperRatio: '16.89:1', nightRatio: '15.26:1', lampRatio: '7.30:1',
     },
     type: {
       title: 'Type and small marks',

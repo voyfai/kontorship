@@ -67,14 +67,15 @@
 .has-receipt .empty-slot { opacity: 0; }
 .stack-unit { --member-mark-ink: transparent; }
 .stack-unit.slate {
-  --side-steel:#606f76; --side-pan:#576974; --side-return:#485963; --side-lip:#96a3a6;
-  --roof-steel:#9aa8a6; --roof-pan:#96a3a2; --roof-lip:#c0cbc4; --roof-return:#859294;
-  --end-steel:#50616a; --door-press:#4b5c63; --corner-post:#87979a; --top-rail:#adbbb5; --bottom-rail:#65757a;
+  --side-steel:#496786; --side-pan:#3c5a79; --side-return:#304767; --side-lip:#829ebf;
+  --roof-steel:#819dbc; --roof-pan:#7692b4; --roof-lip:#adc4df; --roof-return:#6785ab;
+  --end-steel:#395574; --door-press:#304965; --corner-post:#6d8cad; --top-rail:#94afd0; --bottom-rail:#4a6688;
 }
 .stack-unit.oxide {
-  --side-steel:#977969; --side-pan:#8f7164; --side-return:#745e55; --side-lip:#b99d89;
-  --roof-steel:#bba591; --roof-pan:#b4a08d; --roof-lip:#d3bfa8; --roof-return:#a88e7e;
-  --end-steel:#765e55; --door-press:#69534c; --corner-post:#a18a77; --bottom-rail:#81695d;
+  --side-steel:#9d5a53; --side-pan:#8e4e47; --side-return:#713d39; --side-lip:#c4877e;
+  --roof-steel:#c28d83; --roof-pan:#b98379; --roof-lip:#e0ada1; --roof-return:#a46b63;
+  --end-steel:#774541; --door-press:#673c3a; --corner-post:#a46e65; --top-rail:#c49288; --bottom-rail:#80514b;
+  --edge-ink:#593533;
 }
 .art-captions { margin-top: auto; justify-content: space-between; gap: 12px; padding-top: 6px; color: var(--night-ink); }
 .art-captions > span, .sign-run li { display: flex; align-items: center; gap: 9px; }
@@ -326,7 +327,7 @@
 @media (forced-colors: active) {
   .booking-engraving, .master-art svg, .ink-sample, .signal { forced-color-adjust: none; }
   .carrier-copy { border: 1px solid CanvasText; }
-  .booking-engraving { background: #1f2a36; }
+  .booking-engraving { background: #0f2238; }
   .mark-art { color: CanvasText; border: 1px solid CanvasText; }
   .word-art { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
   .play-glyph, .ledger-slip, .portal-specimen, .colour-book, .sign-run { border: 1px solid CanvasText; }
@@ -568,7 +569,7 @@
 @media (min-width: 761px) {
   [data-brand-follow] { --brand-delay: var(--stagger); }
 }
-.case-outcome { align-items: baseline; padding-block: var(--s-section-half) clamp(44px,6.6vw,96px); }
+.case-outcome { align-items: baseline; padding-block-start: var(--s-section-half); }
 .brief-opening { font: 400 clamp(23px,2.15vw,31px)/1.28 var(--f-deck); letter-spacing: -.013em; text-wrap: pretty; }
 .case-verdict .body { max-width: 59ch; margin-top: clamp(24px,2.2vw,28px); }
 /* The label may wrap rather than push past a phone's edge when the reader's text is large. At the

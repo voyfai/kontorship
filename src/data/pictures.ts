@@ -1,28 +1,28 @@
 // The pictures, prepared at build time with astro:assets (sharp): AVIF and WebP at fixed widths.
 import { getImage } from 'astro:assets';
-import heroDeskDusk from '../assets/pictures/k01-a-dusk-take8.png';
-import heroDeskLit from '../assets/pictures/k01-b-lit-take8.png';
-import heroPhoneDusk from '../assets/pictures/k02-a-dusk-take7.png';
-import heroPhoneLit from '../assets/pictures/k02-b-lit-take7.png';
-import doorDusk from '../assets/pictures/k03-dusk-take3.webp';
-import quayDeskDusk from '../assets/pictures/k04-a-dusk-take6.webp';
-import quayDeskLit from '../assets/pictures/k04-b-lit-take6.webp';
-import quayPhoneDusk from '../assets/pictures/k04-m-a-dusk-take5.webp';
-import quayPhoneLit from '../assets/pictures/k04-m-b-lit-take5.webp';
-import officeDusk from '../assets/pictures/k08-office-take4.webp';
-import harbourDesktop from '../assets/pictures/k11-harbour-take7.webp';
-import harbourPhone from '../assets/pictures/k11-m-harbour-take6.webp';
-import foundingLetter from '../assets/pictures/n2-letter-take4.png';
-import foundingLetterPhone from '../assets/pictures/n2-m-letter-take1.png';
-import emptyBerth from '../assets/pictures/k12-empty-berth-take6.png';
-import emptyBerthPhone from '../assets/pictures/k12-m-empty-berth-take1.png';
-import brandConference from '../assets/brand/annual-conference-take10.png';
+import heroDeskDusk from '../assets/pictures/k01-a-clear-take12.png';
+import heroDeskLit from '../assets/pictures/k01-b-sunlit-take12.png';
+import heroPhoneDusk from '../assets/pictures/k02-a-clear-take11.png';
+import heroPhoneLit from '../assets/pictures/k02-b-sunlit-take11.png';
+import doorDusk from '../assets/pictures/k03-clear-take4.png';
+import quayDeskDusk from '../assets/pictures/k04-a-clear-take10.png';
+import quayDeskLit from '../assets/pictures/k04-b-sunlit-take10.png';
+import quayPhoneDusk from '../assets/pictures/k04-m-a-clear-take9.png';
+import quayPhoneLit from '../assets/pictures/k04-m-b-sunlit-take9.png';
+import officeDusk from '../assets/pictures/k08-office-take5.png';
+import harbourDesktop from '../assets/pictures/k11-harbour-take9.png';
+import harbourPhone from '../assets/pictures/k11-m-harbour-take8.png';
+import foundingLetter from '../assets/pictures/n2-letter-take5.png';
+import foundingLetterPhone from '../assets/pictures/n2-m-letter-take2.png';
+import emptyBerth from '../assets/pictures/k12-empty-berth-take7.png';
+import emptyBerthPhone from '../assets/pictures/k12-m-empty-berth-take2.png';
+import brandConference from '../assets/brand/annual-conference-take11.png';
 
-// Browser encodes of the new registered lamp film, with BT.709 primaries and the sRGB transfer.
-import filmDesktopWebm from '../assets/pictures/m0-v7-desktop-web.webm?url';
-import filmDesktopMp4 from '../assets/pictures/m0-v7-desktop-web.mp4?url';
-import filmPhoneWebm from '../assets/pictures/m0-v7-phone-web.webm?url';
-import filmPhoneMp4 from '../assets/pictures/m0-v7-phone-web.mp4?url';
+// Browser encodes of the registered Clear Horizon golden-sunbreak film (BT.709 primaries, sRGB transfer).
+import filmDesktopWebm from '../assets/pictures/m0-v11-desktop-web.webm?url';
+import filmDesktopMp4 from '../assets/pictures/m0-v11-desktop-web.mp4?url';
+import filmPhoneWebm from '../assets/pictures/m0-v11-phone-web.webm?url';
+import filmPhoneMp4 from '../assets/pictures/m0-v11-phone-web.mp4?url';
 
 export interface Take {
   dusk: ImageMetadata;
@@ -55,14 +55,19 @@ export const pictures = {
   brandConference,
 };
 
-/** The stern's position in K01 Take 3, as a share of the frame width. */
+/** The stern's position in K01 Take 9 (7680 x 3414 8K 24,000-TEU ULCV), as a share of the frame width. */
 export const HERO_STERN = 0.7247;
 
 /** DESIGN.md (Pictures): the delivery widths. A file is never scaled up past its own width. */
 export const WIDTHS = [640, 960, 1280, 1920, 2560, 3840];
-export const QUALITY = { avif: 55, webp: 70 } as const;
-const detailedSources = new Set([
+export const QUALITY = { avif: 58, webp: 76 } as const;
+const highQualitySources = new Set([
   heroDeskDusk, heroDeskLit, heroPhoneDusk, heroPhoneLit,
+  harbourDesktop, harbourPhone,
+].map(image => image.src));
+const detailedSources = new Set([
+  doorDusk, quayDeskDusk, quayDeskLit, quayPhoneDusk, quayPhoneLit,
+  officeDusk,
   foundingLetter, foundingLetterPhone, emptyBerth, emptyBerthPhone,
   brandConference,
 ].map(image => image.src));
@@ -94,7 +99,11 @@ export function sources(img: ImageMetadata, widths: number[] = WIDTHS): Promise<
         }));
         return out.map((o, i) => `${o.src} ${ws[i]}w`).join(', ');
       };
-      const qualities = detailedSources.has(img.src) ? { avif: 62, webp: 82 } : QUALITY;
+      const qualities = highQualitySources.has(img.src)
+        ? { avif: 72, webp: 88 }
+        : detailedSources.has(img.src)
+          ? { avif: 64, webp: 82 }
+          : QUALITY;
       const [avif, webp] = await Promise.all([set('avif'), set('webp')]);
       const mid = ws[Math.floor((ws.length - 1) / 2)];
       const src = (await getImage({ src: img, width: mid, format: 'webp', quality: qualities.webp })).src;

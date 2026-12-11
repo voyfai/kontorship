@@ -63,20 +63,17 @@ const aspect = pictures.heroDesktop.dusk.width / pictures.heroDesktop.dusk.heigh
     --pic-h: max(700px, 108svh);
     --headline-top: max(132px, 20svh);
   }
-  /* The sky and foreground water blend into paper around the clear band containing the ship. */
+  /* Clear sky reaches the very top edge of the viewport; only the foreground water blends into paper. */
   .hero :global(.hero__pic) {
     position: absolute;
     inset: 0 0 auto;
     height: var(--pic-h);
     z-index: 0;
-    --mt: 42%;
-    --mb: 31%;
-    /* Exclude the fully transparent top pixel from the full-bleed picture's paint bounds. */
-    clip-path: inset(1px 0 0);
+    --mt: 0%;
+    --mb: 21%;
   }
-  /* The first two pixels of the moving exposures disappear into the sky mask. */
   .hero :global(.hero__pic :is(.lit, .film)) {
-    clip-path: inset(2px 0 var(--foot));
+    clip-path: inset(0 0 var(--foot));
   }
   /* The fade extends two CSS pixels past every photographic layer. Chrome can
      otherwise leave the last row of the composited sea showing on warm paper. */
@@ -87,18 +84,6 @@ const aspect = pictures.heroDesktop.dusk.width / pictures.heroDesktop.dusk.heigh
   .hero :global(.hero__pic .dusk),
   .hero :global(.hero__pic::after) {
     clip-path: inset(0 0 var(--foot));
-  }
-  /* At print density, let the full-detail plate carry the steel and horizon
-     during playback. Only the photographed pools of changing light need film. */
-  @media (min-resolution: 1.5dppx) {
-    .hero :global(.hero__pic .film) {
-      mask: url('../assets/visuals/hero-lamp-areas.svg') center / cover no-repeat;
-    }
-  }
-  @media (min-resolution: 1.5dppx) and (max-width: 760px) {
-    .hero :global(.hero__pic .film) {
-      mask-image: url('../assets/visuals/hero-lamp-areas-phone.svg');
-    }
   }
   @media (min-width: 761px) {
     .hero :global(.hero__pic) {
@@ -216,20 +201,23 @@ const aspect = pictures.heroDesktop.dusk.width / pictures.heroDesktop.dusk.heigh
     }
   }
 
-  /* Phone: its own 9:16 frame, after the text and pulled up under it. Mast top at 65 % of the frame. */
+  /* Phone: native 9:16 clear sky from top pixel y=0 down through the ship below the launch line. */
   @media (max-width: 760px) {
     .hero {
       --pic-h: max(536px, 86svh);
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: auto auto calc(0.35 * var(--pic-h) + 36px);
     }
+    .hero__grid { grid-area: 1 / 1; }
+    .hero__end { grid-area: 2 / 1; }
     .hero__main { padding-top: max(90px, 11svh); }
     .hero :global(.hero__pic) {
-      --mb: 27%; /* The hull sits lower in the portrait take. */
+      --mt: 0%;
+      --mb: 19%;
+      grid-area: 1 / 1 / 4 / -1;
       position: relative;
       inset: auto;
-      flex: none;
-      margin-top: calc(36px - 0.65 * var(--pic-h));
+      height: 100%;
     }
     .hero :global(.hero__pic :is(img, video)),
     .hero :global(.hero__pic::after) {
@@ -238,7 +226,7 @@ const aspect = pictures.heroDesktop.dusk.width / pictures.heroDesktop.dusk.heigh
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 50%;
+      object-position: 50% 100%;
     }
     .first {
       margin-top: 24px;

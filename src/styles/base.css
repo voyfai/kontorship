@@ -484,7 +484,7 @@ p, .trim, .t-body, .body { --trim-t: 0.485; --trim-b: 0.435; }
   background-image: image-set(url('/pictures/g1-grain-512.webp') 1x, url('/pictures/g1-grain-1024.webp') 2x);
   background-size: 512px 512px;
   mix-blend-mode: soft-light;
-  opacity: 0.06;
+  opacity: 0.015;
 }
 /* Each edge follows a half cosine, sampled at twelfths. The slope settles at both ends.
    The quay also uses this mask under its photographically registered crane silhouette. */

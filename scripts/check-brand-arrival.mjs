@@ -258,7 +258,7 @@ async function checkColoursLamp(browser, engine) {
     await readChapter(page, '#colours');
     await page.waitForTimeout(1400);
     assert.equal(await page.locator('#colours .brand-arrived').count(), 0);
-    assert.equal(await page.locator('.receipt-history li:last-child').evaluate(li => getComputedStyle(li, '::before').backgroundColor), 'rgb(232, 160, 32)');
+    assert.equal(await page.locator('.receipt-history li:last-child').evaluate(li => getComputedStyle(li, '::before').backgroundColor), 'rgb(236, 159, 24)');
     assert.deepEqual(errors, [], `${engine} Colours lamp: page errors`);
     report.push({ engine, arrival: 'Colours lamp after the settle', lamp: 480 });
     await context.close();
@@ -269,7 +269,7 @@ async function checkColoursLamp(browser, engine) {
     await page.waitForTimeout(300);
     const state = await page.locator('#colours .colour-row').evaluate(element => ({ arrived: element.querySelectorAll('.brand-arrived').length, animations: element.getAnimations({ subtree: true }).length,
       lamp: getComputedStyle(element.querySelector('.receipt-history li:last-child'), '::before').backgroundColor }));
-    assert.deepEqual(state, { arrived: 0, animations: 0, lamp: 'rgb(232, 160, 32)' }, `${engine}: the Colours row with reduced motion`);
+    assert.deepEqual(state, { arrived: 0, animations: 0, lamp: 'rgb(236, 159, 24)' }, `${engine}: the Colours row with reduced motion`);
     report.push({ engine, arrival: 'Colours row with reduced motion', finished: true });
     await context.close();
   }
@@ -708,7 +708,7 @@ async function checkModes(browser, engine) {
         probe.remove();
         return [getComputedStyle(li, '::before').backgroundColor, system];
       });
-      if (mode !== 'forced colours') assert.equal(lamp, 'rgb(232, 160, 32)', `${engine} ${width} ${mode}: the receipt lamp is lit`);
+      if (mode !== 'forced colours') assert.equal(lamp, 'rgb(236, 159, 24)', `${engine} ${width} ${mode}: the receipt lamp is lit`);
       else assert.equal(lamp, highlight, `${engine} ${width} forced colours: the receipt lamp is lit in Highlight`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${engine} ${width} ${mode}: no sideways scroll`);
       assert.deepEqual(errors, [], `${engine} ${width} ${mode}: page errors`);

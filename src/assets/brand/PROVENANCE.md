@@ -11,3 +11,8 @@
 ## Conference artwork proof
 
 `annual-conference-take10.png` retains the approved 1536 × 1024 plate from Take 9. An ImageGen study tested how warm matte ink would read on the two navy surfaces. The final plate projects the original `brand/` vector outlines onto the measured corners of the lectern plaque and programme. The wordmark spans 60% of the plaque. The k-square measures 22 mm on the assumed A5 landscape programme. The two ink impressions pick up the photographed grain and soften to match the local focus.
+
+
+## Clear Horizon sunlit pavilion finish, 10 December 2026
+
+`annual-conference-take11.png` applies a window-selective clear-sky daylight and warm interior lift (`scripts/build-clear-horizon-assets.mjs`) to `annual-conference-take10.png`, preserving the exact perspective-projected `brand/` vector wordmark on the lectern plaque and `k`-square on the table programme while shifting the harbour sky and cranes outside from overcast dusk to clear northern blue daylight.

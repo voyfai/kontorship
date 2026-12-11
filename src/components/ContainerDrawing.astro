@@ -19,71 +19,71 @@ const skin = outline([[0, 0, height], [length, 0, height], [length, 0, 0], [leng
 ---
 <defs>
   <linearGradient id="box-side-steel" x2=".28" y2="1" gradientUnits="objectBoundingBox">
-    <stop stop-color="#adc0b5"/><stop offset="1" stop-color="#899e94"/>
+    <stop stop-color="#8da5c2"/><stop offset="1" stop-color="#6984a6"/>
   </linearGradient>
   <linearGradient id="box-roof-steel" x2=".72" y2="1" gradientUnits="objectBoundingBox">
-    <stop stop-color="#dde2d4"/><stop offset="1" stop-color="#c5cec1"/>
+    <stop stop-color="#d2dce9"/><stop offset="1" stop-color="#b5c5da"/>
   </linearGradient>
   <linearGradient id="box-end-steel" x2=".3" y2="1" gradientUnits="objectBoundingBox">
-    <stop stop-color="#607975"/><stop offset="1" stop-color="#48615f"/>
+    <stop stop-color="#455f80"/><stop offset="1" stop-color="#2f4766"/>
   </linearGradient>
   <g id="box-side-fold">
-    <path d={'M0 9 2.6 6.4h3.3L7.8 9v' + (height - 18) + 'l-2 2H2.5L0 ' + (height - 9) + 'Z'} fill="var(--side-pan, #83998f)"/>
-    <path d={'M0 9 2.6 6.4v' + (height - 13.4) + 'L0 ' + (height - 9) + 'Z'} fill="var(--side-return, #637e76)"/>
-    <path d={'M5.9 6.4 7.8 9v' + (height - 18) + 'l-2 2Z'} fill="var(--side-lip, #c4cdbd)"/>
-    <path class="fine-steel" d={'M.6 9.1 2.8 7h2.7'} fill="none" stroke="#718a80" stroke-width=".55"/>
+    <path d={'M0 9 2.6 6.4h3.3L7.8 9v' + (height - 18) + 'l-2 2H2.5L0 ' + (height - 9) + 'Z'} fill="var(--side-pan, #6681a3)"/>
+    <path d={'M0 9 2.6 6.4v' + (height - 13.4) + 'L0 ' + (height - 9) + 'Z'} fill="var(--side-return, #486384)"/>
+    <path d={'M5.9 6.4 7.8 9v' + (height - 18) + 'l-2 2Z'} fill="var(--side-lip, #b0c2d9)"/>
+    <path class="fine-steel" d={'M.6 9.1 2.8 7h2.7'} fill="none" stroke="#567294" stroke-width=".55"/>
   </g>
   <g id="box-roof-fold">
-    <path d={'M0 7.8 2.5 5.2h2.8l1.8 2.5v' + (width - 15.6) + 'l-2.2 2.5H2.3L0 ' + (width - 7.8) + 'Z'} fill="var(--roof-pan, #c3cdbf)"/>
-    <path d={'M0 7.8 2.5 5.2v' + (width - 10.4) + 'L0 ' + (width - 7.8) + 'Z'} fill="var(--roof-lip, #e9e9d8)"/>
-    <path d={'M5.3 5.2 7.1 7.7v' + (width - 15.6) + 'l-2 2.6Z'} fill="var(--roof-return, #9eafa3)"/>
+    <path d={'M0 7.8 2.5 5.2h2.8l1.8 2.5v' + (width - 15.6) + 'l-2.2 2.5H2.3L0 ' + (width - 7.8) + 'Z'} fill="var(--roof-pan, #b2c3d8)"/>
+    <path d={'M0 7.8 2.5 5.2v' + (width - 10.4) + 'L0 ' + (width - 7.8) + 'Z'} fill="var(--roof-lip, #dfe7f2)"/>
+    <path d={'M5.3 5.2 7.1 7.7v' + (width - 15.6) + 'l-2 2.6Z'} fill="var(--roof-return, #889fba)"/>
   </g>
   <g id="box-lock">
-    <path d={'M-1.6 4h3.1l.5 2-1 1v' + (height - 14) + 'l1 1-.7 2h-2.9l-.6-2 1-1V7l-1-1Z'} fill="#324a4a"/>
-    <path d={'M-.9 6.5h1.7v' + (height - 13) + 'H-.9Z'} fill="#c2c9b8"/>
-    <path class="fine-steel" d={'M-.5 7v' + (height - 14)} stroke="#e6e5d1" stroke-width=".55"/>
+    <path d={'M-1.6 4h3.1l.5 2-1 1v' + (height - 14) + 'l1 1-.7 2h-2.9l-.6-2 1-1V7l-1-1Z'} fill="#1d334f"/>
+    <path d={'M-.9 6.5h1.7v' + (height - 13) + 'H-.9Z'} fill="#b8c7da"/>
+    <path class="fine-steel" d={'M-.5 7v' + (height - 14)} stroke="#dce4ef" stroke-width=".55"/>
     {[17, 47, 82].map(h => <g transform={'translate(0 ' + h + ')'}>
-      <rect x="-2.6" y="0" width="5.2" height="2.3" rx=".45" fill="#334a49"/>
-      <path d="M-2.4 .3h4.8v.8h-4.8Z" fill="#d0d1be"/>
+      <rect x="-2.6" y="0" width="5.2" height="2.3" rx=".45" fill="#1f3552"/>
+      <path d="M-2.4 .3h4.8v.8h-4.8Z" fill="#c6d3e3"/>
     </g>)}
-    <rect x="-2.2" y={height - 26.4} width="4.3" height="4.8" rx=".6" fill="#304749"/>
-    <path d={'M-.3 ' + (height - 23) + 'l2.4 1.2h6.3v-1.7H2.6l-2-1.1Z'} fill="#d6d5bd"/>
+    <rect x="-2.2" y={height - 26.4} width="4.3" height="4.8" rx=".6" fill="#1b304b"/>
+    <path d={'M-.3 ' + (height - 23) + 'l2.4 1.2h6.3v-1.7H2.6l-2-1.1Z'} fill="#ccd8e7"/>
   </g>
 </defs>
 <g id="member-container" stroke-linejoin="round" stroke-linecap="round">
   <g transform={planes.roof} data-panel="roof">
     <rect width={length} height={width} fill="var(--roof-steel, url(#box-roof-steel))"/>
     {roofFolds.map(x => <use href="#box-roof-fold" x={x}/>)}
-    <path d={'M2 3H' + (length - 2) + 'M2 ' + (width - 2.8) + 'H' + (length - 2)} fill="none" stroke="#9ead9f" stroke-width=".85"/>
+    <path d={'M2 3H' + (length - 2) + 'M2 ' + (width - 2.8) + 'H' + (length - 2)} fill="none" stroke="#879eb9" stroke-width=".85"/>
     {[0, length - castingLength].flatMap(x => [0, width - castingWidth].map(y =>
       <g transform={'translate(' + x + ' ' + y + ')'}>
-        <rect width={castingLength} height={castingWidth} rx=".55" fill="#91a198"/>
-        <rect x="1.45" y="1.75" width="4.25" height="2.85" rx="1.35" fill="#344c4a"/>
+        <rect width={castingLength} height={castingWidth} rx=".55" fill="#7c93b0"/>
+        <rect x="1.45" y="1.75" width="4.25" height="2.85" rx="1.35" fill="#1f3652"/>
       </g>
     ))}
-    <path d={memberImpression} transform={`translate(${length - 58} 19) scale(1.45)`} fill="var(--member-mark-ink, #435f61)" />
+    <path d={memberImpression} transform={`translate(${length - 58} 19) scale(1.45)`} fill="var(--member-mark-ink, #233c5c)" />
   </g>
 
   <g transform={planes.side} data-panel="side">
     <rect width={length} height={height} fill="var(--side-steel, url(#box-side-steel))"/>
     {sideFolds.map(x => <use href="#box-side-fold" x={x}/>)}
-    <rect y="0" width={length} height="4.1" fill="var(--top-rail, #9bac9f)"/>
-    <path d={'M1 1.15H' + (length - 1)} stroke="#d7ddc9" stroke-width="1.15"/>
-    <path d={'M1 4.1H' + (length - 1)} stroke="#657c72" stroke-width=".75"/>
-    <rect y={height - 5.7} width={length} height="5.7" fill="var(--bottom-rail, #627b73)"/>
-    <path d={'M1 ' + (height - 5.4) + 'H' + (length - 1)} stroke="#c3cbb8" stroke-width=".9"/>
+    <rect y="0" width={length} height="4.1" fill="var(--top-rail, #849cb8)"/>
+    <path d={'M1 1.15H' + (length - 1)} stroke="#cad7e7" stroke-width="1.15"/>
+    <path d={'M1 4.1H' + (length - 1)} stroke="#4b6687" stroke-width=".75"/>
+    <rect y={height - 5.7} width={length} height="5.7" fill="var(--bottom-rail, #496485)"/>
+    <path d={'M1 ' + (height - 5.4) + 'H' + (length - 1)} stroke="#b4c5d9" stroke-width=".9"/>
     {[length * .5 - 45, length * .5 + 45].map(x =>
       <g transform={'translate(' + x + ' ' + (height - 5.2) + ')'}>
-        <path d="M-5.2 0H5.2v4.6H-5.2Z" fill="#354d49"/>
-        <path d="M-5.2 4.6V0H5.2" fill="none" stroke="#a8b7a7" stroke-width=".7"/>
+        <path d="M-5.2 0H5.2v4.6H-5.2Z" fill="#1e3552"/>
+        <path d="M-5.2 4.6V0H5.2" fill="none" stroke="#91a7c2" stroke-width=".7"/>
       </g>
     )}
     {[0, length - castingLength].map(x => <g transform={'translate(' + x + ')'}>
-      <rect x=".35" y="0" width={castingLength - .7} height={height} fill="var(--corner-post, #91a599)"/>
-      <path d={'M' + (x ? .75 : castingLength - .75) + ' 4.4v' + (height - 8.8)} stroke="#627b71" stroke-width=".8"/>
+      <rect x=".35" y="0" width={castingLength - .7} height={height} fill="var(--corner-post, #7991ae)"/>
+      <path d={'M' + (x ? .75 : castingLength - .75) + ' 4.4v' + (height - 8.8)} stroke="#486383" stroke-width=".8"/>
       {[0, height - castingHeight].map(y => <g transform={'translate(0 ' + y + ')'}>
-        <rect width={castingLength} height={castingHeight} rx=".45" fill="#778c81"/>
-        <rect x="1.8" y="1.15" width="3.6" height="2.5" rx=".95" fill="#304745"/>
+        <rect width={castingLength} height={castingHeight} rx=".45" fill="#5e7898"/>
+        <rect x="1.8" y="1.15" width="3.6" height="2.5" rx=".95" fill="#1b314d"/>
       </g>)}
     </g>)}
   </g>
@@ -91,29 +91,29 @@ const skin = outline([[0, 0, height], [length, 0, height], [length, 0, 0], [leng
   <g transform={planes.doors} data-panel="doors">
     <rect width={width} height={height} fill="var(--end-steel, url(#box-end-steel))"/>
     {[4.7, width / 2 + 1.4].map(x => <g transform={'translate(' + x + ' 4.2)'}>
-      <rect width={width / 2 - 6.1} height={height - 9.2} rx="1.2" fill="none" stroke="#2d4445" stroke-width="1.65"/>
+      <rect width={width / 2 - 6.1} height={height - 9.2} rx="1.2" fill="none" stroke="#1b314d" stroke-width="1.65"/>
       {[10, 27, 44, 61, 78].map(y => <g transform={'translate(2.2 ' + y + ')'}>
-        <path d="M0 3 2 0h34.2l2.2 2.8v1H0Z" fill="var(--door-press, #455e5b)"/>
-        <path d="M1 3.9h36.6" stroke="#81958a" stroke-width=".9"/>
+        <path d="M0 3 2 0h34.2l2.2 2.8v1H0Z" fill="var(--door-press, #314a69)"/>
+        <path d="M1 3.9h36.6" stroke="#6a84a4" stroke-width=".9"/>
       </g>)}
     </g>)}
-    <path d={'M' + width / 2 + ' 4v' + (height - 8)} stroke="#263f40" stroke-width="2.5"/>
-    <path d={'M4.6 2.8H' + (width - 4.6) + 'M5 ' + (height - 3.8) + 'H' + (width - 5)} stroke="#9cad9d" stroke-width="1"/>
+    <path d={'M' + width / 2 + ' 4v' + (height - 8)} stroke="#152942" stroke-width="2.5"/>
+    <path d={'M4.6 2.8H' + (width - 4.6) + 'M5 ' + (height - 3.8) + 'H' + (width - 5)} stroke="#849cb8" stroke-width="1"/>
     {[0, width].map((x, i) => <g transform={'translate(' + x + ') scale(' + (i ? '-1' : '1') + ' 1)'}>
-      <rect x=".25" y="0" width="3.3" height={height} fill="#7d9185"/>
+      <rect x=".25" y="0" width="3.3" height={height} fill="#647e9e"/>
       {[12, 38, 65, 89].map(y => <g transform={'translate(.7 ' + y + ')'}>
-        <path d="M.8 .2h3.1l3.8 1.4v1.5l-3.8 1H.8Z" fill="#adbaaa" stroke="#3b5350" stroke-width=".5"/>
-        <rect x="1.1" y="-.45" width="1.75" height="5.25" rx=".45" fill="#c2c8b7"/>
+        <path d="M.8 .2h3.1l3.8 1.4v1.5l-3.8 1H.8Z" fill="#9bb0c9" stroke="#243c5a" stroke-width=".5"/>
+        <rect x="1.1" y="-.45" width="1.75" height="5.25" rx=".45" fill="#b4c5d9"/>
       </g>)}
       {[0, height - castingHeight].map(y => <g transform={'translate(0 ' + y + ')'}>
-        <rect width={castingWidth} height={castingHeight} rx=".45" fill="#72867c"/>
-        <rect x="1.45" y="1.15" width="3.55" height="2.5" rx=".9" fill="#263e3e"/>
+        <rect width={castingWidth} height={castingHeight} rx=".45" fill="#5a7494"/>
+        <rect x="1.45" y="1.15" width="3.55" height="2.5" rx=".9" fill="#162b45"/>
       </g>)}
     </g>)}
     {[14.5, 37, width / 2 + 11, width - 14].map(x => <use href="#box-lock" x={x}/>)}
   </g>
-  <path d={skin} fill="none" stroke="var(--edge-ink, #334945)" stroke-width="1.45"/>
-  <path d={edge} fill="none" stroke="#526a61" stroke-width="1.1"/>
+  <path d={skin} fill="none" stroke="var(--edge-ink, #1c3350)" stroke-width="1.45"/>
+  <path d={edge} fill="none" stroke="#3c5778" stroke-width="1.1"/>
 </g>
 
 <style>

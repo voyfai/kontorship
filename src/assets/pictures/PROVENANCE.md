@@ -128,3 +128,89 @@ Desktop Take 7 and phone Take 6 are new ImageGen harbour exposures, based on the
 | `k11-m-harbour-take6.webp` | 1440 × 1800 | 915,754 bytes | 6,079 bytes |
 
 The skyline measures 113.7 CSS pixels at 1440. In the lower text zone, the worst-pixel contrast against the paper-coloured footer type is 11.15:1 on desktop and 11.8:1 on phone. The working negative, grading recipe and real-page comparison are in `.shots/k11-focus/`.
+
+
+## Clear Horizon edition (Gemini Pro Image + v3 Hasselblad Daylight Grade), 11 December 2026
+
+Generated via Antigravity built-in Gemini image model (`image-generator`) under Google Terms of Service, finished in 16-bit/sRGB linear OKLab with `scripts/apply-grade-v3-clear.mjs` and `scripts/build-8k-hero-and-native-set.mjs` (Sharp 0.35 / libvips 8.18, FFmpeg 8.1.2). No real carrier logos, ship names, IMO numbers or identifiable private persons appear.
+
+| Delivered master | Source / Registration | Dimensions | Grade check (`check-grade-v3.mjs`) |
+| --- | --- | ---: | --- |
+| `k01-a-clear-take9.png` | Gemini 250mm telephoto `k01_ulcv_telephoto_clear_1796984227433.jpg` + 4 native `2172×724` ocean-wave donor plates (`HERO_STERN = 0.7247`, zero top white fade) | 7680 × 3414 | Pass |
+| `k01-b-sunlit-take9.png` | Gemini registered golden-sunbreak edit `k01_ulcv_telephoto_sunlit_1796984247204.jpg` + 8K wave donor plates | 7680 × 3414 | Pass |
+| `k02-a-clear-take8.png` | Registered `9:16` Retina composition of `k01_ulcv_telephoto_clear_1796984227433.jpg` + wave donor plate (zero top white fade) | 1800 × 3200 | Pass |
+| `k02-b-sunlit-take8.png` | Registered `9:16` golden-sunbreak edit `k01_ulcv_telephoto_sunlit_1796984247204.jpg` + wave donor plate | 1800 × 3200 | Pass |
+| `k03-clear-take4.png` | Gemini `k03_raw_clear_1796935665190.jpg` (pristine 40ft container under white RMG portal) | 1800 × 3000 | Pass |
+| `k04-a-clear-take8.png` | Gemini orthogonal `k04_ortho_clear_1796983694501.jpg` (24,000-TEU ULCV + flat-boom white/navy Megamax cranes) | 3840 × 1536 | Pass |
+| `k04-b-sunlit-take8.png` | Gemini registered golden-sunbreak edit `k04_ortho_sunlit_1796983752620.jpg` | 3840 × 1536 | Pass |
+| `k04-m-a-clear-take7.png` | `4:3` native mobile composition of `k04_ortho_clear_1796983694501.jpg` | 1600 × 1200 | Pass |
+| `k04-m-b-sunlit-take7.png` | `4:3` native mobile composition of `k04_ortho_sunlit_1796983752620.jpg` | 1600 × 1200 | Pass |
+| `k08-office-take5.png` | Gemini `k08_office_clear_1796935866278.jpg` (sunlit oak & glass MD office over Megamax quay) | 1600 × 2000 | Pass |
+| `k11-harbour-take8.png` | Gemini `k11_modern_harbour_1796983723247.jpg` (5 horizontal-boom white Megamax cranes + `#0F2238` ultramarine water) | 3840 × 1646 | Pass |
+| `k11-m-harbour-take7.png` | Matching phone clear-horizon crop of `k11_modern_harbour_1796983723247.jpg` | 1440 × 1800 | Pass |
+| `k12-empty-berth-take7.png` | Gemini `k12_modern_berth_1796983733711.jpg` (spotless concrete pier, matte-graphite bollard, distant white Megamax cranes) | 3600 × 2400 | Pass |
+| `k12-m-empty-berth-take2.png` | Matching phone clear-morning berth crop of `k12_modern_berth_1796983733711.jpg` | 1440 × 2240 | Pass |
+| `n2-letter-take5.png` | Gemini `n2_joining_glass_room_portrait_1796983853237.jpg` (sunlit glass-and-oak harbourside signing room matching `K08`) | 1600 × 2000 | Pass |
+| `n2-m-letter-take2.png` | Gemini `n2_joining_glass_room_landscape_1796983869544.jpg` (matching `3:2` sunlit glass-and-oak harbourside room) | 1800 × 1200 | Pass |
+| `s1-share-take5.jpg` | `1200 × 630` crop of `k01-b-sunlit-take9.png` with `#14181F` vector wordmark | 1200 × 630 | Pass |
+| `m0-v8-desktop-web.{mp4,webm}` | 144-frame 24 fps BT.709/sRGB H.264 + SVT-AV1 golden-sunbreak sweep between `K01-a` Take 9 and `K01-b` Take 9 | 2560 × 1138 | Pass |
+| `m0-v8-phone-web.{mp4,webm}` | 144-frame 24 fps BT.709/sRGB H.264 + SVT-AV1 golden-sunbreak sweep between `K02-a` Take 8 and `K02-b` Take 8 | 1080 × 1920 | Pass |
+
+### Hero water retouch, 11 December 2026
+
+The retouch uses the registered Clear Horizon exposures above and the four existing water donors from the 7 December harbour retake. One continuous texture field carries the ripples from the horizon into the foreground. The original photograph supplies the sky, vessel and nearby wake. The colour profiles and film matrix, primaries and transfer curve are embedded in the delivered files.
+
+| Asset | Derivation | Size |
+|---|---|---|
+| `k01-a-clear-take10.png` and `k01-b-sunlit-take10.png` | K01 Take 9 with the continuous desktop water composite | 7680 × 3414 |
+| `k02-a-clear-take9.png` and `k02-b-sunlit-take9.png` | K02 Take 8 with the corresponding portrait composite | 1800 × 3200 |
+| `m0-v9-desktop-web.{mp4,webm}` | 144 frames at 24 fps from both K01 Take 10 exposures | 2560 × 1138 |
+| `m0-v9-phone-web.{mp4,webm}` | 144 frames at 24 fps from both K02 Take 9 exposures | 1080 × 1920 |
+
+### Hull contact retouch, 11 December 2026
+
+The shared telephoto source supplies the traced hull and a soft luminance sample of the wake. The existing water donors carry the ripples up to the silhouette. The new contact shadow and wake share that texture.
+
+| Asset | Derivation | Size |
+|---|---|---|
+| `k01-a-clear-take11.png` and `k01-b-sunlit-take11.png` | Desktop retouch at the registered vessel silhouette | 7680 × 3414 |
+| `k02-a-clear-take10.png` and `k02-b-sunlit-take10.png` | Corresponding portrait retouch | 1800 × 3200 |
+| `m0-v10-desktop-web.{mp4,webm}` | 144 frames at 24 fps from both K01 Take 11 exposures | 2560 × 1138 |
+| `m0-v10-phone-web.{mp4,webm}` | 144 frames at 24 fps from both K02 Take 10 exposures | 1080 × 1920 |
+
+### Water contact and full-frame light transition, 11 December 2026
+
+The sunlit K01 Take 11 crop provided the input for the waterline edit. The edit supplies the bow wave, broken reflection and stern wash. The same registered retouch appears in both exposures and portrait framing, with the morning colour drawn from the clear still. The film starts and ends on those paired stills. The full frame changes light in the local proof.
+
+| Asset | Derivation | Size |
+|---|---|---|
+| `k01-a-clear-take12.png` and `k01-b-sunlit-take12.png` | Registered waterline retouch of K01 Take 11 | 7680 × 3414 |
+| `k02-a-clear-take11.png` and `k02-b-sunlit-take11.png` | The same retouch registered in the portrait framing | 1800 × 3200 |
+| `m0-v11-desktop-web.{mp4,webm}` | 144 frames at 24 fps from both K01 Take 12 exposures | 3200 × 1422 |
+| `m0-v11-phone-web.{mp4,webm}` | 144 frames at 24 fps from both K02 Take 11 exposures | 1080 × 1920 |
+
+Retouch direction. The exact vessel and the horizon stay registered. Small waves partially cover the red boot stripe. Subdued grey foam breaks at the bow and a pale propeller wake spreads behind the stern. Ripples interrupt the reflection under the hull.
+
+### Wider quay framing, 11 December 2026
+
+The ImageGen retake `exec-e2b074a5-5338-4844-b8db-b8a639728cad.png` used the sunlit K04 Take 8 as a reference. It shows the full vessel at a working berth from farther across the basin, with clear crane bracing and reflections in the foreground. The desktop master keeps the native frame. The phone crop frames the working crane and stern. A slight exposure and colour grade makes the earlier light state from the same pixels.
+
+| Assets | Size |
+|---|---|
+| `k04-a-clear-take9.png` and `k04-b-sunlit-take9.png` | 1983 × 793 |
+| `k04-m-a-clear-take8.png` and `k04-m-b-sunlit-take8.png` | 1056 × 792 |
+
+### Quay sky and closing harbour, 11 December 2026
+
+The K04 Take 3 mattes follow the steel and fine rigging in desktop Take 9 and its phone crop. They key the crane pixels against the nearby sky. Desktop Take 10 and phone Take 9 lighten the upper blue sky from those registered takes. The silhouette stays registered during the light change.
+
+The new K11 uses the 1915 × 821 harbour exposure from ImageGen `exec-a05c9a03-f765-4261-893b-3d0dd9a6d28e.png` at its original scale in the centre. The outpaint `exec-804d80cd-eaa7-48a7-a81c-2354d3c4fcb1.png` extends the shore, sky and sea. The finish matches the upper sky to Daylight Chalk, warms the horizon and brings the dark ripples toward Harbour Navy under the footer lettering. The phone crop takes the working harbour from the same finished frame.
+
+| Asset | Size |
+|---|---|
+| `k04-a-clear-take10.png` and `k04-b-sunlit-take10.png` | 1983 × 793 |
+| `k04-m-a-clear-take9.png` and `k04-m-b-sunlit-take9.png` | 1056 × 792 |
+| `k04-crane-matte-desktop-take3.webp` | 1983 × 793 |
+| `k04-crane-matte-phone-take3.webp` | 1056 × 792 |
+| `k11-harbour-take9.png` | 2880 × 1234 |
+| `k11-m-harbour-take8.png` | 1224 × 1224 |

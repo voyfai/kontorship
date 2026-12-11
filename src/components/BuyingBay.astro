@@ -59,15 +59,15 @@ const leafEdges = `M${bookFront.join(' ')}L${bookCorner.join(' ')} ${bookSide.jo
   <defs>
     <ContainerDrawing />
     <linearGradient id="bay-hull-face" x1="0" y1="0" x2=".18" y2="1">
-      <stop stop-color="#46595e"/><stop offset=".35" stop-color="#364950"/><stop offset="1" stop-color="#293a44"/>
+      <stop stop-color="#2e4663"/><stop offset=".35" stop-color="#223752"/><stop offset="1" stop-color="#172940"/>
     </linearGradient>
     <linearGradient id="bay-top-steel" x2=".6" y2="1">
-      <stop stop-color="#8d9f9b"/><stop offset="1" stop-color="#5e7475"/>
+      <stop stop-color="#758fae"/><stop offset="1" stop-color="#486282"/>
     </linearGradient>
     <linearGradient id="bay-route-ink" gradientUnits="userSpaceOnUse" x1={origin.x} y1="0" x2={berth.x} y2="0">
-      <stop stop-color="#6c8783" stop-opacity=".18"/>
-      <stop offset=".45" stop-color="#6c8783" stop-opacity=".72"/>
-      <stop offset="1" stop-color="#6c8783"/>
+      <stop stop-color="#5d7b9e" stop-opacity=".18"/>
+      <stop offset=".45" stop-color="#5d7b9e" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#5d7b9e"/>
     </linearGradient>
     <g id="bay-container-panels" stroke-linejoin="round">
       <g transform={wallPlane}>
@@ -100,34 +100,34 @@ const leafEdges = `M${bookFront.join(' ')}L${bookCorner.join(' ')} ${bookSide.jo
     <text class="drawing-detail negotiated-label" x="440" y="46">{diagram.negotiation}</text>
     <g class="vessel" transform={`translate(${hull.x} ${hull.y})`} aria-hidden="true">
       <g transform={`matrix(${cos} .5 0 1 0 0)`} stroke-linejoin="round">
-        <g fill="#4a6469">
+        <g fill="#314b6b">
           <path d={section} transform={`translate(${depth} ${-depth})`}/>
           <path d={hullSide}/>
         </g>
-        <path d={`M0 -3l${depth} ${-depth}h${beam}l${-depth} ${depth}z`} fill="url(#bay-top-steel)" stroke="#8faba1" stroke-width="1"/>
-        <path d={section} fill="url(#bay-hull-face)" stroke="#8caaa2" stroke-width="1.5"/>
-        <path d={`M3 16H${beam - 3}`} stroke="#7c908a" stroke-opacity=".6" stroke-width="1"/>
-        <path d={`M10 40H${beam - 10}`} stroke="#95a7a0" stroke-opacity=".28" stroke-width="1"/>
-        <path d={`M0 -3H${beam}`} stroke="#c1ccc0" stroke-width="1.9"/>
+        <path d={`M0 -3l${depth} ${-depth}h${beam}l${-depth} ${depth}z`} fill="url(#bay-top-steel)" stroke="#7894b5" stroke-width="1"/>
+        <path d={section} fill="url(#bay-hull-face)" stroke="#7490b2" stroke-width="1.5"/>
+        <path d={`M3 16H${beam - 3}`} stroke="#617c9e" stroke-opacity=".6" stroke-width="1"/>
+        <path d={`M10 40H${beam - 10}`} stroke="#7d96b5" stroke-opacity=".28" stroke-width="1"/>
+        <path d={`M0 -3H${beam}`} stroke="#b5c6dc" stroke-width="1.9"/>
       </g>
     </g>
     <g class="deck-cargo" aria-hidden="true">
       {cargo.map(({ x, y }) => <use x={x} y={y} href="#bay-neighbour"/>)}
     </g>
     <g class="bay-register" transform={`translate(${berth.x} ${berth.y})`} fill="none" aria-hidden="true">
-      <path class="empty-seat" d={emptySeat} fill="#97b0a5" fill-opacity=".12" stroke="#9db7ab" stroke-width="1.15" stroke-dasharray="3 4" />
+      <path class="empty-seat" d={emptySeat} fill="#7fa0c4" fill-opacity=".14" stroke="#8aa8ca" stroke-width="1.15" stroke-dasharray="3 4" />
       <g transform={`matrix(${cos} -.5 ${cos} .5 0 0)`}>
-        <rect class="slot-footprint" width={length} height={width} fill="#e1ead8" stroke="#a9beb0" stroke-width="1"/>
-        <path d={`M0 10V0h13M${length - 13} ${width}h13v-10`} stroke="#cadbc9" stroke-width="2.4"/>
-        <path class="load-contact" pathLength="1" d={`M-2 ${width + 1}H${length + 1}`} stroke="#d7e5cd" stroke-width="2.4"/>
+        <rect class="slot-footprint" width={length} height={width} fill="#cfdceb" stroke="#93aecb" stroke-width="1"/>
+        <path d={`M0 10V0h13M${length - 13} ${width}h13v-10`} stroke="#b8cbe0" stroke-width="2.4"/>
+        <path class="load-contact" pathLength="1" d={`M-2 ${width + 1}H${length + 1}`} stroke="#c9d8ea" stroke-width="2.4"/>
       </g>
     </g>
   </g>
 
   <g class="data-traces" fill="none" stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
     <path class="route-guide" d={route} stroke="url(#bay-route-ink)"/>
-    <path class="booking-trace" pathLength="1" d={route} stroke="#b5cabe"/>
-    <path class="volume-trace" pathLength="1" d={route} stroke="#91afa6"/>
+    <path class="booking-trace" pathLength="1" d={route} stroke="#a6bdd6"/>
+    <path class="volume-trace" pathLength="1" d={route} stroke="#7a98ba"/>
   </g>
   <g class="station station-booking" data-pool-part="booking">
     <rect class="source-hit" x="20" y="-19" width="318" height="111" fill="transparent"/>
@@ -137,10 +137,10 @@ const leafEdges = `M${bookFront.join(' ')}L${bookCorner.join(' ')} ${bookSide.jo
     </g>
     <text class="drawing-detail drag-hint" x="35" y="108">{diagram.dragHint}</text>
     <text class="drawing-detail route-label" id="booking-route-detail" x="36" y="46">{diagram.route}</text>
-    <path class="booking-frame" d="M35 139v-12h14m79 106h14v-12" fill="none" stroke="#bfd0c3" stroke-width="1.8" aria-hidden="true"/>
+    <path class="booking-frame" d="M35 139v-12h14m79 106h14v-12" fill="none" stroke="#adc2d9" stroke-width="1.8" aria-hidden="true"/>
   </g>
   <text class="drawing-detail docked-route" x={labelEdge} y="138" text-anchor="end">{diagram.route}</text>
-  <path class="identity-leader" d={`M355 105H369L${dockX} ${dockY}`} fill="none" stroke="#b9ccbd" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+  <path class="identity-leader" d={`M355 105H369L${dockX} ${dockY}`} fill="none" stroke="#a8bed6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
   <g class="member-unit" data-cargo-handle data-pool-part="booking" aria-hidden="true">
     <g class="box-projection">
       <use href="#member-container" data-model="member" transform={registeredUnit} />
@@ -149,18 +149,18 @@ const leafEdges = `M${bookFront.join(' ')}L${bookCorner.join(' ')} ${bookSide.jo
   <g class="station station-customers" data-pool-part="customers">
     <rect x="25" y="271" width="367" height="102" fill="transparent"/>
     <g class="ledger-register" transform="translate(99 286)" aria-hidden="true">
-      <path d={leafEdges} fill="none" stroke="#607671" stroke-width="7" stroke-linejoin="round" transform="translate(0 3)" />
-      <path d={leafEdges} fill="none" stroke="#9aa98f" stroke-width="3" stroke-linejoin="round" transform="translate(0 2.4)" />
+      <path d={leafEdges} fill="none" stroke="#496282" stroke-width="7" stroke-linejoin="round" transform="translate(0 3)" />
+      <path d={leafEdges} fill="none" stroke="#8299b5" stroke-width="3" stroke-linejoin="round" transform="translate(0 2.4)" />
       <g transform={bookPlane}>
-        <path d={`M-2 -2H${bookWidth + 2}V${bookDepth + 2}H-2Z`} fill="#647d76"/>
+        <path d={`M-2 -2H${bookWidth + 2}V${bookDepth + 2}H-2Z`} fill="#4d6787"/>
         <path class="ledger-face" d={`M0 1Q20 -1 39 2V${bookDepth - 1}Q20 ${bookDepth - 3} 0 ${bookDepth}Z`}/>
         <path class="ledger-leaf" d={`M40 2Q59 -1 ${bookWidth} 1V${bookDepth}Q58 ${bookDepth - 3} 40 ${bookDepth - 1}Z`}/>
-        <use href="#bay-member-mark" transform="translate(9 9) scale(.54)" fill="#354e4f"/>
-        <path d="M8 32H29M8 39H29M8 46H23M48 22H70M48 30H70M48 38H70M48 46H64" fill="none" stroke="#667c72" stroke-width="1.25"/>
-        <path class="ledger-entry" d="M48 13H68" fill="none" stroke="#3b5958" stroke-width="2.2"/>
+        <use href="#bay-member-mark" transform="translate(9 9) scale(.54)" fill="#1c3554"/>
+        <path d="M8 32H29M8 39H29M8 46H23M48 22H70M48 30H70M48 38H70M48 46H64" fill="none" stroke="#536c8a" stroke-width="1.25"/>
+        <path class="ledger-entry" d="M48 13H68" fill="none" stroke="#233e61" stroke-width="2.2"/>
       </g>
     </g>
-    <path class="ledger-brackets" d="M32 315v-9h9m135 43v9h-10" fill="none" stroke="#bfd0c3" stroke-width="1.8" aria-hidden="true"/>
+    <path class="ledger-brackets" d="M32 315v-9h9m135 43v9h-10" fill="none" stroke="#adc2d9" stroke-width="1.8" aria-hidden="true"/>
     <text class="ledger-title" x="192" y="312">{diagram.ledger}</text>
     <text class="drawing-detail owner-label" x="193" y="339">{diagram.owner}</text>
     <text class="drawing-detail retained-label" x="193" y="339">{diagram.retained}</text>
@@ -175,10 +175,10 @@ const leafEdges = `M${bookFront.join(' ')}L${bookCorner.join(' ')} ${bookSide.jo
   :global(.is-dragging) .pool-plate, :global(.is-dragging) .member-unit { cursor:grabbing; }
   .station-title, .ledger-title { fill:var(--night-ink); font:500 25px/1 var(--f-sans); letter-spacing:-.028em; }
   .ledger-title { font-size:24px; }
-  .drawing-detail { fill:#b6c8c0; font:400 17px/1 var(--f-sans); letter-spacing:-.008em; }
+  .drawing-detail { fill:#b8c7d9; font:400 17px/1 var(--f-sans); letter-spacing:-.008em; }
   .deck-cargo {
-    --doors:#5c7275; --roof:#80938b; --wall:#526a6d; --fold:#485e62;
-    --roof-line:#73897e; --edge:#8ba299;
+    --doors:#3e5775; --roof:#6680a1; --wall:#334b69; --fold:#273d57;
+    --roof-line:#556f91; --edge:#7792b3;
   }
   .vessel, .deck-cargo { opacity:var(--vessel-level,1); }
   .member-unit {
@@ -229,9 +229,9 @@ const leafEdges = `M${bookFront.join(' ')}L${bookCorner.join(' ')} ${bookSide.jo
   .empty-seat { opacity:calc((1 - var(--progress)) * (.56 + .4 * var(--booking-ink,0))); }
   .identity-leader { opacity:calc(var(--dock-ink,0) * var(--leader-level,1)); }
   .owner-label { display:var(--owner-name,inline); }
-  .retained-label { display:var(--owned,none); fill:#e3eedf; font-size:21px; font-weight:500; }
-  .ledger-face { fill:var(--record-face,#aabbab); }
-  .ledger-leaf { fill:var(--record-leaf,#c9d0bf); }
+  .retained-label { display:var(--owned,none); fill:#dce6f2; font-size:21px; font-weight:500; }
+  .ledger-face { fill:var(--record-face,#9eb2c9); }
+  .ledger-leaf { fill:var(--record-leaf,#bccbe0); }
   .ledger-entry, .ledger-brackets { opacity:var(--ledger-ink,0); }
   @media (prefers-reduced-motion:no-preference) {
     .member-unit { transition:offset-distance var(--d3) var(--ease), opacity var(--d2); }
@@ -276,5 +276,5 @@ const leafEdges = `M${bookFront.join(' ')}L${bookCorner.join(' ')} ${bookSide.jo
     .term-title, .shared-label, .negotiated-label { translate:var(--term-shift) -12px; }
     .route-label, .drag-hint { translate:0 var(--station-rise); }
   }
-  @media(forced-colors:active) { .pool-plate { forced-color-adjust:none; background:#1f2a36; } }
+  @media(forced-colors:active) { .pool-plate { forced-color-adjust:none; background:#0f2238; } }
 </style>

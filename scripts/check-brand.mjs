@@ -1049,7 +1049,7 @@ async function checkBookingFrame(page, width, name) {
       proofX: Math.round(p.left), proofWidth: Math.round(p.width) };
   });
   const framed = width > 420, mount = !framed ? 0 : width < 1024 ? 10 : 20;
-  assert.deepEqual(frame, { background: framed ? 'rgb(40, 51, 63)' : 'rgba(0, 0, 0, 0)', radius: framed ? '16px' : '0px',
+  assert.deepEqual(frame, { background: framed ? 'rgb(24, 45, 71)' : 'rgba(0, 0, 0, 0)', radius: framed ? '16px' : '0px',
     padding: `${mount}px`, holdsProof: true, holdsHeading: false, beats: 3, frameStill: true,
     proofInset: framed ? mount : frame.proofInset, proofNarrower: framed ? 2 * mount : frame.proofNarrower,
     proofX: framed ? frame.proofX : 0, proofWidth: framed ? frame.proofWidth : width }, name + ' booking frame');
@@ -1120,7 +1120,7 @@ async function checkPages(browser, engine) {
     assert.equal(await opening.locator('[lang="de"]').innerText(), 'Kontor');
     // The Hansa source moved with the history into the story sheet (Name step, Proof B): same href,
     // read from the closed dialog (#history .source-link no longer exists).
-    assert.equal(await opening.getByRole('link').getAttribute('href'), await page.locator('dialog[data-sheet="story"] .source-link').getAttribute('href'));
+    assert.equal(await opening.getByRole('link').getAttribute('href'), await page.locator('dialog[data-sheet="story"] .source-link').first().getAttribute('href'));
     assert.ok((await opening.getByRole('link').boundingBox()).height >= 24);
     const leadBox = await opening.first().boundingBox();
     const originBox = await opening.last().boundingBox();
@@ -1223,7 +1223,7 @@ async function checkPages(browser, engine) {
         intervalOut: document.getElementById('marks-title').getBoundingClientRect().top - r.bottom,
         docs: [...el.querySelectorAll('.terms-body, .portal-specimen')].map(d => getComputedStyle(d).backgroundColor) };
     });
-    assert.equal(typePanel.ground, 'rgb(235, 229, 218)');
+    assert.equal(typePanel.ground, 'rgb(241, 239, 233)');
     assert.equal(typePanel.radius, '16px');
     assert.equal(typePanel.holdsHeading, false, 'The Type heading stands on the chapter paper, not on the panel');
     assert.deepEqual(typePanel.headingGrounds, ['rgba(0, 0, 0, 0)'], 'Nothing paints a second tone behind the Type heading');
@@ -1233,7 +1233,7 @@ async function checkPages(browser, engine) {
     assert.ok(Math.abs(typePanel.belowHead - (phone ? 32 : 64)) <= 1, `The panel starts --s-head below the Type heading and lead (${typePanel.belowHead})`);
     assert.ok(Math.abs(typePanel.padTop - (phone ? 28 : 56)) <= 1 && Math.abs(typePanel.padBottom - (phone ? 28 : 56)) <= 1,
       `The Type panel's padding is 56 / 28 above and below (${typePanel.padTop}, ${typePanel.padBottom})`);
-    assert.deepEqual(typePanel.docs, ['rgb(243, 239, 230)', 'rgb(243, 239, 230)'], 'Documents are paper on the panel');
+    assert.deepEqual(typePanel.docs, ['rgb(250, 249, 245)', 'rgb(250, 249, 245)'], 'Documents are paper on the panel');
     assert.ok(typePanel.bleed.every(b => Math.abs(b - typePanel.halfMargin) <= 1), `The Type panel reaches half the page margin past the wrap (${typePanel.bleed}, ${typePanel.halfMargin})`);
     assert.ok(Math.abs(typePanel.interval - (phone ? 112 : 224)) <= 2, 'One chapter interval from the colours chapter to the Type heading');
     assert.ok(Math.abs(typePanel.intervalOut - (phone ? 112 : 224)) <= 2, 'One chapter interval from the Type panel to the Marks heading');
@@ -1288,11 +1288,11 @@ async function checkPages(browser, engine) {
     assert.match(await receiptLog.first().innerText(),/Booking sent/);
     assert.match(await receiptLog.last().innerText(),/Booking received[\s\S]*Now counted/);
     const receiptColours = await receiptLog.evaluateAll(rows=>rows.map(row=>getComputedStyle(row,'::before').backgroundColor));
-    assert.deepEqual(receiptColours,['rgba(0, 0, 0, 0)','rgb(232, 160, 32)']);
+    assert.deepEqual(receiptColours,['rgba(0, 0, 0, 0)','rgb(236, 159, 24)']);
     const receiptGround = await page.locator('.desk-receipt').evaluate(el=>getComputedStyle(el).backgroundColor);
-    assert.equal(receiptGround,'rgb(31, 42, 54)');
+    assert.equal(receiptGround,'rgb(15, 34, 56)');
     assert.equal(await page.locator('.terms-signature').evaluate(el=>getComputedStyle(el).backgroundColor), receiptGround);
-    assert.equal(await page.locator('.retained-entry').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(243, 239, 230)');
+    assert.equal(await page.locator('.retained-entry').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(250, 249, 245)');
     Object.assign(result, {invoiceType, receiptColours});
     const initial = page.locator('.initial-plate .initial-print').first();
     const impression = page.locator('.initial-plate .initial-print').last();
@@ -1431,7 +1431,7 @@ async function checkPages(browser, engine) {
       edge: (s => `${s.borderTopWidth} ${s.borderTopColor}`)(getComputedStyle(document.querySelector('#marks .volume-sheet'))),
       beats: document.querySelectorAll(':is(#typefaces, #marks) :is([data-brand-beat], [data-brand-follow])').length,
       settle: document.querySelectorAll('#marks [data-brand-arrival="posts"] .post-registration path').length })),
-      { card: 'rgb(40, 51, 63)', radii: ['16px', '16px'], edge: '1px rgb(141, 138, 134)', beats: 7, settle: 4 });
+      { card: 'rgb(24, 45, 71)', radii: ['16px', '16px'], edge: '1px rgb(127, 142, 159)', beats: 7, settle: 4 });
     // Side by side, the source link under the post card and the volume caption share their first
     // baseline (owner, design-review: "In rows with separate columns ... check the first baselines
     // together"); the boxes differ by 4 px for it (brand-case.css section 7; type-marks fix, 9 Dec).
@@ -1476,7 +1476,7 @@ async function checkPages(browser, engine) {
     await page.waitForFunction(() => document.querySelector('.folio-mast nav a[aria-current="location"]')?.hash === '#reference');
     if (width === 390) result.motionClips = await checkFilms(page);
     result.ratios = await palette(page);
-    assert.deepEqual(result.ratios.map(c => c.ratio), [15.10, 6.57, 12.68]);
+    assert.deepEqual(result.ratios.map(c => c.ratio), [16.89, 7.3, 15.26]);
     const logoWidths = await page.locator('.handling-list .working-square,.handling-list .working-word,.handling-list .minimum-square,.handling-list dt:not(.crowded-word) .minimum-word')
       .evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().width)));
     assert.deepEqual(logoWidths, [28,124,16,96]);

@@ -70,24 +70,23 @@
 }
 
 :root {
-  /* ---- Palette (contrast on paper, measured) ---- */
-  --paper: #f3efe6;   /* the ground, and the exact colour every picture melts to */
-  --surface: #ebe5da; /* one object surface: the lanes card. Nothing else */
-  --ink: #1d1a16;     /* 15.1:1. Headings, lead, labels, the primary button */
-  --ink-2: #4a433b;   /* 8.5:1. Body, the launch line, secondary links */
-  --mute: #6b6156;    /* 5.3:1 (4.8:1 on surface). Numerals, notes, colophon, the quiet half of a statement */
-  --line: #d6cdbd;    /* the page's one hairline, in the footer. Decorative */
-  --field: #8c8478;   /* the underline of a form field, 3.2:1 */
-  --amber: #e8a020;   /* lamplight. Never text, rule, border, outline or fill behind text */
-  /* The second ground (owner, 2026-12-04): the harbour's night water, sampled from K11, so the footer
-     picture and the quay band melt straight into it. A section on .night swaps the ink tokens for these. */
-  --night: #1f2a36;
-  --night-ink: #f3efe6;   /* 12.68:1 on night */
-  --night-ink-2: #d3cdc2; /* 10.0:1 */
-  --night-mute: #a7a197;  /* 5.7:1 on night, 5.1:1 on the night card */
-  --night-line: rgb(243 239 230 / 0.16);
-  --night-field: #8d8a86;
-  --night-surface: #28333f; /* the lanes card on night */
+  /* ---- Palette: Clear Horizon edition (contrast on daylight chalk, measured) ---- */
+  --paper: #faf9f5;   /* Crisp Daylight Chalk: the ground, and the zenith air clear skies meet */
+  --surface: #f1efe9; /* Clean Architectural Stone: the lanes card and Brand panels */
+  --ink: #14181f;     /* 16.89:1 (15.48:1 on surface). Headings, lead, labels, primary button */
+  --ink-2: #3a414c;   /* 9.77:1. Body, launch line, secondary links */
+  --mute: #5b626e;    /* 5.83:1 (5.34:1 on surface). Numerals, notes, colophon, quiet half of a statement */
+  --line: #dcdad2;    /* Interior hairlines and footer rule. Decorative */
+  --field: #7c828d;   /* Form field underline, 3.67:1 */
+  --amber: #ec9f18;   /* Solar Signal Gold (8.08:1 with ink, 7.30:1 on navy). Never text or border */
+  /* The second ground: Deep Maritime Ultramarine-Navy, matched to K11's calm deep water. */
+  --night: #0f2238;
+  --night-ink: #faf9f5;   /* 15.26:1 on navy */
+  --night-ink-2: #d5dce4; /* 11.42:1 on navy */
+  --night-mute: #9ba7b6;  /* 6.46:1 on navy, 5.71:1 on night surface */
+  --night-line: rgb(250 249 245 / 0.16);
+  --night-field: #7f8e9f; /* 4.80:1 on navy */
+  --night-surface: #182d47; /* Cards and frames on maritime navy */
 
   /* ---- Families ---- */
   --f-display: 'Newsreader Display', 'Newsreader Fallback', Georgia, serif;
@@ -134,6 +133,7 @@
   /* ---- Space (desktop; phone values below) ---- */
   --s-sec: 224px;   /* between sections */
   --s-section-half: calc(var(--s-sec) / 2);
+  --scale-statement-gap: clamp(48px, 7vw, 100px);
   --s-melt: 112px;  /* after a picture that melts */
   --s-head: 64px;   /* heading block to its content */
   --s-block: 40px;  /* between pains, between the hero's blocks */

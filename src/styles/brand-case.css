@@ -671,7 +671,7 @@ body {
    data-state: the sheet stands open, with the veil, and no movement. */
 @media (scripting: none) {
   .brand-sheet[open] .sheet-panel { translate: none; opacity: 1; }
-  .brand-sheet[open]::backdrop { background: rgb(31 42 54 / .6); }
+  .brand-sheet[open]::backdrop { background: rgb(15 34 56 / .6); }
 }
 
 /* ---- 10. Meeting, #member-meeting: Collins' related block ----
@@ -854,8 +854,8 @@ body {
   overflow: hidden; overflow: clip;
 }
 .brand-sheet { padding: max(20px, env(safe-area-inset-top)) 0 0; }
-.brand-sheet::backdrop { background: rgb(31 42 54 / 0); transition: background-color .45s cubic-bezier(.5, .3, 0, 1); }
-.brand-sheet[data-state='open']::backdrop { background: rgb(31 42 54 / .6); }
+.brand-sheet::backdrop { background: rgb(15 34 56 / 0); transition: background-color .45s cubic-bezier(.5, .3, 0, 1); }
+.brand-sheet[data-state='open']::backdrop { background: rgb(15 34 56 / .6); }
 .sheet-panel {
   position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain;
   background: var(--paper); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
@@ -912,8 +912,8 @@ body[data-page-back='open'] {
 .gallery-item img { object-fit: cover; }
 .gallery-item:focus-visible { outline-offset: 4px; }
 .gallery-zoom { padding: 0; cursor: zoom-out; }
-.gallery-zoom::backdrop { background: rgb(31 42 54 / 0); transition: background-color .8s cubic-bezier(.19, 1, .22, 1); }
-.gallery-zoom[data-state='open']::backdrop { background: rgb(31 42 54 / .8); }
+.gallery-zoom::backdrop { background: rgb(15 34 56 / 0); transition: background-color .8s cubic-bezier(.19, 1, .22, 1); }
+.gallery-zoom[data-state='open']::backdrop { background: rgb(15 34 56 / .8); }
 .zoom-figure {
   position: fixed; margin: 0; overflow: hidden; border-radius: var(--r-card); transform-origin: 0 0;
   transition: transform .8s var(--ease-expo), opacity .2s linear;

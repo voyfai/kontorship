@@ -34,7 +34,7 @@ const memberCards = [
   {kind === 'space' && <FreightContainerPlate />}
   {kind === 'cash' && <g transform="translate(0 1)">
     <path d="m26 73 85-39 69 34-86 43Z" fill={`url(#hatch-${kind})`}/>
-    <path d="m34 68 85-39 69 34-85 42Z" fill="#34444e"/>
+    <path d="m34 68 85-39 69 34-85 42Z" fill="#253b54"/>
     <g class="gain-slip">
       <path d="m73 89 87-41 64 31-88 44Z" fill="var(--plate-ground)"/>
       <path d="m73 89 2 5 61 30 89-43-1-2m-87 43v-4"/>
@@ -46,7 +46,7 @@ const memberCards = [
   </g>}
   {kind === 'people' && <g>
     <path d="m34 82 85-39 104 39-84 39Z" fill={`url(#hatch-${kind})`}/>
-    <path d="m34 77 85-39 104 39-84 39Z" fill="#33424e"/>
+    <path d="m34 77 85-39 104 39-84 39Z" fill="#243952"/>
     <path d="m34 77 1 5 104 39v-5m0 5 84-39v-5"/>
     {memberCards.map(({ x, y, angle, dx, dy }, index) => <g class="gain-member-card"
       style={`--gain-part-x:${dx}px; --gain-part-y:${dy}px; --gain-part-delay:${index * 55}ms`}>
@@ -60,7 +60,7 @@ const memberCards = [
   </g>
 </svg>
 <style is:global>
-  .gain-plate { width: 100%; max-width: 290px; height: auto; margin: auto; color: var(--plate-ink,#b3bfc1); }
+  .gain-plate { width: 100%; max-width: 290px; height: auto; margin: auto; color: var(--plate-ink,#b7c6d8); }
 
   /* The translation is local to each drawing. The row supplies the separate
      scroll offset and starts this cycle once; resting outlines stay readable. */

@@ -69,7 +69,7 @@ const forwardArrow = 'M2.5 8h10m-3.5-3.5 3.5 3.5-3.5 3.5';
   .buying-pool:where([data-loaded], :not([data-enhanced]):has(input[value="pool"]:checked)) {
     --stowed: 1; --overview: none; --source: none; --docked: inline; --dock-ink: 1;
     --follow-link: inline-flex; --dock-detail: visible; --pool-arrow: none; --pool-arrived: inline;
-    --command-ground: transparent; --command-hover: transparent; --command-ink: #d3ded5;
+    --command-ground: transparent; --command-hover: transparent; --command-ink: #cdd9e8;
   }
   .buying-pool:where([data-preview="pool"], :not([data-preview]):has(input[value="pool"]:checked)) {
     --pool-note: visible;
@@ -78,8 +78,8 @@ const forwardArrow = 'M2.5 8h10m-3.5-3.5 3.5 3.5-3.5 3.5';
   .buying-pool:where([data-preview="customers"], :not([data-preview]):has(input[value="customers"]:checked)) {
     --customers-text: var(--night-ink); --owned: inline; --owner-name: none;
     --booking-ink: 0;
-    --ledger-ink: 1; --record-face: #c1ccbc; --record-leaf: #e4e6d7;
-    --vessel-level: .67; --member-level: .84; --leader-level: .6; --tracked-text: #bfcec3;
+    --ledger-ink: 1; --record-face: #b4c6dc; --record-leaf: #dce5f2;
+    --vessel-level: .67; --member-level: .84; --leader-level: .6; --tracked-text: #b8c8db;
   }
   .plate-keys {
     display: grid; grid-template-columns: minmax(0,1fr) minmax(112px, 1.15fr) minmax(0,1fr); gap: 7px;
@@ -88,8 +88,8 @@ const forwardArrow = 'M2.5 8h10m-3.5-3.5 3.5 3.5-3.5 3.5';
     position: relative; display: grid; place-items: center; min-height: 46px; cursor: pointer;
     font: 500 clamp(14px,2.4cqw,16px)/1.2 var(--f-sans);
   }
-  .plate-key[data-pool-part="booking"] { color: var(--booking-text, #d3ded5); }
-  .plate-key[data-pool-part="customers"] { color: var(--customers-text, #d3ded5); }
+  .plate-key[data-pool-part="booking"] { color: var(--booking-text, #cdd9e8); }
+  .plate-key[data-pool-part="customers"] { color: var(--customers-text, #cdd9e8); }
   .pool-command { color: var(--command-ink, var(--night)); background: var(--command-ground, var(--night-ink)); border-radius: 2px; }
   .key-label { position: relative; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; pointer-events: none; }
   .key-label::after {
@@ -142,8 +142,8 @@ const forwardArrow = 'M2.5 8h10m-3.5-3.5 3.5 3.5-3.5 3.5';
     }
   }
   @media (hover: hover) {
-    .portal-link:hover { background: #d3e2d2; }
-    .pool-command:hover { background: var(--command-hover, #d3e2d2); }
+    .portal-link:hover { background: #dce5f0; }
+    .pool-command:hover { background: var(--command-hover, #dce5f0); }
   }
   @container (max-width: 540px) {
     .plate-key { font-size: 14px; }

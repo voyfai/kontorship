@@ -23,9 +23,14 @@ const cuts: Record<string, string> = {
   cash: 'Your customers',
   people: 'take years',
 };
-const blocks = (text: string, start: string): string[] => {
+const blocks = (text: string, start?: string): string[] => {
+  if (!start) return [text];
   const at = text.indexOf(start);
-  if (at < 1) throw new Error(`Problem: "${start}" does not start a block in "${text}"`);
+  if (at < 1) {
+    const sentenceAt = text.search(/(?<=[.,;:])\s+/);
+    if (sentenceAt > 0) return [text.slice(0, sentenceAt).trimEnd(), text.slice(sentenceAt).trimStart()];
+    return [text];
+  }
   const out = [text.slice(0, at).trimEnd(), text.slice(at)];
   if (out.join(' ') !== text) throw new Error(`Problem: cutting "${text}" changed it`);
   return out;
@@ -59,7 +64,7 @@ const lead = nbsp(problem.lead, 'the big', 'call centre', 'That is', 'their stre
       <p class="statement s"><span class="q">{problem.kicker[0]}</span></p>
     </div>
   </div>
-  <p class="wrap s scale-statement">
+  <p class="wrap s scale-statement" id="scale-statement">
     <Lines lines={problem.kicker[1].split(/ (?=to get that scale|to sell your company)/)} />
   </p>
 </section>
@@ -70,12 +75,20 @@ const lead = nbsp(problem.lead, 'the big', 'call centre', 'That is', 'their stre
     scroll-margin-top: calc(16px - var(--s-melt));
   }
   .scale-statement {
-    margin-top: clamp(48px,7vw,100px); font-family: var(--f-display);
+    --trim-t: 0.045;
+    --trim-b: 0.245;
+    margin-top: var(--scale-statement-gap); font-family: var(--f-display);
+    scroll-margin-top: var(--scale-statement-gap);
     font-size: clamp(44px,6.45vw,95px); line-height: .96; letter-spacing: -.043em;
   }
   .scale-statement :global(span:last-child) { margin-left: clamp(0px,7.8vw,112px); }
   @media (max-width: 760px) {
-    .scale-statement { font-size: clamp(34px,10.3vw,60px); line-height: 1.03; }
+    .scale-statement {
+      --trim-t: 0.08;
+      --trim-b: 0.28;
+      font-size: clamp(34px,10.3vw,60px);
+      line-height: 1.03;
+    }
     .scale-statement :global(span:last-child) { margin-left: 0; }
   }
   /* The spread: the plate stretches to the text column's height (top and foot locks). */

@@ -191,9 +191,9 @@ Section ids: `top`, `problem`, `how`, `not`, `name`, `who`, `joining`, `apply`. 
    - Phone: head, lead, the plate at 4:5 full width inside the margins, then pains and statement.
 
 5. **How it works** [`How.astro`], picture K04 pair (the second and last use of the light), then two product vignettes built in HTML.
-   - The harbour photograph begins 112 px after the scale statement on desktop and 56 px after it on phones, half the chapter interval (owner, 2026-12-08: "reduce a bit the empty paper space without touching the gradient"; it was 168 and 84). The shorter interval accounts for the open sky in the photograph. The paper's melt into the sky is unchanged.
+   - The scale statement has one shared interval above its cap line and from its last baseline to the quay's crane tips. Use `--scale-statement-gap`, 48–100 px. The sky begins transparently at the baseline.
    - At the change from the blue buying spread to the paper member portal, each ground gets half the chapter interval. The spread ends 112 px above the colour change, and the portal heading starts 112 px below it. On phones each side gets 56 px.
-   - The full-bleed K04 band is 5:2, with a native 4:3 phone take. Paper blends into the sky over 47% of the picture on desktop and 49% on phone. The original crane silhouette carries its steel through the sky. The water meets the dark section over the lower 38%. Its lamps come on once when an eighth of the band is in view.
+   - The full-bleed K04 band is 5:2, with a native 4:3 phone take. Paper blends into the pale blue sky over 37% of the picture on desktop and 39% on phone. A registered silhouette carries the crane steel through the sky. The water meets the dark section over the lower 20%. The paired exposure changes once when an eighth of the band is in view.
    - On harbour night the two teaser sentences about pooled volume and independent ownership form the lead under “Pool your volume. Buy as one.” Set them in Switzer lead with 12 px between paragraphs, beside the booking, pooled carrier terms and separate customer ledger on desktop. The container and reserved slot use the shared isometric equipment dimensions. After pooling, the same booking follows into Shipments.
    - One member portal follows on warm paper. The lane list uses an interior hairline between rows. Beside the confirmed route, two round ports meet a single curved run of ink at 16 px. Its amber lamp accompanies the launch status. The remaining two statuses appear in ink.
    - Member gains follows the portal on harbour night, using the four illustrated panels the owner selected in the 4734 proof on 6 December. The title and outer panel rule share the page grid. On desktop all four titles share a baseline. Hover previews an explanation, and choosing a panel holds it open. The credit condition uses the same size and leading as the explanation.
@@ -216,9 +216,9 @@ Section ids: `top`, `problem`, `how`, `not`, `name`, `who`, `joining`, `apply`. 
 10. **Apply** [`Apply.astro`, `src/scripts/apply.ts`], then picture K11 into the footer.
     - Text in columns 1 to 5, sticky at `nav + 48 px`: H2 "Founding seats for early 2027"; 32 px; the lead; 24 px; "No obligation. Applying only opens the talk." in Switzer 14.
     - The form in columns 8 to 12, on paper: first the note "The form is not connected yet. Nothing is sent." in Switzer 14, ink-2; then the teaser's fields, 32 px apart. Labels in Switzer 14/500 ink with "Required" or "Optional" right-aligned in mute; inputs 48 px tall, text in Switzer lead (16 px minimum on phones), a 1 px `--field` underline, ink-2 on hover, a 2 px ink focus outline offset 4 px. Selects use a small ink chevron. Errors: on submit, then on blur; the bad field's underline turns 2 px ink and "Missing." or "Check this address." appears under it; the summary uses the teaser's two sentences in a `role="alert"`. A valid submit while unconnected says "Nothing was sent. The form is not connected yet." and offers the application as plain text with "Copy the text" (v1 behaviour, three transports in `site.apply.transport`).
-    - K11 begins 20–32 px below the final form action. The panorama fills the chapter space from the last form action to the footer lockup. The waterline sits above the type in both crops. The sky blends into paper over 152–208 px on desktop and 136 px on phone, beginning slightly above the image box. The form controls sit above the photograph. The footer type sits on the dark water.
+    - K11 begins 20–32 px below the final action on the homepage and Brand. The pale sky blends from the paper into warm light at the horizon. The waterline sits above both footer rows on desktop and phone.
 
-11. **Footer** [`Footer.astro`]. The lockup sits on K11’s dark water, one chapter interval after the form. In the first row, the k-square lockup (mark 28 px, wordmark 108 px, 14 px apart) and "Legal notice and privacy" share a centre line; "A buying alliance for independent freight forwarders." and "© 2026 Kontorship · kontorship.com" share a baseline. On the picture all footer type is paper-coloured and holds 4.5:1 against the lightest pixel behind it. Phone: one column in that order, legal and copyright last.
+11. **Footer** [`Footer.astro`]. The homepage and Brand use the same K11 crop, fade and footer layout. The k-square lockup (mark 28 px, wordmark 108 px, 14 px apart) and "Legal notice and privacy" share a centre line. The alliance line and copyright share a baseline. The footer type is paper-coloured and holds at least 4.5:1 against the lightest water behind it. On phones the four items stack in one column, with legal and copyright last.
 
 12. **404** (`404.astro`). Same nav. K12 (the empty berth) melting at its top, 72svh; on the paper above it, the H1 set at the H2 size: "No Kontor at this address." then "The Hanseatic League kept four great ones. This page was never among them." and the link "Back to the front page" with the amber thread (the only amber). Footer on paper.
 
@@ -475,3 +475,19 @@ Brand works like a case page on wearecollins.com. The owner lifted the contract�
   - The Name auto-advance (Motion, “Never”: “loops other than the cloth”; and “One ladder”, for its 8 s per city). One 8 s pass per city with Pause, ending on Novgorod with Replay. Approved by the owner on 9 December 2026 (decision 9: “yes keep the tour with Pause”).
   - Round pills (Palette: 3 px on buttons; Motion: “One ease” and “One ladder”, for its 0.8 s growth on the expo ease and 0.15 s colour change). “Read the full story” is a 45 px pill, fully round (`--r-pill: 999px`). On hover and keyboard focus it grows to 1.04 over 0.8 s on the expo ease while its colours invert in 0.15 s, and it presses to 0.98. With reduced motion only its colours change.
 - Brand-only exceptions: rounded corners of 16 px on cards, panels, frames and pictures (the reel window and the conference photograph among them), 24 px on the sheets and 28 px on the phone card, fully round pills, and a soft shadow under a strip photograph beneath the pointer and under the phone card. The owner kept these corners on 9 December 2026 (decision 10); the home page’s pictures stay square, and the square preview is retired.
+
+
+## Clear Horizon edition, 10 December 2026
+
+The Clear Horizon edition uses clear northern light, pale sky fades and modern mainline vessels.
+
+- **Palette recalibration (`tokens.css`):**
+  - `--paper`: `#FAF9F5` (Crisp Daylight Chalk, replacing `#F3EFE6`)
+  - `--surface`: `#F1EFE9` (Clean Architectural Stone, replacing `#EBE5DA`)
+  - `--ink`: `#14181F` (`16.89:1` on paper, `15.48:1` on surface)
+  - `--ink-2`: `#3A414C` (`9.77:1`), `--mute`: `#5B626E` (`5.83:1`), `--field`: `#7C828D` (`3.67:1`)
+  - `--night`: `#0F2238` (Deep Maritime Ultramarine-Navy; `--night-ink` `#FAF9F5` at `15.26:1`, `--night-surface` `#182D47`)
+  - `--amber`: `#EC9F18` (Solar Signal Gold; `8.08:1` with ink, `7.30:1` on navy)
+- **Photography and registered light transition.** K01 Take 12 and K02 Take 11 carry the hero. The full-frame M0 v11 film ends on the matching sunlit still. K04 desktop Take 10 and phone Take 9 show the quay. K11 desktop Take 9 and phone Take 8 close both pages. K03 Take 4, K08 Take 5, K12 Take 7, N2 Take 5 and the Take 11 conference plate complete the photographic set.
+- **Brand booking.** The booking illustration and both motion clips use the homepage’s blue steel, with oxide-red containers in the pooled stack.
+- **Copy (`site.ts`):** Section 2 renamed from "The problem" to "The challenge", using "challenges" rather than "problems". Brand colour narrative updated to deep-ocean navy, crisp daylight paper and signal gold.

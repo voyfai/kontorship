@@ -282,7 +282,7 @@ const tradingPostContours = drawFourPosts('held', 32).posts.split(/(?=M)/);
       <div class="case-verdict">
         <p class="brief-opening" data-brand-beat="note" data-brand-follow>{b.founding.text}</p>
         <p class="body">{applicationOpen ? b.founding.live : b.founding.preview}</p>
-        <a class="btn" href="/"><span>{b.founding.website}</span></a>
+        <a class="btn" href={import.meta.env.BASE_URL}><span>{b.founding.website}</span></a>
       </div>
     </section>
   </article>

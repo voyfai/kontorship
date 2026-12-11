@@ -84,7 +84,7 @@ const faces = [
   import '../scripts/name-cloth';
 </script>
 <style>
-  .cloth { display:flex; flex-direction:column; grid-column: 6 / 13; position: relative; min-width: 0; width: 100%; container-type: inline-size; color: #f3efe6; }
+  .cloth { display:flex; flex-direction:column; grid-column: 6 / 13; position: relative; min-width: 0; width: 100%; container-type: inline-size; color: var(--paper); }
   .cloth__stage { --u0: var(--du0); --du: var(--ddu); --v0: var(--dv0); --dv: var(--ddv); --pin-x: 7px; --pin-y: 30px; position: relative; width: 100%; aspect-ratio: 1.37; isolation:isolate; touch-action:pan-y; }
   /* The inset wool ground stays under the photograph and leaves its soft edges clear. */
   .cloth__stage::before {
@@ -128,7 +128,7 @@ const faces = [
   .post--ne,.post--se { right:var(--pin-x); }
   .post--nw,.post--ne { top:var(--pin-y); }
   .post--sw,.post--se { bottom:var(--pin-y); }
-  .post__btn { position:absolute; display:block; cursor:pointer; color:#f3efe6; min-height:45px; min-width:65px; width:max-content; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
+  .post__btn { position:absolute; display:block; cursor:pointer; color:var(--paper); min-height:45px; min-width:65px; width:max-content; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
   .post--nw .post__btn,.post--sw .post__btn {left:-9px;}
   .post--ne .post__btn,.post--se .post__btn {right:-9px;}
   .post--nw .post__btn,.post--ne .post__btn {bottom:-9px;}

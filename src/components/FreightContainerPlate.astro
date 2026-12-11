@@ -34,9 +34,9 @@ const sideRibs = Array.from({ length: 11 }, (_, i) => .45 + i * .51);
   <path d={bay + 'Z'} stroke-dasharray="3 4" stroke-width="1" opacity=".58"/>
   <g class="gain-box-body">
     <g stroke="none">
-      <polygon data-container-face="roof" points={[topNear, topSide, topBack, topEnd].map(at).join(' ')} fill="#3c4c57"/>
-      <polygon data-container-face="side" points={[topNear, topSide, side, near].map(at).join(' ')} fill="#293944"/>
-      <polygon data-container-face="doors" points={[topNear, topEnd, end, near].map(at).join(' ')} fill="#33444e"/>
+      <polygon data-container-face="roof" points={[topNear, topSide, topBack, topEnd].map(at).join(' ')} fill="#354e6b"/>
+      <polygon data-container-face="side" points={[topNear, topSide, side, near].map(at).join(' ')} fill="#20354f"/>
+      <polygon data-container-face="doors" points={[topNear, topEnd, end, near].map(at).join(' ')} fill="#2a425e"/>
     </g>
     <!-- Print shared edges once. The ribs, doors and bay use the same drawing axes. -->
     <path d={line(topEnd, topBack, topSide, side, near, end) + 'Z' + line(topEnd, topNear, topSide) + line(topNear, near)}/>

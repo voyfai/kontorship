@@ -42,10 +42,8 @@ const nightFrom = 0.5;
 <style>
   .how {
     --product-gap: clamp(40px, 5.5vw, 80px);
-    /* Half the chapter interval from the scale statement to the photograph, whose open sky melts
-       into the paper and adds to the gap (owner, 2026-12-08: "reduce a bit the empty paper space
-       without touching the gradient"; it was three quarters). The melt itself is unchanged. */
-    padding-block-start: var(--s-section-half);
+    display: flow-root;
+    padding-block-start: 0;
   }
   .stack .lead { max-width: 37ch; margin-block-start: 22px; }
   .stack .lead + .lead { margin-block-start: 12px; text-wrap: balance; }
@@ -59,6 +57,13 @@ const nightFrom = 0.5;
     .stack .lead { max-width: none; }
   }
   .band-ground {
+    --quay-ratio: 2.5;
+    /* The highest crane tip sits at 21.7% in both registered crops. */
+    --crane-tip: 21.7%;
+    --sky-trim: max(0px, calc(var(--crane-tip) - var(--scale-statement-gap)));
+    margin-block-start: calc(var(--scale-statement-gap) - var(--crane-tip) / var(--quay-ratio));
+    /* Keep the sky transparent through the headline baseline and ease in below it. */
+    mask-image: linear-gradient(transparent var(--sky-trim), #000 calc(var(--sky-trim) + 32px));
     background: linear-gradient(to bottom, transparent var(--night-from), var(--night) var(--night-from));
   }
   .how__night {
@@ -68,22 +73,22 @@ const nightFrom = 0.5;
     scroll-margin-top: -12px;
   }
   .how :global(.band) {
-    aspect-ratio: 5 / 2;
-    /* The sky fades into paper. A registered alpha layer holds the crane steel in the same air. */
-    --steel: url('../assets/pictures/k04-crane-matte-desktop-take1.webp');
+    aspect-ratio: var(--quay-ratio);
+    /* The registered steel passes through the long sky fade. */
+    --steel: url('../assets/pictures/k04-crane-matte-desktop-take3.webp');
+    --mt: 37%;
+    --mb: 20%;
     -webkit-mask-image: var(--melt-mask), var(--steel);
     mask-image: var(--melt-mask), var(--steel);
     -webkit-mask-size: 100% 100%;
     mask-size: 100% 100%;
     mask-repeat: no-repeat;
-    --mt: 47%;
-    --mb: 38%;
   }
   @media (max-width: 760px) {
+    .band-ground { --quay-ratio: calc(4 / 3); }
     .how :global(.band) {
-      aspect-ratio: 4 / 3;
-      --steel: url('../assets/pictures/k04-crane-matte-phone-take1.webp');
-      --mt: 49%;
+      --steel: url('../assets/pictures/k04-crane-matte-phone-take3.webp');
+      --mt: 39%;
     }
   }
 </style>

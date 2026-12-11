@@ -296,7 +296,7 @@ function markTextPairs(only) {
   }
   const pairs = [];
   for (const heading of scope.querySelectorAll(only ? ':is(h1,h2,h3), .note-subject' : '.brand-folio :is(h1,h2,h3), .note-subject')) {
-    if (!heading.checkVisibility()) continue;
+    if (!heading.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
     let copy = heading.nextElementSibling;
     if (heading.parentElement.matches('.spec-title')) copy = heading.parentElement.nextElementSibling;
     if (copy?.matches('.clip-button')) copy = copy.nextElementSibling;

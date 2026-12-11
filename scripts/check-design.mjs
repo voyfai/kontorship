@@ -301,9 +301,24 @@ if (run('G3') || run('G4')) {
       const spacingTokens = getComputedStyle(document.documentElement);
       const interval = parseFloat(spacingTokens.getPropertyValue('--s-sec'));
       const photoInterval = parseFloat(spacingTokens.getPropertyValue('--s-melt'));
+      const scaleStatement = R('#scale-statement');
+      const challengeSpread = R('#problem > .spread');
+      const quay = R('#quay');
+      const quayGround = document.querySelector('.how > .band-ground');
+      if (scaleStatement && challengeSpread && quay && quayGround) {
+        const craneTip = parseFloat(getComputedStyle(quayGround).getPropertyValue('--crane-tip')) / 100;
+        const above = scaleStatement.y - challengeSpread.b;
+        const below = quay.y + quay.h * craneTip - scaleStatement.b;
+        locks['scale statement / crane spacing'] = +(below - above).toFixed(2);
+      }
+      const harbour = document.querySelector('#harbour');
+      const formAction = R('#apply [data-submit]');
+      if (harbour && formAction) {
+        locks['form action / harbour'] = +(R(harbour).y - formAction.b
+          - parseFloat(getComputedStyle(harbour).marginBlockStart)).toFixed(2);
+      }
       for (const [from, to, spacing = interval] of [
         ['#top', '#problem > .head', photoInterval],
-        ['#problem .scale-statement', '.how > .band-ground', interval / 2], // owner, 2026-12-08: less paper before the harbour
         ['.pool-spread', '#portal-h'],
         ['#member-portal > .wrap', '#member-gains .gains-heading'],
         ['#member-gains .gains', '#not > .wrap'],
@@ -311,7 +326,6 @@ if (run('G3') || run('G4')) {
         ['#name > .wrap', '#who > .wrap'],
         ['#who > .wrap', '#joining > .wrap'],
         ['#joining > .wrap', '#apply > .wrap'],
-        ['#apply > .wrap', '.foot .lockup .mark'],
       ]) {
         const distance = d(R(to), R(from), 'y', 'b');
         locks[`chapter interval to ${to}`] = distance === null ? null : +(distance - spacing).toFixed(2);

@@ -35,7 +35,7 @@ const cameraStyles = {
   <svg class="drawing" viewBox="0 0 640 320" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">
     <defs>
       <pattern id="portal-dots" patternUnits="userSpaceOnUse" width="15" height="15">
-        <circle cx="1" cy="1" r=".65" fill="#9ea495"/>
+        <circle cx="1" cy="1" r=".65" fill="#93a3b8"/>
       </pattern>
       <radialGradient id="portal-trace-wash" cx=".47" cy=".53" r=".57">
         <stop stop-color="white" stop-opacity=".73"/>
@@ -44,13 +44,13 @@ const cameraStyles = {
       </radialGradient>
       <mask id="portal-drawing-field"><rect width="640" height="320" fill="url(#portal-trace-wash)"/></mask>
       <pattern id="portal-fold" patternUnits="userSpaceOnUse" width="4" height="4">
-        <path d="M-1 1l2-2m-1 5 4-4m-1 5 2-2" stroke="#92a095" stroke-width=".7"/>
+        <path d="M-1 1l2-2m-1 5 4-4m-1 5 2-2" stroke="#7c90ab" stroke-width=".7"/>
       </pattern>
     </defs>
 
     <rect width="640" height="320" fill="url(#portal-dots)" mask="url(#portal-drawing-field)"/>
     <g class="unit">
-      <g class="floor-shadow" fill="#889384" fill-opacity=".22">
+      <g class="floor-shadow" fill="#6d829e" fill-opacity=".20">
         <path d={floorShadow(box.height)}/>
         <path class="extra" transform={offset(rearY, 0)} d={floorShadow(2 * box.height)}/>
       </g>
@@ -61,41 +61,41 @@ const cameraStyles = {
       <use data-box="member" data-model="member" href="#member-container"/>
     </g>
 
-    <g class="callout shipment wide-shipment" fill="none" stroke="#596b62" stroke-width="1">
+    <g class="callout shipment wide-shipment" fill="none" stroke="#435a78" stroke-width="1">
       <path class="leader" pathLength="1" d={`M${shipX} ${shipY} H421 L449 111 H616`}/>
-      <circle cx={shipX} cy={shipY} r="2.7" fill="#f3efe6"/>
+      <circle cx={shipX} cy={shipY} r="2.7" fill="#faf9f5"/>
       <text class="caption" x="616" y="101" text-anchor="end">{booking}</text>
       <text class="caption shipment-route" x="616" y="131" text-anchor="end">{route}</text>
     </g>
-    <g class="callout shipment compact-shipment" fill="none" stroke="#596b62" stroke-width="1">
+    <g class="callout shipment compact-shipment" fill="none" stroke="#435a78" stroke-width="1">
       <path class="leader" pathLength="1" d={`M${cornerX} ${cornerY} l-16 16 H148`} vector-effect="non-scaling-stroke"/>
       <text class="caption" x="148" y="378">{booking}</text>
       <text class="caption shipment-route" x="148" y="419">{route}</text>
     </g>
 
     <g class="bill">
-      <path d="M371 48h147l27 26v182H371Z" fill="#e0dfd2" transform="translate(2 2)"/>
-      <path d="M371 48h147l27 26v182H371Z" fill="#f5f1e7" stroke="#4f5c52" stroke-width="1.25"/>
-      <path d="M518 48v26h27" fill="url(#portal-fold)" stroke="#79867b" stroke-width=".85"/>
-      <path d="M388 69h16m-16 3h7" stroke="#445a50" stroke-width="1.2"/>
+      <path d="M371 48h147l27 26v182H371Z" fill="#d8dfe9" transform="translate(2 2)"/>
+      <path d="M371 48h147l27 26v182H371Z" fill="#f4f6fa" stroke="#364d6b" stroke-width="1.25"/>
+      <path d="M518 48v26h27" fill="url(#portal-fold)" stroke="#647a96" stroke-width=".85"/>
+      <path d="M388 69h16m-16 3h7" stroke="#263f5e" stroke-width="1.2"/>
       <text x="387" y="110" class="bill-title">{invoice}</text>
-      <path d="M387 125h141m-141 76h141m-141 13h141m-141 18h67" fill="none" stroke="#a3a99b" stroke-width=".9"/>
+      <path d="M387 125h141m-141 76h141m-141 13h141m-141 18h67" fill="none" stroke="#9aa9bd" stroke-width=".9"/>
       <text x="387" y="166" class="bill-label bill-line">{booking}</text>
       <text x="387" y="154" class="bill-label bill-wrap">{booking.split(' ').map((word, i) =>
         <tspan x="387" dy={i ? '1.04em' : '0'}>{word}</tspan>
       )}</text>
     </g>
-    <g class="callout invoice" fill="none" stroke="#596b62" stroke-width="1">
+    <g class="callout invoice" fill="none" stroke="#435a78" stroke-width="1">
       <path class="leader" pathLength="1" d={`M${billX} ${billY} H313 L334 132 H371`}/>
-      <circle cx={billX} cy={billY} r="2.7" fill="#f3efe6"/>
+      <circle cx={billX} cy={billY} r="2.7" fill="#faf9f5"/>
     </g>
 
-    <g class="callout volume" fill="none" stroke="#596b62" stroke-width="1">
+    <g class="callout volume" fill="none" stroke="#435a78" stroke-width="1">
       <path class="leader" pathLength="1" d={`M${memberX} ${memberY} l28 19 H616`}/>
-      <circle cx={memberX} cy={memberY} r="2.7" fill="#f3efe6"/>
+      <circle cx={memberX} cy={memberY} r="2.7" fill="#faf9f5"/>
       <text class="caption" x="616" y={memberY + 44} text-anchor="end">{booking}</text>
       <path class="leader" pathLength="1" d={`M${stackX} ${stackY} H386 L420 102 H616`}/>
-      <circle cx={stackX} cy={stackY} r="2.7" fill="#f3efe6"/>
+      <circle cx={stackX} cy={stackY} r="2.7" fill="#faf9f5"/>
       <text class="caption" x="616" y="92" text-anchor="end">{bookings}</text>
     </g>
   </svg>
@@ -132,19 +132,19 @@ const cameraStyles = {
   .drawing { display: block; width: 100%; margin-top: 9px; }
   .choice { -webkit-tap-highlight-color: transparent; }
   .choice:active::after { transform: scaleX(1); }
-  .caption, .bill-label { font: 500 15px var(--f-sans); fill: #263b36; stroke: none; }
-  .shipment-route { font-weight: 400; fill: #40554e; }
+  .caption, .bill-label { font: 500 15px var(--f-sans); fill: #14263d; stroke: none; }
+  .shipment-route { font-weight: 400; fill: #374c66; }
   .compact-shipment { display: none; }
-  .bill-title { font: 400 36px var(--f-display); fill: #263b36; }
+  .bill-title { font: 400 36px var(--f-display); fill: #14263d; }
   .bill-wrap { display: none; }
   .unit { transform: var(--camera); transform-origin: 0 0; transition: transform var(--d3) var(--ease); }
   .extra {
     /* The original member booking keeps its steel paint in every view. */
-    --side-steel: #b7b6a8; --roof-steel: #dedccf; --end-steel: #787d72;
-    --side-pan: #a7a99a; --side-return: #868e80; --side-lip: #c9cabc;
-    --roof-pan: #cdcebf; --roof-return: #afb3a3; --roof-lip: #e6e5d7;
-    --bottom-rail: #828b7d; --corner-post: #a9afa0; --top-rail: #b3b8a9;
-    --edge-ink: #57665c; --door-press: #667468; --member-mark-ink: none;
+    --side-steel: #a7b8cd; --roof-steel: #d5dfec; --end-steel: #657c99;
+    --side-pan: #95a8c0; --side-return: #758aa6; --side-lip: #bfd0e3;
+    --roof-pan: #c2d0e2; --roof-return: #9fb2c9; --roof-lip: #e3eaf3;
+    --bottom-rail: #6f84a0; --corner-post: #97aac2; --top-rail: #a4b6cc;
+    --edge-ink: #3e5573; --door-press: #536b8a; --member-mark-ink: none;
     opacity: var(--on-volume); transition: opacity var(--d2) var(--ease);
   }
   .bill {
@@ -206,7 +206,7 @@ const cameraStyles = {
   @media (forced-colors: active) {
     .choice:has(:checked) { color: Highlight; }
     .choice:after { background: Highlight; }
-    .drawing { forced-color-adjust: none; background-color: #f3efe6; }
+    .drawing { forced-color-adjust: none; background-color: #faf9f5; }
   }
 </style>
 <style is:global>
